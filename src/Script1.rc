@@ -1,0 +1,220 @@
+//Microsoft Developer Studio generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_PLAYERSETTINGS DIALOGEX 0, 0, 181, 54
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOOLWINDOW
+CAPTION "Player Settings"
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "Name",IDC_STATIC_NAME,7,7,21,12,SS_CENTERIMAGE
+    LTEXT           "Colour",IDC_STATIC_COLOUR,7,25,24,11,SS_CENTERIMAGE
+    EDITTEXT        IDC_NAME,34,7,84,12,ES_AUTOHSCROLL
+    COMBOBOX        IDC_COLOUR,35,24,85,101,CBS_DROPDOWN | 
+                    CBS_OWNERDRAWFIXED | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "&OK",IDOK,130,7,44,13
+    PUSHBUTTON      "&Cancel",IDCANCEL,130,24,44,13
+END
+
+IDD_DIALOGBAR1 DIALOGEX 0, 0, 330, 186
+STYLE DS_MODALFRAME | WS_CHILD | WS_CAPTION
+EXSTYLE WS_EX_TOOLWINDOW
+FONT 8, "MS Sans Serif"
+BEGIN
+    GROUPBOX        "",IDC_STATIC,10,7,249,32
+    LTEXT           "Server Location",IDC_STATIC,97,46,54,13
+    EDITTEXT        IDC_EDIT1,15,15,72,15,ES_AUTOHSCROLL
+    PUSHBUTTON      "Add to Server List",IDC_BUTTON1,100,15,71,15
+    CONTROL         "Tab1",IDC_TAB1,"SysTabControl32",0x0,10,69,195,46
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    IDD_PLAYERSETTINGS, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 174
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 47
+    END
+
+    IDD_DIALOGBAR1, DIALOG
+    BEGIN
+        LEFTMARGIN, 10
+        RIGHTMARGIN, 323
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 179
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////
+// English (Australia) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENA)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_AUS
+#pragma code_page(1252)
+#endif //_WIN32
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#include ""afxres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Bitmap
+//
+
+IDB_DIGIT_ZERO          BITMAP  DISCARDABLE     "bitmaps\\zero.bmp"
+IDB_DIGIT_EIGHT         BITMAP  DISCARDABLE     "bitmaps\\eight.bmp"
+IDB_DIGIT_FIVE          BITMAP  DISCARDABLE     "bitmaps\\five.bmp"
+IDB_DIGIT_FOUR          BITMAP  DISCARDABLE     "bitmaps\\four.bmp"
+IDB_DIGIT_NINE          BITMAP  DISCARDABLE     "bitmaps\\nine.bmp"
+IDB_DIGIT_NOTHING       BITMAP  DISCARDABLE     "bitmaps\\nothing.bmp"
+IDB_DIGIT_ONE           BITMAP  DISCARDABLE     "bitmaps\\one.bmp"
+IDB_DIGIT_SEVEN         BITMAP  DISCARDABLE     "bitmaps\\seven.bmp"
+IDB_DIGIT_SIX           BITMAP  DISCARDABLE     "bitmaps\\six.bmp"
+IDB_DIGIT_THREE         BITMAP  DISCARDABLE     "bitmaps\\three.bmp"
+IDB_DIGIT_TWO           BITMAP  DISCARDABLE     "bitmaps\\two.bmp"
+IDB_DIGIT_DASH          BITMAP  DISCARDABLE     "bitmaps\\dash.bmp"
+IDB_SMILIE_SMILE        BITMAP  DISCARDABLE     "bitmaps\\smile.bmp"
+IDB_SMILIE_SCARED       BITMAP  DISCARDABLE     "bitmaps\\scared.bmp"
+IDB_SMILIE_SHADES       BITMAP  DISCARDABLE     "bitmaps\\shades.bmp"
+IDB_SMILIE_DEAD         BITMAP  DISCARDABLE     "bitmaps\\dead.bmp"
+IDB_CELL_BOMB           BITMAP  DISCARDABLE     "bitmaps\\cell_bomb.bmp"
+IDB_CELL_FALSE_BOMB     BITMAP  DISCARDABLE     "bitmaps\\cell_wrong_bomb.bmp"
+IDB_CELL_FIVE           BITMAP  DISCARDABLE     "bitmaps\\cell_five.bmp"
+IDB_CELL_FLAG           BITMAP  DISCARDABLE     "bitmaps\\cell_flagged.bmp"
+IDB_CELL_FOUR           BITMAP  DISCARDABLE     "bitmaps\\cell_four.bmp"
+IDB_CELL_ONE            BITMAP  DISCARDABLE     "bitmaps\\cell_one.bmp"
+IDB_CELL_SEVEN          BITMAP  DISCARDABLE     "bitmaps\\cell_seven.bmp"
+IDB_CELL_SIX            BITMAP  DISCARDABLE     "bitmaps\\cell_six.bmp"
+IDB_CELL_THREE          BITMAP  DISCARDABLE     "bitmaps\\cell_three.bmp"
+IDB_CELL_TWO            BITMAP  DISCARDABLE     "bitmaps\\cell_two.bmp"
+IDB_CELL_EIGHT          BITMAP  DISCARDABLE     "bitmaps\\cell_eight.bmp"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDI_MINESWEEPER         ICON    DISCARDABLE     "icon1.ico"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+IDR_MENU1 MENU DISCARDABLE 
+BEGIN
+    POPUP "&Game"
+    BEGIN
+        MENUITEM "&New",                        IDM_GAME_NEW
+        MENUITEM SEPARATOR
+        MENUITEM "&Beginner",                   IDM_GAME_BEGINNER
+        MENUITEM "&Intermediate",               IDM_GAME_INTERMEDIATE
+        MENUITEM "&Expert",                     IDM_GAME_EXPERT
+        MENUITEM "&Custom",                     IDM_GAME_CUSTOM
+        MENUITEM SEPARATOR
+        MENUITEM "&Exit",                       IDM_GAME_EXIT
+    END
+    POPUP "&Client"
+    BEGIN
+        MENUITEM "&Join Server...",             IDM_CLIENT_JOINSERVER
+        MENUITEM "&Leave Server",               IDM_CLIENT_LEAVESERVER
+        , GRAYED
+        MENUITEM SEPARATOR
+        MENUITEM "Player Settings...",          IDM_CLIENT_PLAYERSETTINGS
+        MENUITEM SEPARATOR
+    END
+    POPUP "&Server"
+    BEGIN
+        MENUITEM "&Create Server...",           IDM_SERVER_CREATE
+        MENUITEM "&Shutdown Server",            IDM_SERVER_SHUTDOWN, GRAYED
+        MENUITEM SEPARATOR
+        MENUITEM "Server &Properties",          IDM_SERVER_SETTINGS, GRAYED
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "&Help topics...",             IDM_HELP_HELP
+        MENUITEM SEPARATOR
+        MENUITEM "&About Multi-mine",           IDM_HELP_ABOUT
+    END
+END
+
+#endif    // English (Australia) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+
