@@ -59,7 +59,7 @@ MinefieldGUI::drawCell(Point* cell){
 			if(c->player != -1)
 				colour.SetValue(gui->gcc->players[c->player].colour->GetValue());
 			else
-				colour.SetValue(Color.Gray);
+				colour.SetValue(Color::Gray);
 			cgui->drawPicture(cgui->flag, &colour, cellsBorderGUI->topLeft);
 			break;
 		}
@@ -136,7 +136,7 @@ MinefieldGUI::redrawCell(Point* cell){
 }
 
 int MinefieldGUI::drawRevealed(DBlockGUI* cellgui, Cell* c){
-	SolidBrush* sbrush = new SolidBrush(Color.Transparent);
+	SolidBrush* sbrush = new SolidBrush(Color::Transparent);
 	if(c->player != -1){
 		Color* cPlayer = gui->gcc->players[c->player].colour;
 		Color together = Color(	gui->cBg->GetR() + (cPlayer->GetR() - gui->cBg->GetR()) / 6,
