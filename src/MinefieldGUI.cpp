@@ -50,7 +50,7 @@ MinefieldGUI::drawCell(Point* cell){
 			break;
 		case Cell::flagged:
 			cgui->drawPicture(cgui->flag, /*************************************
-										  (c->player)*/&Color(Color.Gray), cellsBorderGUI->topLeft);
+										  (c->player)*/&Color(Color::Gray), cellsBorderGUI->topLeft);
 			break;
 		case Cell::pressed:
 			

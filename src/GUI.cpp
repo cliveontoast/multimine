@@ -62,7 +62,7 @@ GUI::GUI(HWND _hWnd, GameControllerClient* _gcc, BOOL _bMenu, DWORD _dwStyle, DW
 	dwExStyle = WS_EX_WINDOWEDGE;
 	bMenu = TRUE;
 	
-	cPlayer = new Color(Color.LightGreen);
+	cPlayer = new Color(Color::LightGreen);
 
 	hdc = GetDC(hWnd);
 	hdcMem = NULL;
