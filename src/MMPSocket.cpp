@@ -139,10 +139,10 @@ void MMPSocket::OnReceive(){
 		if(currentMSG.bytesTransfered == sizeof(currentMSG.mmpHead)){
 			if(Network::messageSizes(currentMSG.mmpHead) > 0){
 				int currentPlayer = playerNo;
-				int addr_playerNo = &playerNo;
+				int addr_playerNo = (int)&playerNo;
 				int size = Network::messageSizes(currentMSG.mmpHead);
 				currentMSG.data = new char[size];
-				int addr_data_start = &(currentMSG.data);
+				int addr_data_start = (int)&(currentMSG.data);
 				int addr_data_end = addr_data_start + size;
 				if(addr_data_start <= addr_playerNo && addr_playerNo < addr_data_end)
 					int why_the_fuck_is_new_allocating_over_previous_variables = (int)"fuck";

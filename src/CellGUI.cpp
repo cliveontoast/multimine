@@ -10,7 +10,7 @@ int CellGUI::bomb = 9;
 int CellGUI::falseBomb = 10;
 
 Color CellGUI::cBg = Color(192,192,192);
-Color CellGUI::cPlayer = Color(Color.Red);
+Color CellGUI::cPlayer = Color(Color::Red);
 
 CellGUI::CellGUI(GUI* _gui){
 

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{7B1E2C55-3A0D-4C8E-9F3B-6D2A1E4C0B01}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>multimine</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)build\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)build\obj\$(Configuration)\</IntDir>
+    <LocalDebuggerWorkingDirectory>$(OutDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>false</SDLCheck>
+      <!-- 2003 code: keep the permissive language rules it was written for -->
+      <ConformanceMode>false</ConformanceMode>
+      <!-- VC6-era rules: implicit int return types (4430, 4183), for-loop variables visible after the loop.
+           4091: "typedef ignored" on the 2003 struct declarations, harmless. -->
+      <DisableSpecificWarnings>4430;4183;4091;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <ForceConformanceInForLoopScope>false</ForceConformanceInForLoopScope>
+      <!-- VC6 had no built-in wchar_t: WCHAR was unsigned short, and the code casts to that -->
+      <TreatWChar_tAsBuiltInType>false</TreatWChar_tAsBuiltInType>
+      <!-- math.h first, so it is read before multimine.h defines a HUGE macro -->
+      <ForcedIncludeFiles>math.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <AdditionalIncludeDirectories>$(ProjectDir)compat;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;_MBCS;_CRT_SECURE_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <AdditionalDependencies>ws2_32.lib;gdiplus.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <ResourceCompile>
+      <Culture>0x0c09</Culture>
+      <AdditionalIncludeDirectories>$(ProjectDir)compat;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- Static C runtime: the exe runs without installing the VC++ redistributable -->
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="BlockGUI.cpp" />
+    <ClCompile Include="Cell.cpp" />
+    <ClCompile Include="CellGUI.cpp" />
+    <ClCompile Include="DBlock.cpp" />
+    <ClCompile Include="DBlockGUI.cpp" />
+    <ClCompile Include="DigitalDisplay.cpp" />
+    <ClCompile Include="DigitalDisplayGUI.cpp" />
+    <ClCompile Include="Digits.cpp" />
+    <ClCompile Include="GameController.cpp" />
+    <ClCompile Include="GameControllerClient.cpp" />
+    <ClCompile Include="GameControllerServer.cpp" />
+    <ClCompile Include="GUI.cpp" />
+    <ClCompile Include="ListeningSocket.cpp" />
+    <ClCompile Include="Minefield.cpp" />
+    <ClCompile Include="MinefieldGUI.cpp" />
+    <ClCompile Include="MMPSocket.cpp" />
+    <ClCompile Include="multimine.cpp" />
+    <ClCompile Include="Network.cpp" />
+    <ClCompile Include="Player.cpp" />
+    <ClCompile Include="SLList.cpp" />
+    <ClCompile Include="Smilie.cpp" />
+    <ClCompile Include="SmilieGUI.cpp" />
+    <ClCompile Include="Topbar.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="BlockGUI.h" />
+    <ClInclude Include="Cell.h" />
+    <ClInclude Include="CellGUI.h" />
+    <ClInclude Include="DBlock.h" />
+    <ClInclude Include="DBlockGUI.h" />
+    <ClInclude Include="DigitalDisplay.h" />
+    <ClInclude Include="DigitalDisplayGUI.h" />
+    <ClInclude Include="Digits.h" />
+    <ClInclude Include="Exception.h" />
+    <ClInclude Include="GameController.h" />
+    <ClInclude Include="GameControllerClient.h" />
+    <ClInclude Include="GameControllerServer.h" />
+    <ClInclude Include="GUI.h" />
+    <ClInclude Include="ListeningSocket.h" />
+    <ClInclude Include="Minefield.h" />
+    <ClInclude Include="MinefieldGUI.h" />
+    <ClInclude Include="MMPSocket.h" />
+    <ClInclude Include="multimine.h" />
+    <ClInclude Include="Network.h" />
+    <ClInclude Include="Player.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="SLList.h" />
+    <ClInclude Include="Smilie.h" />
+    <ClInclude Include="SmilieGUI.h" />
+    <ClInclude Include="Topbar.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Script1.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="icon1.ico" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
