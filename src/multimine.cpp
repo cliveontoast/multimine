@@ -15,9 +15,7 @@ bool editHasFocus = false;
 char lastButtonPress = NULL;
 
 const char g_szClassName[] = "myWindowClass";
-#define IDC_MAIN_EDIT	101
 HBITMAP g_hbmBall = NULL;
-char *poo = "pooooooooo";
 Bitmap* mini_me; 
 
 
@@ -31,6 +29,8 @@ GUI* gui;
 GameControllerClient* gcc = NULL;
 GameControllerServer* gcs = NULL;
 GameController* gc;
+
+MMPSocket* luigiEasterEgg = NULL;
 
 Point* mousePosition;
 
@@ -333,6 +333,7 @@ BOOL CALLBACK LuigiProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
 
 	switch(msg)
 	{
+
 		case WM_CLOSE:
 			//DestroyWindow(hWnd);
 			EndDialog(hWnd, LOWORD(wParam));
@@ -341,12 +342,12 @@ BOOL CALLBACK LuigiProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
 		case WM_COMMAND:
 			if (LOWORD(wParam) == IDC_YES_LUIGI_CREATED_MULTIMINE) 
 			{
-				//connect to toast.hopto.org
+				LONG r = (LONG)ShellExecute(NULL, "open", "http://www.csse.uwa.edu.au/~luigi/multimine/luigiEasterEgg.php?vote=yes", NULL, NULL, SW_SHOWNORMAL);
 				PostMessage(hWnd, WM_CLOSE, NULL, NULL);
 			}
 			if (LOWORD(wParam) == IDC_NO_OUTRAGOUS_CLAIMS)  
 			{
-				//connect to toast.hopto.org
+				LONG r = (LONG)ShellExecute(NULL, "open", "http://www.csse.uwa.edu.au/~luigi/multimine/luigiEasterEgg.php?vote=no", NULL, NULL, SW_SHOWNORMAL);
 				PostMessage(hWnd, WM_CLOSE, NULL, NULL);
 			}
 			break;
@@ -417,6 +418,46 @@ BOOL CALLBACK AboutProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
 			EndPaint(hWnd, &ps);
 			break;
 		}
+		case WM_CLOSE:
+			EndDialog(hWnd, LOWORD(wParam));
+		break;
+		default:
+			return FALSE;//DefWindowProc(hWnd, msg, wParam, lParam);
+	}
+	return TRUE;
+}
+
+BOOL CALLBACK ContactProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
+
+	switch(msg)
+	{
+#if 0
+		case WM_INITDIALOG:
+		{
+			break;
+		}
+		case WM_COMMAND:
+			switch(LOWORD(wParam))
+			{
+				case IDOK:
+					EndDialog(hWnd, LOWORD(wParam));
+				break;
+			}
+		break;
+
+		case WM_PAINT:
+		{
+
+			PAINTSTRUCT  ps;
+			HDC hdc = BeginPaint(hWnd, &ps);
+			Graphics g(hdc);
+			
+			g.DrawImage(mini_me, 25, 50);
+			
+			EndPaint(hWnd, &ps);
+			break;
+		}
+#endif
 		case WM_CLOSE:
 			EndDialog(hWnd, LOWORD(wParam));
 		break;
@@ -790,7 +831,10 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			case IDM_HELP_ABOUT:
 				DialogBox(g_hInstance, (LPCTSTR)IDD_ABOUT_DIALOG, hWnd, (DLGPROC) AboutProc);
 				break;
-
+			
+			case IDM_HELP_CONTACT:
+				DialogBox(g_hInstance, (LPCTSTR)IDD_CONTACT, hWnd, (DLGPROC)ContactProc);
+				break;
 
 			default:
 			   return DefWindowProc(hWnd, msg, wParam, lParam);
@@ -943,9 +987,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			else if(wParam == VkKeyScan('i') && lastButtonPress == 'g'){
 				DialogBox(g_hInstance, (LPCTSTR)IDD_LUIGI, hWnd, LuigiProc);
 			}
-
-
-
+			
 			break;
 
 		default:

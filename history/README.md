@@ -52,3 +52,54 @@ the design documents in `design-2003/`, and the code snapshot that is
 - **Version 19** fixes the scoring (bug 5) and adds backwards compatibility.
 - **Version 20** is the source that was first put on GitHub in 2021
   (`multimine-source.zip`), and the third commit's `src/`.
+
+## Versions 21 and 22 (Sep to Oct 2003)
+
+Sources: `archives/v22/multimine-version22.source.zip` (from
+`OneDrive\Clive-Dell-Net\Cruizer`, an identical copy is on the
+`clive_usbflash_backup` USB backup), `archives/v22/multimine-22.zip` (the
+release download from the website) and `website-2003/` (the first
+Multimine website, Sep 2003, hosted at `~clive/multimine`).
+
+- **How v22 was identified.** `multimine.h` in the source zip says
+  `#define MULTI_MINE_VERSION 22`. The release zip's `multimine.exe`
+  (built 13 Oct 2003) is byte for byte the same exe as the one in
+  `multimine.zip` that was put on GitHub in 2021.
+- **Version 21** fixed the default cancel button (`Script1.rc`).
+- **Version 22** made the Luigi easter egg vote for real: the Yes and No
+  buttons open `www.csse.uwa.edu.au/~luigi/multimine/luigiEasterEgg.php`
+  ("Thanks goes to Luigi for donating his webspace"). It also added a
+  Help > Contact dialog and `bitmaps/luigi.bmp`, and doxygen comments in
+  `GameController.h`, `Cell.h` and `DigitalDisplay.h`.
+- The source zip's file dates are all 4 Sep 2005, the day it was zipped, so
+  the version number, not the dates, is what dates this code. IDE caches
+  (`.ncb`, `.opt`, `.aps`, `~VC*.tmp`), an unrelated 2002 Java project
+  (`java.zip`) and a copy of the older source zip are left out of `src/`
+  but are still inside the archived zip.
+- The 2003 website's download page offers version 19, and its development
+  page says the game is in the "it's done as far as I'm concerned" phase.
+  Its visitor log (`multimineRequestLog.txt`) is left out because it holds
+  visitors' IP addresses.
+
+## Copies from the 2003 websites
+
+Added from the old Linux home server backup and the iiNet web space, dated
+by what is inside them, since the backup copies only keep 2016 copy dates:
+
+- `archives/website-2003/iinet/multimine.zip`: a build of 4 Sep 2003,
+  five days before version 20, with its README, TODO and bug lists.
+- `archives/website-2003/upload/multimine.zip` and
+  `archives/website-2003/public_html/multimine.exe`: version 20 (9 Sep 2003).
+- `archives/website-2003/iinet/Multi-mine.exe`: a WinRAR self-extractor
+  packed 14 Sep 2003 with the version 20 exe and `gdiplus.dll`.
+- The visitor logs of 15-16 Sep 2003 (IP addresses masked).
+- `archives/website-2003/public_html/multimine.zip`: version 22 (13 Oct 2003).
+- `archives/website-2003/home-server/multimine.tar(.gz)` and
+  `website/2003-home-server/luigi-poll/`: the Luigi vote (20 Aug to 13 Oct 2003).
+- `website/2003-home-server/htdocs/`: three style sheets that differ from the
+  copies in `history/website-2003/`.
+- `release-notes-v19/` (the 4 Sep 2003 build), `release-notes-v20/` and
+  `release-notes-v22/`: the text files shipped in those zips. Only
+  `WHATS_NEW.txt` changes between them. `release-notes-v22/` also has the
+  `Player.nfo` and `Servers.nfo` saved in the 2021 upload, and
+  `release-notes-v26/Servers.nfo` comes from `multimine.old.versions.zip`.

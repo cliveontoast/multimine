@@ -587,7 +587,7 @@ GameControllerClient::drawPlayerListBox(DRAWITEMSTRUCT* bling){
 									origin, &solidbrush); 
 				break;
 					
-				// *** FALL THROUGH ***
+			
 			}
 			case ODA_SELECT:
 			{

@@ -3,13 +3,19 @@
 
 #include "multimine.h"
 
-/** Displays a integer on the screen
+/** Used to hold a number for a DigitalDisplayGUI to displays on the screen.
 *
 */
 class DigitalDisplay {
 
 public:
-	bool pint_created;
+	bool pint_created;	/**<	Defines whether or not the digit being displayed was created
+						*		by this object, or if it points to an integer elsewhere.
+	*********************
+	*
+	*	True if the integer was created by this object, false otherwise.
+	*
+	**/
 	int *pinteger;	/**<	The integer displayed by this object. 
 					*
 	*****************
@@ -45,14 +51,24 @@ public:
 	*/
 	~DigitalDisplay();
 	
+	/** This function has been depreciated. Gets the integer from the digital display.
+	*/
 	int getInt();
 
+	/** This function has been depreciated. Gets the pointer to the integer for the digital display.
+	*/
 	int* getPInt();
 
+	/** This function has been depreciated. Sets the integer for the digital display.
+	*/
 	void setInt(int i);
 
+	/** This function has been depreciated. Increments the integer for the digital display
+	*/
 	void plusplus();
 
+	/** This function has been depreciated. Decrements the integer for the digital display.
+	*/
 	void minusminus();
 
 private:

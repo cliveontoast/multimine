@@ -10,6 +10,7 @@
 #define ID_GAME_START_TIMER 29977
 #define CREATE_GAME_BEGINNING_DIALOG 29978
 #define ID_GAME_SECONDS_SINCE_START 29979
+#define LUIGI_MMPSOCKET_EVENT 29980
 
 #define DEATHMATCH 0
 #define CAPTURE_THE_FLAG 1
@@ -31,7 +32,7 @@
 // hopefully this version number doesnt go over.. 5 characters wide.
 // the about box proc has this limit on the text
 
-#define MULTI_MINE_VERSION 20
+#define MULTI_MINE_VERSION 22
 #define MULTI_MINE_VERSION_MINIMUM_COMPATIBILITY 19
 
 #define DEFAULT_PORT 4987

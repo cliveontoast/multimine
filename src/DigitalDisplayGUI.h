@@ -12,7 +12,6 @@
 /** Displays a integer on the screen. This uses a Digits object to get the pictures of the
 *	numbers it wants to draw.
 */
-
 class DigitalDisplayGUI : public BlockGUI {
 
 public:
