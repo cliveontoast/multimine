@@ -1,8 +1,9 @@
 #include "multimine.h"
 #include "GameController.h"
 
-GameController::GameController(int _maxPlayers){
+GameController::GameController(HWND _hWnd, int _maxPlayers){
 
+	hWnd = _hWnd;
 	ddgt = new DigitalDisplay(3, 41);
 	ddgt->setInt(MK_MBUTTON);
 	
@@ -22,6 +23,7 @@ GameController::GameController(int _maxPlayers){
 	maxPlayers = _maxPlayers;
 	players = new Player[maxPlayers+1];
 	
+
 	/*
 	for(int i=0;i<mf->getSizeX();i++)
 		for(int j=0;j<mf->getSizeY();j++)
@@ -33,6 +35,7 @@ GameController::~GameController(){
 	delete ddgt;
 	delete currentPlayer;
 	delete mf;
+	delete net;
 }
 
 void GameController::mouseEventMinefield(Point* cell, GUI::Mouse_Action mouse_action, int button_state){}
@@ -40,6 +43,7 @@ void GameController::mouseEventSmilie(bool inSmilie, GUI::Mouse_Action mouse_act
 void GameController::redrawSmilie(){}
 void GameController::redrawMinefieldCell(Point *cell){}
 void GameController::revealCells(SLList* cells){}
+bool GameController::isClient(){return false;}
 
 void GameController::addPlayer(ARGB colour, char* name, short playerNo, short flags, short score){
 	players[playerNo].colour->SetValue(colour);
@@ -48,6 +52,8 @@ void GameController::addPlayer(ARGB colour, char* name, short playerNo, short fl
 	players[playerNo].flags = flags;
 	players[playerNo].score = score;
 }
+
+void GameController::processErrorMessage(Exception e){}
 
 /*void GameController::delPlayer(short playerNo){
 	delete players[playerNo].colour;

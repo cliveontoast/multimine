@@ -21,6 +21,7 @@
 class GameController {
 public:
 
+	HWND hWnd;
 
 	Player* players;	/**< The list of players. */
 
@@ -79,6 +80,9 @@ public:
 
 	short maxPlayers;	/**< The maximum number of players for this game. */
 
+	Network* net;	/**< The network for this game controller. */
+
+	
 	/** Creates a new game Controller object.
 	*
 	*	This creates a Digital Display, a new minefield, populates it...
@@ -87,7 +91,7 @@ public:
 	*	it also sets the endGame to false.
 	*	@param maxPlayers the maximum number of players.
 	*/
-	GameController(int maxPlayers);
+	GameController(HWND hWnd, int maxPlayers);
 
 	/** Erases all used memory. Well that was the plan.
 	*/
@@ -132,7 +136,13 @@ public:
 	*/
 	void addPlayer(ARGB colour, char* name, short playerNo, short flags, short score); 
 
+	/** Called to find out if a game controller is a client or server.
+	*	@return true if it's client, false otherwise.
+	*/
+	virtual bool isClient();
 	
+	virtual void processErrorMessage(Exception e);
+
 private:
 	/**	Sets the players, this wipes all the players and shouldnt run unless the game 
 	*	controller was just started.

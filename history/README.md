@@ -38,6 +38,10 @@ the design documents in `design-2003/`, and the code snapshot that is
   exist, but there is no `Network`, `MMPSocket` or `ListeningSocket` yet.
   `multimine.cpp` is 9.6 KB here against 26 KB in version 20. The build of
   that day is in `archives/2003-07-23/multimine.zip`.
+- **2 Aug 2003.** The second commit's `src/` (from `Multi-Mine-zip-me.zip`,
+  found in Clive's iiNet web space and kept in `archives/2003-08-02/`):
+  the networking code (`Network`, `MMPSocket`, `ListeningSocket`) has
+  appeared, 11 days before the first network game.
 - **August 2003.** Networking with plain WinSock sockets (MFC's CSocket
   could not be used in a non-MFC program).
 - **13 Aug 2003, 2:04.** The first ever game of Multimine, on intermediate.

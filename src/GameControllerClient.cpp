@@ -1,10 +1,9 @@
 #include "GameControllerClient.h"
 
 GameControllerClient::GameControllerClient(HWND _hWnd, BOOL bMenu, DWORD dwStyle, DWORD dwExStyle, int _maxPlayers):
-GameController(_maxPlayers){
+GameController(_hWnd, _maxPlayers){
 
 	s = new Smilie(this);
-	hWnd = _hWnd;	//im not to sure if this is actually necessary
 	gui = new GUI(hWnd, this, bMenu, dwStyle, dwExStyle);
 
 	gui->addTimer(ddgt);
@@ -13,17 +12,10 @@ GameController(_maxPlayers){
 	gui->addBombCounter(ddbc);
 	gui->addTopbar();
 
-
-
-	
 	*currentPlayer = 0;
-	realPlayer = 2;
+	realPlayer = maxPlayers;
+	playerNum = maxPlayers;
 
-	playerNum = 2;
-
-	
-
-	
 	for(int i=0;i<(maxPlayers+1);i++){
 		players[i].colour->SetFromCOLORREF(RGB(200-i*10,50+i*10,i*15));
 		players[i].flags = 3+i;
@@ -37,18 +29,22 @@ GameController(_maxPlayers){
 
 	gui->tb->setDisplayCoordinates();
 
-/*	players[players[0].playerNo].colour. = RGB(255,255,0);
-	players[players[0].playerNo].flags = 3;
-	players[players[0].playerNo].name = "Clive";
-	players[players[0].playerNo].playerNo = 1;
-	players[players[0].playerNo].score = 5;
-*/	
+	try {
+		net = new Network(this, isClient(), "localhost", "4987");
+	}
+	catch (MMPSocket::SocketException e){
+		processErrorMessage(e);
+	}
 
 }
 
 GameControllerClient::~GameControllerClient(){
 	delete gui;
 	delete s;
+}
+
+void GameControllerClient::processErrorMessage(Exception e){
+	PostMessage(hWnd, WM_COMMAND, NETWORK_ERROR, (long)e.msg);
 }
 
 void GameControllerClient::mouseEventMinefield(Point* p,  GUI::Mouse_Action mouse_action, int button_state){
@@ -85,6 +81,10 @@ int GameControllerClient::getmaxplayers(){
 
 Player* GameControllerClient::getplayer(int i){
 	return &(players[i]);
+}
+
+bool GameControllerClient::isClient(){
+	return true;
 }
 
 /*

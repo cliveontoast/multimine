@@ -15,6 +15,8 @@ BOOL bMenu = TRUE;
 
 GUI* gui;
 GameControllerClient* gcc;
+GameControllerServer* gcs;
+GameController* gc;
 
 Point* mousePosition;
 
@@ -33,6 +35,21 @@ DWORD g_crItems[] = {
 
 DWORD g_fgColor = 0xff0000;
 DWORD g_bgColor = 0x00ff00;
+
+void networkEvent(GameController* gc, LPARAM lParam, WPARAM wParam, UINT msg){
+	try {
+		if(WSAGETSELECTERROR(lParam) != 0){
+			gc->net->incomingError(WSAGETSELECTERROR(lParam), WSAGETSELECTEVENT(lParam), (SOCKET)wParam, msg);
+		}
+		else {
+			gc->net->incomingEvent(WSAGETSELECTEVENT(lParam), (SOCKET)wParam, msg);
+		}
+	}
+	catch(MMPSocket::SocketException e){
+		gcc->processErrorMessage(e);
+	}
+}
+
 /**
  * Callback function of "player settings" dialog box.
  */
@@ -139,6 +156,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 
 		case WM_CREATE:
 
+			gcs = new GameControllerServer(hWnd, maxPlayers);
 			gcc = new GameControllerClient(hWnd, bMenu, dwStyle, dwExStyle, maxPlayers);
 			gui = gcc->gui;
 
@@ -153,9 +171,23 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			case IDM_CLIENT_PLAYERSETTINGS:
 				DialogBox(g_hInstance, (LPCTSTR)IDD_PLAYERSETTINGS, hWnd, (DLGPROC) playerSettings);
 				break;
+
 			case IDM_GAME_EXIT:
 			   SendMessage(hWnd, WM_CLOSE, wParam, lParam);
 			   break;
+
+			
+
+			case NETWORK_ERROR:
+				if(lParam != NULL){
+					char* err_msg = (char*)lParam;
+					MessageBox(hWnd, err_msg , "Network Error", MB_OK | MB_ICONERROR);
+					delete err_msg;//
+				}
+				else {
+					MessageBox(hWnd, "Unknown Network Error, seek councelling", "Network Error", MB_OK | MB_ICONINFORMATION);
+				}
+				break;
 			default:
 			   return DefWindowProc(hWnd, msg, wParam, lParam);
 			}
@@ -179,6 +211,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			return (LRESULT)1; // Say we handled it.
 		
 		case WM_DESTROY:
+			
 			DeleteObject(g_hbmBall);
 			PostQuitMessage(0);
 		break;
@@ -266,6 +299,15 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 				gui->mouseEvent(MAKEPOINTS(lParam), GUI::ma_mouse_move, /*wParam & (MK_LBUTTON |*/ MK_MBUTTON/*)*/);
 			}
 
+			break;
+
+		case CLIENT_MMPSOCKET_EVENT:
+			networkEvent(gcc, lParam, wParam, msg);
+			break;
+		case SERVER_MMPSOCKET_EVENT: // fall through
+		case SERVER_TEMPSOCK_EVENT:
+		case SERVER_LISTENING_SOCKET_EVENT:
+			networkEvent(gcs, lParam, wParam, msg);
 			break;
 
 		default:

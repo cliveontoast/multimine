@@ -12,11 +12,9 @@ SLList:: SLList()
 SLList:: ~SLList()
 { ListPtr temp = Head;
   CurrentPtr = Head;
-	Point* bling;
   while(CurrentPtr != NULL)
   {CurrentPtr = CurrentPtr->Next;
-	bling = (Point*)temp->Data; 
-  delete temp;
+   delete temp;
    temp=CurrentPtr;
   }
 }

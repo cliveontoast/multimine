@@ -9,7 +9,7 @@ typedef struct List
   List* Next;
   List()
   {Next=NULL;
-   Data=0;
+   Data=NULL;
   }
 } List;
 typedef List* ListPtr;

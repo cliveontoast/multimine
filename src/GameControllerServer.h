@@ -11,9 +11,9 @@
 /** A game controller that adds the requirements of a sever. such as.. i dunno yet.
 *
 */
-class GameControllerServer : GameController {
+class GameControllerServer : public GameController {
 public:
-	GameControllerServer(int maxPlayers);
+	GameControllerServer(HWND hWnd, int maxPlayers);
 	~GameControllerServer();
 
 	void mouseEventMinefield(Point* cell, GUI::Mouse_Action mouse_action, int button_state);
@@ -26,6 +26,7 @@ public:
 						endGame' : cannot access public member declared in class 'GameController
 						*/
 
+	void processErrorMessage(Exception e);
 
 };
 

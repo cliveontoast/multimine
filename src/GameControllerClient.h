@@ -16,7 +16,7 @@ class GameControllerClient : public GameController {
 public:
 	Smilie*	s;	/**<	The smilie for the game.	*/
 
-	HWND hWnd;	//im not to sure if this is actually necessary
+	//HWND hWnd;	//im not to sure if this is actually necessary
 	GUI* gui;	/**<	The GUI of this game controller */
 	int playerNum;	/**<	The client's player number. */
 	
@@ -59,6 +59,10 @@ public:
 	*	
 	*/
 	void addPlayer(ARGB colour, char* name, short playerNo, short flags, short score); 
+
+	bool isClient();
+
+	void processErrorMessage(Exception e);
 
 int GameControllerClient::getmaxplayers();
 

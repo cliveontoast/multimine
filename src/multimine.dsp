@@ -65,6 +65,7 @@ LINK32=link.exe
 # PROP Use_Debug_Libraries 1
 # PROP Output_Dir "Debug"
 # PROP Intermediate_Dir "Debug"
+# PROP Ignore_Export_Lib 0
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /YX /FD /GZ /c
 # ADD CPP /nologo /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /D "_MBCS" /YX /FD /GZ /c
@@ -138,6 +139,10 @@ SOURCE=.\GUI.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ListeningSocket.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Minefield.cpp
 # End Source File
 # Begin Source File
@@ -146,7 +151,15 @@ SOURCE=.\MinefieldGUI.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\MMPSocket.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\multimine.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Network.cpp
 # End Source File
 # Begin Source File
 
@@ -210,6 +223,10 @@ SOURCE=.\Digits.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\Exception.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\GameController.h
 # End Source File
 # Begin Source File
@@ -226,6 +243,10 @@ SOURCE=.\GUI.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\ListeningSocket.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\Minefield.h
 # End Source File
 # Begin Source File
@@ -234,7 +255,15 @@ SOURCE=.\MinefieldGUI.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\MMPSocket.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\multimine.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Network.h
 # End Source File
 # Begin Source File
 
@@ -377,5 +406,9 @@ SOURCE=.\bitmaps\two.bmp
 SOURCE=.\bitmaps\zero.bmp
 # End Source File
 # End Group
+# Begin Source File
+
+SOURCE="D:\Microsoft SDK\Lib\WS2_32.Lib"
+# End Source File
 # End Target
 # End Project
