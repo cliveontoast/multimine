@@ -1,7 +1,7 @@
 #include "multimine.h"
 //#include "MMPSocket.h"
 
-MMPSocket::MMPSocket(Network* _n, char* ip, char* port){
+MMPSocket::MMPSocket(Network* _n, char* ip, int port){
 	sock = socket(PF_INET, SOCK_STREAM, 0);
 	if( sock == INVALID_SOCKET){
 		constructErrorMessage(se_socket_not_created, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
@@ -10,10 +10,15 @@ MMPSocket::MMPSocket(Network* _n, char* ip, char* port){
 	Construct(_n, 0);
 	registerSocket();
 	Connect(ip, port);
+	outQueue = new SLList();
+	
 }
 
 MMPSocket::MMPSocket(){
+//	socket_event = WSA_INVALID_EVENT;
 	n = NULL;
+	outQueue = new SLList();
+	
 }
 
 MMPSocket::Attach(SOCKET s, sockaddr_in ad, int length){
@@ -22,8 +27,17 @@ MMPSocket::Attach(SOCKET s, sockaddr_in ad, int length){
 	memcpy(&socklen, &length, sizeof(int));
 }
 
+MMPSocket::Transfer(MMPSocket* new_socket){
+	new_socket->Attach(sock, address, socklen);
+
+}
+
 MMPSocket::Detach(int SD_SEND__SD_RECEIVE__SD_BOTH){
 	shutdown(sock, SD_SEND__SD_RECEIVE__SD_BOTH);
+	if (n != NULL)
+		if(	WSAAsyncSelect(sock, n->gc->hWnd, 0, 0) == SOCKET_ERROR){
+			constructErrorMessage(se_asyncselect, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
+		}
 }
 
 MMPSocket::registerSocket(){
@@ -44,30 +58,63 @@ MMPSocket::registerSocket(UINT _windowsMessage, long _eventFlags){
 		eventFlags = FD_READ | FD_WRITE | FD_CONNECT | FD_CLOSE;
 	else
 		eventFlags = _eventFlags;
+	
+	// in the case where the newConnection turned into a myConnection... the net becomes null
+	// this needs to be tested, because after it moves itself.. the MMPSocket tries to turn its reading back on...
+	// but i dont want to do that anymore!
 
-	if(	WSAAsyncSelect(sock, n->gc->hWnd, 
-		windowsMessage, eventFlags) == SOCKET_ERROR){
-		constructErrorMessage(se_asyncselect, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
-	}
+	if(n != NULL){
+//		if(n->isClient){
+		
+			if(	WSAAsyncSelect(sock, n->gc->hWnd, 
+				windowsMessage, eventFlags) == SOCKET_ERROR){
+				constructErrorMessage(se_asyncselect, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
+			}
+/*		}
+		else {
+			socket_event = WSACreateEvent();
+			if(WSAEventSelect(sock, socket_event, eventFlags) == SOCKET_ERROR){
+				constructErrorMessage(se_eventselect, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
+			}
+		}
+*/	}
 }
 
 MMPSocket::~MMPSocket(){
-	Detach(SD_BOTH);
-	//delete all outQueue objects?
+	//if(n != NULL){
+		Detach(SD_BOTH);
+		//delete all outQueue objects?
+	//}
+	//closesocket(sock);
 	delete outQueue;
 
-//	Call WSAAsyncSelect to register for FD_CLOSE notification. 
-//  Call shutdown with how=SD_SEND. 
-//  When FD_CLOSE received, call recv until zero returned, or SOCKET_ERROR. 
-//  Call closesocket. 
-
+		//	Call WSAAsyncSelect to register for FD_CLOSE notification. 
+		//  Call shutdown with how=SD_SEND. 
+		//  When FD_CLOSE received, call recv until zero returned, or SOCKET_ERROR. 
+		//  Call closesocket. 
+	
 }
 
 MMPSocket::Construct(Network* _n, int _player){
 	n = _n;
 	playerNo = _player;
-	outQueue = new SLList();
 	memset(&currentMSG, 0, sizeof(currentMSG));
+}
+
+MMPSocket::Destruct(){
+	n = NULL;
+	playerNo = -1;
+
+	while(outQueue->Head->Next != NULL){
+		Network::mmpMSG* msg = (Network::mmpMSG*)outQueue->Head->Next->Data;
+		delete[] msg->data;
+		delete msg;
+		// check that the whole message data is cleared.. not just the very first one!
+		outQueue->DeleteANode(outQueue->Head->Next);
+	}
+	memset(&currentMSG, 0, sizeof(currentMSG));
+	//delete outQueue;
+
 }
 
 MMPSocket::Connect(char* ip, char* port){
@@ -103,16 +150,26 @@ MMPSocket::Connect(char* ip, short port){
 void MMPSocket::queueMessage(Network::MMP head, void* data){
 	outQueue->AddANode();
 	Network::mmpMSG* temp = new Network::mmpMSG;
-	//temp->mmpHead = head;
+	temp->mmpHead = head;
 	temp->length = Network::messageSizes(head)+sizeof(head);
-	temp->bytesTransfered = 0;
 
+/*	if(head == Network::mmp_client_chat_message || head == Network::mmp_server_broadcast_chat_message){
+		Network::mmpMSG_chat_message* msg = (Network::mmpMSG_chat_message*)data;
+		temp->length += msg->length_of_text;
+	}
+*/
+	temp->bytesTransfered = 0;
 	temp->data = new char[temp->length];
 	memcpy(temp->data, &head, sizeof(head) );
 	
 	if(temp->length > sizeof(head))
 		memcpy(&temp->data[sizeof(head)], data, Network::messageSizes(head) );
 	
+/*	if(head == Network::mmp_client_chat_message || head == Network::mmp_server_broadcast_chat_message){
+		Network::mmpMSG_chat_message* msg = (Network::mmpMSG_chat_message*)data;
+		memcpy(&temp->data[sizeof(head)+Network::messageSizes(head)], msg->text, msg->length_of_text);
+	}
+*/
 	outQueue->Tail->Data = (long)temp;
 	
 	if(outQueue->Tail == outQueue->Head->Next){ //only data in queue
@@ -122,53 +179,89 @@ void MMPSocket::queueMessage(Network::MMP head, void* data){
 
 void MMPSocket::OnReceive(){
 	
-	//disable read messages
-	registerSocket(NULL, eventFlags & ~FD_READ);
-	
-	char t; // check if one byte exists on the socket
-	while(recv(sock, &t, sizeof(char), MSG_PEEK) == sizeof(char)){
-	
-		// header not read...
-		if(currentMSG.bytesTransfered < sizeof(currentMSG.mmpHead)){
-			currentMSG.bytesTransfered += recv(sock, 
-				&( (char*)(&currentMSG.mmpHead) )[currentMSG.bytesTransfered], 
-				sizeof(currentMSG.mmpHead) - currentMSG.bytesTransfered, 0);
-		}
+	if(n != NULL){
+		Network* net = n;
+		//disable read messages
+		registerSocket(NULL, eventFlags & ~FD_READ);
 		
-		// header received
-		if(currentMSG.bytesTransfered == sizeof(currentMSG.mmpHead)){
-			if(Network::messageSizes(currentMSG.mmpHead) > 0){
-				int currentPlayer = playerNo;
-				int addr_playerNo = &playerNo;
-				int size = Network::messageSizes(currentMSG.mmpHead);
-				currentMSG.data = new char[size];
-				int addr_data_start = &(currentMSG.data);
-				int addr_data_end = addr_data_start + size;
-				if(addr_data_start <= addr_playerNo && addr_playerNo < addr_data_end)
-					int why_the_fuck_is_new_allocating_over_previous_variables = (int)"fuck";
-
-				memset(&currentMSG.data, 0, size);
-				int newPlayerNo = playerNo;
+		char t; // check if one byte exists on the socket
+		while(recv(sock, &t, sizeof(char), MSG_PEEK) == sizeof(char)){
+		
+			// header not read...
+			if(currentMSG.bytesTransfered < sizeof(currentMSG.mmpHead)){
+				int bytes = recv(sock, 
+				&((char*)&currentMSG.mmpHead)[currentMSG.bytesTransfered], 
+				sizeof(currentMSG.mmpHead) - currentMSG.bytesTransfered, 0);
+				if(bytes == SOCKET_ERROR){
+					constructErrorMessage(se_receive_failure, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL);	
+				}
+				currentMSG.bytesTransfered += bytes;
 			}
-		}
+			
+			// header received
+			if(currentMSG.bytesTransfered == sizeof(currentMSG.mmpHead)){
+				if(Network::messageSizes(currentMSG.mmpHead) > 0){
+					int size = Network::messageSizes(currentMSG.mmpHead);
+					currentMSG.data = new char[size];
+					memset(currentMSG.data, 0, size);
+				}
+			}
 
-		// data not all read yet.
-		if(currentMSG.bytesTransfered < (Network::messageSizes(currentMSG.mmpHead) + sizeof(currentMSG.mmpHead)) ){
-			currentMSG.bytesTransfered += recv(sock, 
-				&( (char*)(&currentMSG.data) )[currentMSG.bytesTransfered - sizeof(currentMSG.mmpHead)],
-				sizeof(currentMSG.mmpHead) + Network::messageSizes(currentMSG.mmpHead) - currentMSG.bytesTransfered, 0);
-		}
+			// data not all read yet.
+			if(currentMSG.bytesTransfered < (Network::messageSizes(currentMSG.mmpHead) + sizeof(currentMSG.mmpHead)) ){
+				int bytes = recv(sock, 
+					&currentMSG.data[currentMSG.bytesTransfered - sizeof(currentMSG.mmpHead)],
+					sizeof(currentMSG.mmpHead) + Network::messageSizes(currentMSG.mmpHead) - currentMSG.bytesTransfered, 0);
+				if(bytes == SOCKET_ERROR){
+					constructErrorMessage(se_receive_failure, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL);	
+				}
+				currentMSG.bytesTransfered += bytes;
+			}
 
-		// complete message received.
-		if(currentMSG.bytesTransfered == sizeof(currentMSG.mmpHead) + Network::messageSizes(currentMSG.mmpHead) ){
-			n->processPendingMessage(currentMSG, playerNo);
-			delete[] currentMSG.data;
-			memset(&currentMSG, 0, sizeof(currentMSG));
+			// complete message received.
+			if(currentMSG.bytesTransfered >= sizeof(currentMSG.mmpHead) + Network::messageSizes(currentMSG.mmpHead) ){
+
+				if(currentMSG.mmpHead == Network::mmp_client_chat_message /*|| currentMSG.mmpHead == Network::mmp_server_broadcast_chat_message*/){
+
+//					Network::mmpMSG_chat_message* chat = (Network::mmpMSG_chat_message*)(currentMSG.data/*+sizeof(currentMSG.mmpHead)*/);
+//					n->gc->incommingChatMessage(0, chat->length_of_text, chat->text);
+
+/*					Network::mmpMSG_chat_message* msg = (Network::mmpMSG_chat_message*)currentMSG.data;
+					
+					if(currentMSG.bytesTransfered == sizeof(currentMSG.mmpHead) + Network::messageSizes(currentMSG.mmpHead)){
+						msg->text = new char[msg->length_of_text];
+					}
+
+					int bytes_T = currentMSG.bytesTransfered;
+					int bytes_S = sizeof(currentMSG.mmpHead);
+					int bytes_N = Network::messageSizes(currentMSG.mmpHead);
+					int bytes = recv(sock,
+						&msg->text[currentMSG.bytesTransfered - (sizeof(currentMSG.mmpHead) + Network::messageSizes(currentMSG.mmpHead)) ],
+						sizeof(currentMSG.mmpHead) + Network::messageSizes(currentMSG.mmpHead) + msg->length_of_text - currentMSG.bytesTransfered, 0);
+					if(bytes == SOCKET_ERROR){
+						constructErrorMessage(se_receive_failure, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL);
+					}
+					currentMSG.bytesTransfered += bytes;
+
+*/					if(currentMSG.bytesTransfered == sizeof(currentMSG.mmpHead) + Network::messageSizes(currentMSG.mmpHead)/* + msg->length_of_text*/){
+						n->processPendingMessage(currentMSG, playerNo);
+//						delete msg->text;
+						delete[] currentMSG.data;
+						memset(&currentMSG, 0, sizeof(currentMSG));
+					}
+				
+				}
+				else {
+					n->processPendingMessage(currentMSG, playerNo);
+					delete[] currentMSG.data;
+					memset(&currentMSG, 0, sizeof(currentMSG));
+				}
+			}
+			//int* p = &playerNo;
 		}
-		int* p = &playerNo;
+		// enable read messages again
+		registerSocket(NULL, eventFlags | FD_READ);
 	}
-	// enable read messages again
-	registerSocket(NULL, eventFlags | FD_READ);
 
 }
 
@@ -188,7 +281,7 @@ void MMPSocket::OnClose(){
 	if(closesocket(sock) == SOCKET_ERROR){
 		MMPSocket::constructErrorMessage(MMPSocket::se_close_socket, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
 	}
-	n = NULL;
+	Destruct();
 }
 
 void MMPSocket::OnOutOfBandData(){
@@ -198,36 +291,43 @@ void MMPSocket::OnOutOfBandData(){
 void MMPSocket::SendData(){
 
 	if(outQueue->Head->Next != NULL){
-		Network::mmpMSG* msg = (Network::mmpMSG*)outQueue->Head->Next->Data;
-	
-		int bytesSent = send(sock, (char*)&msg->data[msg->bytesTransfered], msg->length - msg->bytesTransfered, 0);
-		if(bytesSent > 0){ // something sent
-			msg->bytesTransfered += bytesSent;
-			if(msg->bytesTransfered == msg->length){ //finished sending packet
-				delete[] msg->data;
-				delete msg;
-// check that the whole message data is cleared.. not just the very first one!
-				outQueue->DeleteANode(outQueue->Head->Next);
-			}
-		}
-		else if(bytesSent == SOCKET_ERROR){
-			if(WSAGetLastError() == WSAEWOULDBLOCK){
-				// temperory error, wait and things will be fine
-			}
-			else {
-				constructErrorMessage(se_sending_data_error, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL);
-			/*	error has occured in sending data
-				this should never occur. as SendData is only ever called
-				from the OnSend method (indicading that it is not blocked)
-				or from the queue message where it's the only message on the queue!
-				which means that there are no other things being sent.
+		if(outQueue->Head->Next->Data != NULL){
+			Network::mmpMSG* msg = (Network::mmpMSG*)outQueue->Head->Next->Data;
+			int bytesSent = send(sock, &msg->data[msg->bytesTransfered], msg->length - msg->bytesTransfered, 0);
 
-				it could happen that queue messages receivesa a new message to send
-				before the previous one has finished and tries to send the message.
-				in that case, it would reach this area, and it shouldnt do anything.
-				because it will just wait for the OnSend message before it can send
-				stuff.
-			*/
+			if(bytesSent > 0){ // something sent
+				msg->bytesTransfered += bytesSent;
+				if(msg->bytesTransfered == msg->length){//finished sending packet
+					if(msg->mmpHead == Network::mmp_client_chat_message){
+						//int x = sizeof(msg->mmpHead);
+/*						Network::mmpMSG_chat_message* chat = (Network::mmpMSG_chat_message*)(msg->data+sizeof(msg->mmpHead));
+						n->gc->incommingChatMessage(0, chat->length_of_text, chat->text);
+*/					}
+					delete[] msg->data;
+					delete msg;
+	// check that the whole message data is cleared.. not just the very first one!
+					outQueue->DeleteANode(outQueue->Head->Next);
+				}
+			}
+			else if(bytesSent == SOCKET_ERROR){
+				if(WSAGetLastError() == WSAEWOULDBLOCK){
+					// temperory error, wait and things will be fine
+				}
+				else {
+					constructErrorMessage(se_sending_data_error, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL);
+				/*	error has occured in sending data
+					this should never occur. as SendData is only ever called
+					from the OnSend method (indicading that it is not blocked)
+					or from the queue message where it's the only message on the queue!
+					which means that there are no other things being sent.
+
+					it could happen that queue messages receivesa a new message to send
+					before the previous one has finished and tries to send the message.
+					in that case, it would reach this area, and it shouldnt do anything.
+					because it will just wait for the OnSend message before it can send
+					stuff.
+				*/
+				}
 			}
 		}
 	}
@@ -237,6 +337,7 @@ void MMPSocket::SendData(){
 }
 
 void MMPSocket::constructErrorMessage(int SocketError, int WSAErrorNo, char* file, int line, char* ip, short port, ...){
+
 	
 	va_list arguments;
 	va_start(arguments, port);
@@ -244,6 +345,8 @@ void MMPSocket::constructErrorMessage(int SocketError, int WSAErrorNo, char* fil
 	string error;
 
 	stringstream ss, ssline, ssport;
+	ssport << port;
+
 	error = "Socket Error: ";
 	
 	switch(SocketError){
@@ -279,11 +382,25 @@ void MMPSocket::constructErrorMessage(int SocketError, int WSAErrorNo, char* fil
 		break;
 	
 	case se_socket_not_found:
-		error.append("The socket cannot be found");
+		error.append("The socket ");
+		error.append(ssport.str());
+		error.append(" cannot be found");
 		break;
 
 	case se_close_socket:
 		error.append("Could not close the socket");
+		break;
+
+	case se_receive_failure:
+		error.append("Could not receive from the socket");
+		break;
+
+	case se_eventselect:
+		error.append("Server could not WSASelectEvent properly");
+		break;
+
+	case se_listening_socket_error:
+		error.append("Listening socket error");
 		break;
 
 	default:
@@ -322,11 +439,18 @@ void MMPSocket::constructErrorMessage(int SocketError, int WSAErrorNo, char* fil
 			error.append("Connection refused.\nThe server ");
 			error.append(ip);
 			error.append(" has refused the connection on port ");
-			ssport << port;
 			error.append(ssport.str());
-			error.append(".");
+			error.append(" because the target computer actively refused it. This usually results from trying to connect to a service that is inactive on the foreign host, that is, one with no multimine server running.");
 		break;
 
+		case WSAETIMEDOUT:
+			error.append("Connection timed out to the server ");
+			error.append(ip);
+			error.append(".\nThe connection attempt failed because the other computer did not properly respond after a period of time, or the established connection failed because the connected host has failed to respond.");
+			break;	
+	
+
+	case WSAEHOSTDOWN:
 	case WSAEINTR:
 	case WSAEACCES:
 	case WSAEFAULT:
@@ -354,10 +478,6 @@ void MMPSocket::constructErrorMessage(int SocketError, int WSAErrorNo, char* fil
 	case WSAEISCONN:
 	case WSAENOTCONN:
 	case WSAESHUTDOWN:
-	case WSAETIMEDOUT:
-	
-
-	case WSAEHOSTDOWN:
 	case WSAEHOSTUNREACH:
 	case WSAEPROCLIM:
 	case WSASYSNOTREADY:
@@ -386,4 +506,5 @@ void MMPSocket::constructErrorMessage(int SocketError, int WSAErrorNo, char* fil
 	strcpy(e, error.c_str());
 	e[error.length()] = '\0';
 	throw SocketException(e, SocketError, WSAErrorNo);	
+	
 }

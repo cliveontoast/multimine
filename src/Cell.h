@@ -22,6 +22,8 @@ public:
 		revealed,
 	};
 
+	clear();
+
 	bool isBomb;	/**<	If this cell holds a bomb, then this is set to true, it is false otherwise.*/
 
 	int  neighbourBombs;	/**< the number of neighbours surrounding this cell contain bombs. */
@@ -54,10 +56,10 @@ public:
 	/** Sets the cell's cState to flagged or unflagged depending on the current state.
 	*	@param player the player who is flagging or unflagging the cell. 
 	*	This is set  to the game controller's current player
-	*	@param real_player the players real number, set to the game controller's realplayer
+	*	@param player_zero_No the clients player number that isnt 0
 	*	@return True if the cell is now flagged, false otherwise
 	*/
-	bool flag(int* player, int real_player);
+	bool flag(int player, int player_zero_No, bool* flagged_now);
 
 	/**	Reveals the cell and assigns the player to that cell
 	*	@param player the player who is revealing the cell
@@ -65,17 +67,17 @@ public:
 	*	neigbouring bombs the cell has.
 	*	@return true if the cell is set to revealed, false otherwise
 	*/
-	bool reveal(int player, int* _neighbourBombs);
+	bool reveal(int _player, int* _neighbourBombs, bool revealing_Surroundings, int player_at_zero, Score::scoreSheet* score);
 
 	/**	Depresses a cell
 	*	@return true if it sucessfully undepresses the cell, false if it was already depressed.
 	*/
-	bool Cell::depress();
+	bool depress();
 
 	/**	Undepresses a cell
 	*	@return	true if it sucessfully undepresses the cell, false if it was already depressed.
 	*/
-	bool Cell::undepress();
+	bool undepress();
 
 };
 

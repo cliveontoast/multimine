@@ -11,7 +11,6 @@
 /** BLing bling bling bling blisng
 */
 
-#define NAME_MAX 32
 
 class Player {
 public:
@@ -19,7 +18,7 @@ public:
 	char name[NAME_MAX];
 	short playerNo;
 	int flags; /**< How many flags they have revealed */
-	short score; /**< The score of the player */
+	int score; /**< The score of the player */
 	short row;	/**<	The row on the top bar that this player is found. */
 	Point* tl; /**< Top left spot */
 	DigitalDisplay* dd;

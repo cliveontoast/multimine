@@ -22,6 +22,17 @@ class GameController {
 public:
 
 	HWND hWnd;
+	HWND hWndChat;
+
+	int gameType;
+
+	static int gameTypes_count;
+	static char* gameTypes[];
+
+	static int minefieldSize_count;
+	static char* minefieldSize[];
+
+	char serverTitle[NAME_MAX];
 
 	Player* players;	/**< The list of players. */
 
@@ -35,6 +46,8 @@ public:
 	*/
 
 	DigitalDisplay* ddbc;	/**<	The digital display bomb counter. */
+
+	int server_hash;
 
 	Minefield* mf;	/**<	The minefield for the game
 					*
@@ -91,7 +104,17 @@ public:
 	*	it also sets the endGame to false.
 	*	@param maxPlayers the maximum number of players.
 	*/
-	GameController(HWND hWnd, int maxPlayers);
+	GameController(HWND hWnd);
+
+	createMinefield(int x, int y);
+
+	virtual bool beginNewGame(int x, int y, int bombs, int seed, int gameType);
+
+	virtual void GameOn();
+
+	virtual void CARGameOff();
+
+	virtual void setMaxPlayers(int _maxPlayers);
 
 	/** Erases all used memory. Well that was the plan.
 	*/
@@ -106,7 +129,7 @@ public:
 	*	@param mouse_action The action that has happened this can be
 	*
 	*/
-	virtual void mouseEventMinefield(Point* cell, GUI::Mouse_Action mouse_action, int button_state);
+	virtual void mouseEventMinefield(int player, Point* cell, GUI::Mouse_Action mouse_action, int button_state);
 
 	/** Should this only be in the game controller client?
 	*/
@@ -134,7 +157,7 @@ public:
 	*	@param flags The flags variable for the player.
 	*	@param score The score variable for the player.
 	*/
-	void addPlayer(ARGB colour, char* name, short playerNo, short flags, short score); 
+	virtual void addPlayer(COLORREF colour, char* name, short playerNo); 
 
 	/** Called to find out if a game controller is a client or server.
 	*	@return true if it's client, false otherwise.
@@ -142,6 +165,25 @@ public:
 	virtual bool isClient();
 	
 	virtual void processErrorMessage(Exception e);
+	getGameSizeInformation(int gameSize, int* height, int* width, int* bombs);
+
+	comboSizeChange(int selected);
+
+	static initChatDialog(HWND hWndChat);
+	networkEvent(LPARAM lParam, SOCKET sock, UINT msg);
+	static populateComboBoxes(HWND hWndChat);
+	virtual void variableChange(int variable, int value);
+
+	virtual void changePlayerName(int player, char* name);
+	virtual void changePlayerColour(int player, COLORREF colour);
+	virtual void PlayerHasLeft(int player);
+	virtual void oneSecondHasPassed();
+	virtual void incommingChatMessage(int player, int length, char* text);
+	int getGameType();
+
+	nameRandomizer(char* name);
+
+	colourRandomizer(COLORREF* rgb);
 
 private:
 	/**	Sets the players, this wipes all the players and shouldnt run unless the game 

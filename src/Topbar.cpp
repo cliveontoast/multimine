@@ -14,6 +14,7 @@ BlockGUI(gui, topLeft, size = new Point(0,0), cTop, cBottom, border){
 Topbar::~Topbar(){
 	delete size;
 	delete spacing;
+	delete players;
 }
 
 /** Adds a player to the top bar, finds where to put it, and changes its size if required.
@@ -22,29 +23,52 @@ Topbar::~Topbar(){
 Topbar::addPlayer(Player* player){
 	players->AddANode();
 	players->Tail->Data = (long)player;
-	player->dd = new DigitalDisplay(3, &(player->flags));
+	player->dd = new DigitalDisplay(4, &(player->score));
 	player->ddgui = new DigitalDisplayGUI(gui, player->tl, gui->cDark, gui->cLight, 
 					1, player->colour, gui->d, player->dd);
 	
+	requestRedraw();
 }
 
+Topbar::deleteAllPlayers(){
+	players->CurrentPtr = players->Head;
+	Player* cplayer;
+	while(players->Advance()){
+		cplayer = (Player*)players->CurrentPtr->Data;
+		delete cplayer->dd;
+		delete cplayer->ddgui;
+		cplayer->dd = NULL;
+		cplayer->ddgui = NULL;
+
+		players->DeleteANode(players->CurrentPtr);
+	}
+	requestRedraw();
+}
 
 /** Deletes a player from the top bar.
 *	@param player The player number of the player to delete.
 *	@return True if it finds and deletes the player, false otherwise.
 */
-bool Topbar::delPlayer(short player){
+bool Topbar::delPlayer(Player* player){
 	players->CurrentPtr = players->Head;
 	Player* cplayer;
 	while(players->Advance()){
 		cplayer = (Player*)players->CurrentPtr->Data;
-		if(cplayer->playerNo == player){
+		if(cplayer == player){
 			players->DeleteANode(players->CurrentPtr);
-			delete cplayer;
+			delete cplayer->dd;
+			cplayer->dd = NULL;
+			delete cplayer->ddgui;
+			cplayer->ddgui =NULL;
+			break;
 		}
 	}
-	
+	requestRedraw();
 	return true;
+}
+Topbar::requestRedraw(){
+	gui->adjusted = false;
+	PostMessage(gui->gcc->hWnd, WM_PAINT, 0, 0);
 }
 
 /** finds the minimum width that this top bar requires
@@ -73,10 +97,11 @@ int Topbar::getMinHeight(int width){
 	cplayer->row = heightcount;
 	int old_width = 0;
 	heightcount++;
+	bool other_players = false;
 	int cwidth=0;
 	while(players->Advance()){
 		cplayer = (Player*)players->CurrentPtr->Data;
-		
+		other_players = true;
 		if(new_line){
 			cwidth = spacing->X;
 			cwidth += old_width;
@@ -92,7 +117,9 @@ int Topbar::getMinHeight(int width){
 			cplayer->row = heightcount;
 		}
 	}
-	
+	if(!other_players)
+		heightcount--;
+
 	return (heightcount*(cplayer->ddgui->size->Y + spacing->Y) + spacing->Y + border*2);
 }
 

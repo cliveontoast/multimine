@@ -36,6 +36,8 @@ public:
 	*/
 	~MinefieldGUI();
 
+	mfChange(); 
+
 	/** Draws all the cells from scratch to the gui. 
 	*	It assumes that the cellspace has been cleared previously.
 	*/

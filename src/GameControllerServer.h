@@ -13,10 +13,13 @@
 */
 class GameControllerServer : public GameController {
 public:
-	GameControllerServer(HWND hWnd, int maxPlayers);
+
+	bool* clientHashReplies;
+
+	GameControllerServer(HWND hWnd, int maxPlayers, int port);
 	~GameControllerServer();
 
-	void mouseEventMinefield(Point* cell, GUI::Mouse_Action mouse_action, int button_state);
+	void mouseEventMinefield(int player, Point* cell, GUI::Mouse_Action mouse_action, int button_state);
 	void mouseEventSmilie(bool inSmilie, GUI::Mouse_Action mouse_action, int button_state);
 	void redrawSmilie();
 	void redrawMinefieldCell(Point *cell);
@@ -27,6 +30,37 @@ public:
 						*/
 
 	void processErrorMessage(Exception e);
+
+	/** does client side stuff when adding the player
+	*	
+	*/
+	void addPlayer(COLORREF colour, char* name, short playerNo); 
+
+	static initChatDialog(HWND hWndChat);
+
+	static bool preloadChecks(HWND hWnd, int* port, int* maxPlayers);
+	postloadSettings(HWND hWndMain);
+	void variableChange(int variable, int value);
+	void GameControllerServer::sendServerDetails(int playerNo);
+
+	void changePlayerName(int player, char* name);
+	void changePlayerColour(int player, COLORREF colour);
+	void PlayerHasLeft(int player);
+
+
+	closeServer();
+	beginNewGame();
+
+	void GameOn();
+
+	void setMaxPlayers(int maxPlayers);
+	checkClientHash(int player, int hash);
+
+	void CARGameOff();
+
+	void oneSecondHasPassed();
+
+	void incommingChatMessage(int player, Network::mmpMSG_chat_message* msg);
 
 };
 

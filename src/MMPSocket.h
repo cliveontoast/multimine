@@ -13,6 +13,7 @@ public:
 		se_socket_not_created,
 		se_host_not_found,
 		se_asyncselect,
+		se_eventselect,
 		se_cannot_connect_to_server,
 		se_connection_refused,
 		se_reached_unallowed_default_case,
@@ -23,6 +24,8 @@ public:
 		se_socket_not_found,
 		se_unknown_error,
 		se_close_socket,
+		se_receive_failure,
+		se_listening_socket_error,
 	};
 
 
@@ -38,10 +41,13 @@ public:
 
 
 	Network* n;
+	bool hasNetwork;
 
 	SOCKET sock;
 	struct sockaddr_in address;
 	size_t socklen;
+
+//	WSAEVENT socket_event;
 
 	Network::mmpMSG currentMSG;
 
@@ -55,7 +61,7 @@ public:
 	// 1 to infinity if it's the server's assigned player number.
 	int playerNo;
 
-	MMPSocket(Network* n, char* ip, char* port);
+	MMPSocket(Network* n, char* ip, int port);
 
 	MMPSocket();
 
@@ -74,6 +80,10 @@ public:
 	Connect(char* ip, short port);
 
 	Construct(Network* n, int player);
+
+	Destruct();
+
+	Transfer(MMPSocket* new_socket);
 
 	void OnReceive();
 

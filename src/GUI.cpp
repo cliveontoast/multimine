@@ -1,13 +1,12 @@
 #include "multimine.h"
 #include "GUI.h"
 
-bool adjusted = false;
 
 
 GUI::GUI(HWND _hWnd, GameControllerClient* _gcc, BOOL _bMenu, DWORD _dwStyle, DWORD _dwExStyle){
 	hWnd = _hWnd;
 	gcc = _gcc;
-
+	adjusted = false;
 	tgui = 0;
 	bgui = 0;
 
@@ -45,7 +44,7 @@ GUI::GUI(HWND _hWnd, GameControllerClient* _gcc, BOOL _bMenu, DWORD _dwStyle, DW
 	bricks = new Point(30, 16);
 	board = new Point(thickShadow*2+bricks->X*brick->X, thickShadow*2+bricks->Y*brick->Y);
 
-	solidBrush = new SolidBrush(*cBg);
+	SolidBrush* solidBrush = new SolidBrush(*cBg);
 	brush = solidBrush->Clone();
 	pen = new Pen(*cLight);
 	delete solidBrush;
@@ -79,11 +78,9 @@ GUI::~GUI(){
 	delete cBg;
 	delete cDark;
 	delete cLight;
-	delete cInts;
 	delete brick;
 	delete bricks;
 	delete board;
-	delete bombs_left_start;
 
 	delete pSmilie;
 	delete pBombCounter;
@@ -98,7 +95,7 @@ GUI::~GUI(){
 	delete bgui;
 	delete tb;
 
-	delete solidBrush;
+	//delete solidBrush;
 	delete brush;
 	delete pen;
 	delete d;
@@ -123,14 +120,25 @@ int GUI::paint(){
 	hdc = BeginPaint(hWnd, &ps);
 	
 	if(!adjusted){
-		adjustClientArea();
+		if(!adjustClientArea()){
+			gcc->unableToDisplayMinefield();
+			adjusted = true;
+			return 1;
+		}
+		tb->setDisplayCoordinates();
+		//g = new Graphics(hdc);
+		
 		g = g_memory;
+		g->FillRectangle(brush, 0, 0, clientArea->X, clientArea->Y);
+		
 		pen->SetWidth(1);
 		tgui->drawDigitalDisplayGUI();
 		bgui->drawDigitalDisplayGUI();
 
 		for(int i=0;i<(gcc->getmaxplayers()+1);i++){
-			gcc->getplayer(i)->ddgui->drawDigitalDisplayGUI();
+			if(gcc->getplayer(i)->ddgui != NULL){
+				gcc->getplayer(i)->ddgui->drawDigitalDisplayGUI();
+			}
 		}
 
 		sgui->drawSmilie();
@@ -143,10 +151,10 @@ int GUI::paint(){
 		g->DrawLine(pen, 1, 0, 1, clientArea->Y);
 		g->DrawLine(pen, 0, 1, clientArea->X, 1);
 		pen->SetWidth(1);
-
 	}
 
-	BitBlt(hdc, 0, 0, clientArea->X, clientArea->Y, hdcMem, 0, 0, SRCCOPY);
+	draw();
+	//BitBlt(hdc, 0, 0, clientArea->X, clientArea->Y, hdcMem, 0, 0, SRCCOPY);
 	
 	EndPaint(hWnd, &ps);
 
@@ -172,6 +180,7 @@ void GUI::drawCells(SLList* list){
 		hdc = GetDC(hWnd);
 		g = new Graphics(hdc);
 		mfgui->drawCells(list);
+		delete g;
 		ReleaseDC(hWnd, hdc);
 	}
 	
@@ -225,7 +234,7 @@ void GUI::redrawDigitalDisplayGUI(DigitalDisplayGUI* ddgui){
 bool GUI::mouseEvent(POINTS p, GUI::Mouse_Action mouse_action, int button_state){
 	Point* q = new Point(p.x, p.y);
 	gcc->mouseEventSmilie(sgui->pointInSmilie(&p), mouse_action, button_state);
-	gcc->mouseEventMinefield(mfgui->getCellFromPoint(q), mouse_action, button_state);
+	gcc->mouseEventMinefield(0, mfgui->getCellFromPoint(q), mouse_action, button_state);
 	delete q;
 	return true;
 }
@@ -278,7 +287,9 @@ bool GUI::adjustClientArea(){
 	clientArea->X = pTopbar->X + tb->size->X + spacing->X;
 	clientArea->Y = pTopbar->Y + tb->size->Y + spacing->Y + mfgui->fieldSize_plusBorder->Y + spacing->X; //please note that this last spacing->X is in fact correct.. and it SHOULD NOT be a Y
 	
-	adjustWindowSize();
+	if(!adjustWindowSize())
+		return false;
+
 	LPRECT lpRect = new RECT;
 	GetClientRect(hWnd, lpRect);
 
@@ -310,35 +321,54 @@ bool GUI::adjustClientArea(){
 	delete lpRect;
 	delete g_memory;
 	g_memory = new Graphics(hdcMem);
-
+	
 	return true;
 }
 
 bool GUI::adjustWindowSize(){
-	LPRECT lpRect = new RECT;
+	RECT lpRect;
 	
-	GetWindowRect(hWnd, lpRect);
-	 
-	lpRect->left += GetSystemMetrics(SM_CXFIXEDFRAME);
+	GetWindowRect(hWnd, &lpRect);
+	
+	POINT topleft;
+	topleft.x = lpRect.left;
+	topleft.y = lpRect.top;
 
-	lpRect->top +=	GetSystemMetrics(SM_CXFIXEDFRAME) +	// border
+	lpRect.left += GetSystemMetrics(SM_CXFIXEDFRAME);
+
+	lpRect.top +=	GetSystemMetrics(SM_CXFIXEDFRAME) +	// border
 					GetSystemMetrics(SM_CYSIZE) +		// title bar
 					GetSystemMetrics(SM_CYBORDER) +		// space between title and menu
 					GetSystemMetrics(SM_CYMENU);		// menu
 					
-					
-					
+	lpRect.bottom = lpRect.top+clientArea->Y;
+	lpRect.right = lpRect.left+clientArea->X;
 	
-	lpRect->bottom = lpRect->top+clientArea->Y;
-	lpRect->right = lpRect->left+clientArea->X;
-	
-	AdjustWindowRectEx(lpRect, dwStyle, bMenu, dwExStyle);	
+	RECT workArea;
+	SystemParametersInfo(SPI_GETWORKAREA, 0, &workArea, 0); 
 
-	SetWindowPos(hWnd, 0, 0, 0, lpRect->right - lpRect->left, 
-		lpRect->bottom - lpRect->top, SWP_NOMOVE | SWP_NOZORDER);
+	BOOL blingblong = AdjustWindowRectEx(&lpRect, dwStyle, bMenu, dwExStyle);	
+	//ShowWindow(hWnd, SW_RESTORE);
+
+	topleft.x = MAX(workArea.left,MIN(topleft.x,workArea.right-(lpRect.right-lpRect.left)));
+	topleft.y = MAX(workArea.top,MIN(topleft.y,workArea.bottom-(lpRect.bottom-lpRect.top)));
+	
+	if(		topleft.x < workArea.left 
+		||	topleft.y < workArea.top
+		||	lpRect.right - lpRect.left > workArea.right
+		||	lpRect.bottom - lpRect.top > workArea.bottom)
+		return FALSE;
+
+	ShowWindow(hWnd, SW_RESTORE);
+
+	SetWindowPos(hWnd, HWND_TOP, 
+		topleft.x,
+		topleft.y,
+		lpRect.right - lpRect.left, 
+		lpRect.bottom - lpRect.top, 
+		SWP_SHOWWINDOW);
 	
 
-	delete lpRect;
 	return TRUE;
 }
 

@@ -6,29 +6,35 @@ public:
 
 	enum MMP;
 
-	typedef struct mmpMSG {
+	class mmpMSG {
+	public:
 		MMP mmpHead;
 		int length;
 		int bytesTransfered;
 		char* data; // data is message head + actual data
-	}mmpMSG;
-
-	typedef struct mmpMSG_client_request_data {
-		COLORREF colour;
-		char name[NAME_MAX];
 	};
 
-	MMPSocket* myConnections;
-	MMPSocket* newConnections;
+//	WSAEVENT* myEvents
+
+	MMPSocket** myConnections;
+	MMPSocket** newConnections;
+	
+	vector<MMPSocket*> shuffle;
+
 	bool isClient;
 	int client_count;
+	
 	ListeningSocket* listener;
-		
+	
 	GameController* gc;
+	GameControllerClient* gcc;
+	GameControllerServer* gcs;
 
-	Network(GameController* gc, bool client, char* ip, char* port);
+	Network(GameController* gc, bool client, char* ip, int port);
 
 	~Network();
+
+//	reRegisterSockets();
 
 	addMMPSocket(SOCKET s, sockaddr_in sockAddr, int adLen);
 
@@ -45,7 +51,125 @@ public:
 
 	MMPSocket* checkSocket(SOCKET s, UINT NETWORK_MSG);
 
+	void broadcastMessageBarSelfClient(MMP head, void* data);
+
+	void broadcastMessage(MMP head, void* data);
+
+	void sendMessage(int player, MMP head, void* data);
+
+	void sendMessage(MMP head, void* data);
+
+	void sendMessage(MMPSocket* mmps, MMP head, void* data);
+	
+	denyClient(SOCKET s, sockaddr_in sockAddr, int adLen);
+
 	static int messageSizes(MMP head);
+
+	SendAndRemove(MMPSocket* mmps, void* data);
+
+	enum denyReason {
+		dr_server_full,
+		dr_version_mismatch,
+		dr_invalid_hash,
+		dr_game_in_progress,
+	};
+
+	typedef struct mmpMSG_server_request_client_data {
+		int server_hash;
+		int maxPlayers;
+	};
+
+	typedef struct mmpMSG_server_details {
+		char serverTitle[NAME_MAX];
+		int port;
+		int combo_size;
+		int combo_game_type;
+		int height;
+		int width;
+		int mines;
+		bool endGame;
+	};
+
+	typedef struct mmpMSG_client_reply_client_data {
+		COLORREF colour;
+		char name[NAME_MAX];
+		int server_hash;
+		int version;
+	};
+
+	typedef struct mmpMSG_server_deny_new_client {
+		denyReason deny_reason;
+		int extra_information;
+	};
+
+	typedef struct mmpMSG_client_details {
+		COLORREF colour;
+		char name[NAME_MAX];
+		short playerNo;
+	};
+
+	typedef struct mmpMSG_server_variable_change {
+		int variable;
+		int value;
+	};
+
+	typedef struct mmpMSG_client_change_name {
+		char name[NAME_MAX];
+	};
+
+	typedef struct mmpMSG_client_change_colour {
+		COLORREF colour;
+	};
+
+	typedef struct mmpMSG_server_broadcast_client_name {
+		int player;
+		char name[NAME_MAX];
+	};
+
+	typedef struct mmpMSG_server_broadcast_client_colour {
+		int player;
+		COLORREF colour;
+	};
+
+	typedef struct mmpMSG_server_broadcast_client_leaving {
+		int player;
+	};
+	
+	typedef struct mmpMSG_server_broadcast_begin_game {
+		int seed;
+		int height;
+		int width;
+		int mines;
+		int game_type;
+	};
+
+	typedef struct mmpMSG_client_returns_minefield_hash {
+		int hash;
+	};
+
+	typedef struct mmpMSG_server_hash_reply {
+		bool accepted;
+	};
+
+	typedef struct mmpMSG_client_minefield_click {
+		GUI::Mouse_Action ma;
+		Point p;
+	};
+
+	typedef struct mmpMSG_server_broadcast_minefield_click {
+		mmpMSG_client_minefield_click click;
+		Score::scoreSheet score;
+	};
+
+	typedef struct mmpMSG_server_broadcast_player_change_score {
+		Score::scoreSheet score;
+	};
+
+	typedef struct mmpMSG_chat_message {
+		int length_of_text;
+		int player;
+		char text[CHAT_MAX];
+	};
 
 	enum MMP {
 		// multimine protocol _ server/client sends message _ message type
@@ -58,81 +182,68 @@ public:
 		// client sends player information
 		mmp_client_reply_client_data,
 		// server response: 
+		// server is full
+		mmp_server_full,
 		// accepts the new client to the game.
 		mmp_server_accept_new_client,
 		// server broadcasts a new player to the game
 		mmp_server_broadcast_new_client,
+		// server sends new player all other player details
+		mmp_server_send_another_client,
 
 
 		// client changes their settings
-		mmp_client_change_player_properties,
-		// server accepts changes.
-		mmp_server_deny_change_player_properties,
-		// server denies changes.
-		mmp_server_accept_change_player_properties,
+		mmp_client_change_name,
+		mmp_client_change_colour,
+
 		// server broadcasts the changes to the player
-		mmp_server_broadcast_change_play_properties,
+		mmp_server_broadcast_client_name,
+		mmp_server_broadcast_client_colour,
 
 
-		// client left clicks on the board
-		mmp_client_left_click,
+		// client sending click
+		mmp_client_minefield_click,
 		// server broadcasts client left click on the board
-		mmp_server_broadcast_client_left_click,
-
-
-		// client right clicks on the board
-		mmp_client_right_click,
-		// server boardcasts client right click on the board
-		mmp_server_broadcast_client_right_click,
-
-
-		// client reveals surrounding squares
-		mmp_client_reveal_click,
-		// server broadcasts the reveal surrounding squares
-		mmp_server_broadcast_client_reveal_click,
+		mmp_server_broadcast_minefield_click,
 
 		
-		// client owner starts the game.
-		mmp_client_start_game,
 		// server broadcasts the game has started
-		mmp_server_broadcast_start_game,
-
+		mmp_server_broadcast_begin_game,
+		
+		// server boardcasts the game has finally begun
+		mmp_server_broadcast_accepting_clicks,
 
 		// server ends game
-		mmp_server_end_game,
+		mmp_server_broadcast_end_game,
 
-		
-		// client owner asks to end prematurely
-		mmp_client_end_game_early,
-		
-		
+		// server changes a players score cause it feels like it
+		mmp_server_broadcast_player_change_score,
+
 		// client leaves the game
 		mmp_client_leave_server,
 		// server broadcasts tha player has left
-		mmp_server_client_leaving,
+		mmp_server_broadcast_client_leaving,
 
-		// server broadcasts the random seed to create minefield
-		mmp_server_broadcasts_minefield_seed,
 		// client returns the hash of the minefield it created
 		mmp_client_returns_minefield_hash,
-		// server accepts the hash
-		mmp_server_accepts_returned_minefield_hash,
-		// server rejects the hash
-		mmp_server_rejects_returned_minefield_hash,
-		// server resends the hash
-		mmp_server_resend_minefield_seed,
-		// client verifys the hash
-		mmp_client_verify_minefield_seed,
+		// server accepts or rejects the hash
+		mmp_server_hash_reply,
 		
 
 		// client send chat to server
-		mmp_client_send_chat_text,
+		mmp_client_chat_message,
 		// server broadcasts received chat
-		mmp_server_broadcasts_chat_text,
+		mmp_server_broadcast_chat_message,
 
 		// sent if the server receives a bad packet. reason follows presumably.
 		mmp_server_received_bad_packet,
 
+		// a variable in the pre game settings has been changed
+		mmp_server_variable_change,
+
+		mmp_client_request_server_details,
+
+		mmp_server_details,
 
 		/*****************************************************
 		this stays at the end at all times

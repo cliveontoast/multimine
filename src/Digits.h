@@ -51,7 +51,7 @@ public:
 	
 private:
 	
-	Bitmap*		numbers[12];	/**< The array where the number bitmaps are stored. 
+	Bitmap *numbers[12];	/**< The array where the number bitmaps are stored. 
 								*
 	*****************************
 	*

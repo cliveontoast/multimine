@@ -1,22 +1,23 @@
 #include "multimine.h"
 #include "Minefield.h"
 
-#define MAX_RETRY_LIMIT_ERROR 1
-#define ARRAY_POPULATED 0
+
 
 SLList* revealedCells;
 bool revealingCells = false;
 
-Minefield::Minefield(Point* _size, GameController* _gc){
-	size = new Point(_size->X, _size->Y);
+Minefield::Minefield(Point* size, GameController* gc){
+	Minefield(size->X, size->Y, gc);
+}
 
-	field = new Cell[(size->X+2)*(size->Y+2)];
-
+Minefield::Minefield(int x, int y, GameController* _gc){
+	field = NULL;
+	size = new Point(0, 0);
+	resize(x, y);
 	bombs = 0;
 	gc = _gc;
 
 	previousCell = new Point(-3,-3);	/**< The previous cell the mouse was over */
-
 }
 
 Minefield::~Minefield(){
@@ -24,17 +25,42 @@ Minefield::~Minefield(){
 	delete size;
 }
 
-bool Minefield::resize(Point* _size){
-	delete [] field;
-	size->X = _size->X;
-	size->Y = _size->Y;
-	field = new Cell[(size->X+2)*(size->Y+2)];
+bool Minefield::resize(Point* size){
+	resize(size->X, size->Y);
+	return true;
+}
+
+bool Minefield::resize(int x, int y){
+	if(size->X == x && size->Y == y){
+		for(int i=0;i<(x+2)*(y+2);i++){
+			field[i].clear();
+		}
+	}
+	else {
+		delete [] field;
+		size->X = x;
+		size->Y = y;
+		field = new Cell[(size->X+2)*(size->Y+2)];
+	}
+
+	Score::scoreSheet score;
+	int tmp;
+
+	for(int i=-1;i<size->X+1;i++){
+		cells(i, -1)->reveal(0, &tmp, false, 0, &score);
+		cells(i, size->Y)->reveal(0, &tmp, false, 0, &score);
+	}
+	for(int j=-1;j<size->Y+1;j++){
+		cells(-1, j)->reveal(0, &tmp, false, 0, &score);
+		cells(size->X, j)->reveal(0, &tmp, false, 0, &score);
+	}
+
 	return true;
 }
 
 void Minefield::randomizeBomb(Point* b){
-	b->X = rand() % (size->X-1) + 1;
-	b->Y = rand() % (size->Y-1) + 1;
+	b->X = rand() % (size->X);
+	b->Y = rand() % (size->Y);
 }
 
 int Minefield::populate(int _srand, int _bombs){
@@ -95,17 +121,41 @@ bool Minefield::undepress(Point* cell){
 	return cells(cell)->undepress();
 }
 
-bool Minefield::reveal(Point* cell, int* player){
-	int n;
-	bool r = cells(cell)->reveal(*player, &n);
+bool Minefield::reveal(Point* cell, int player, bool revealing_surroundings, Score::scoreSheet* score, bool first_revealer){
+	int n=-1;
+	bool r = cells(cell)->reveal(player, &n, revealing_surroundings, gc->players[0].playerNo, score);
 	if(n == 0){
-		revealSurroundings(cell, player);
+		revealSurroundings(cell, player, score);
+	}
+	if(r){
+		Score::getPointsFromRevealing(this, gc->gameType, cell, revealing_surroundings, first_revealer, score);
 	}
 	return r;
 }
 
-bool Minefield::flag(Point* cell, int* player, int real_player){
-	return cells(cell)->flag(player, real_player);
+bool Minefield::flag(Point* cell, int player, Score::scoreSheet* score){
+	bool flagged ;
+	bool ret = cells(cell)->flag(player, gc->players[0].playerNo, &flagged);
+	if(ret)
+		Score::getPointsFromFlaging(this, gc->gameType, cell, flagged, score);
+	return ret;
+}
+
+bool Minefield::isEndOfGame(){
+	for(int i=0;i<(size->X+2)*(size->Y+2);i++){
+		if(field[i].cState == Cell::untouched){
+			return false;
+		}
+	}
+	return true;
+}
+
+void Minefield::getEndScoreForPlayer(Score::scoreSheet* score){
+	for(int i=0;i<(size->X+2)*(size->Y+2);i++){
+		if(!field[i].isBomb && field[i].cState == Cell::flagged && field[i].player == score->current_player){
+			Score::getPointsFromBadFlagging(gc->gameType, score);
+		}
+	}
 }
 
 void Minefield::getSize(Point* _size){
@@ -121,16 +171,29 @@ int Minefield::getSizeY(){
 	return size->Y;
 }
 
+int Minefield::getRandSeed(){
+	return randSeed;
+}
+
 Cell* Minefield::cells(Point* position){
 	return cells(position->X, position->Y);
 }
 
-Cell* Minefield::cells(unsigned int i, unsigned int j){
+Cell* Minefield::cells(int i, int j){
 	Cell* r = field;
 	return &r[(i+1)*(size->Y+2)+(j+1)];
 }
 
-Minefield::mfReturnMessage Minefield::mouseEvent(Point* p, GUI::Mouse_Action mouse_action, int button_state){
+Minefield::removePlayer(int player){
+//	if(this != NULL){
+		for(int i=0;i<(size->X+2)*(size->Y+2);i++){
+			if(field[i].player == player)
+				field[i].player = -1;
+		}
+//	}
+}
+
+Minefield::mfReturnMessage Minefield::mouseEvent(int player, Point* p, GUI::Mouse_Action mouse_action, int button_state, Score::scoreSheet* score){
 	//do stuff, redraw necessary (through redrawMinefieldCell(Point* cell);
 	mfReturnMessage r = mfrm_nothing;
 	//cout << "polly wally crappy " << p << " " << mouse_action << endl;
@@ -142,7 +205,7 @@ Minefield::mfReturnMessage Minefield::mouseEvent(Point* p, GUI::Mouse_Action mou
 			break;
 		}
 		case GUI::ma_left_up:{
-			if(reveal(p, gc->currentPlayer)){
+			if(reveal(p, player, false, score, false)){
 				gc->redrawMinefieldCell(p);
 				r = mfrm_reveal_point;
 			}
@@ -159,14 +222,15 @@ Minefield::mfReturnMessage Minefield::mouseEvent(Point* p, GUI::Mouse_Action mou
 					p->X = i;
 					for(int j=y-1;j<=y+1;j++){
 						p->Y = j;
-						if(cells(i,j)->cState == Cell::flagged)
+						if(cells(i,j)->cState == Cell::flagged ||
+							cells(i,j)->cState == Cell::revealed && cells(i,j)->isBomb == true)
 							flag_count++;
 					}
 				}
 				p->X=x;
 				p->Y=y;
 				if(flag_count == cells(p)->neighbourBombs){
-					revealSurroundings(p, gc->currentPlayer);
+					revealSurroundings(p, player, score);
 					r = mfrm_reveal_surroundings_of_point;
 				}
 				else{
@@ -179,7 +243,7 @@ Minefield::mfReturnMessage Minefield::mouseEvent(Point* p, GUI::Mouse_Action mou
 			break;
 		 }
 		case GUI::ma_right_down:{
-			if(flag(p, gc->currentPlayer, gc->realPlayer)){
+			if(flag(p, player, score)){
 				gc->redrawMinefieldCell(p);
 				r = mfrm_flag_point;
 			}
@@ -242,7 +306,7 @@ void Minefield::deUnpressSet(Point* p, bool dep){
 	p->Y = py;
 }
 
-void Minefield::revealSurroundings(Point* cell, int* player){
+void Minefield::revealSurroundings(Point* cell, int player, Score::scoreSheet* score){
 	int x=cell->X;
 	int y=cell->Y;
 	bool firstRevealer = false;
@@ -251,12 +315,12 @@ void Minefield::revealSurroundings(Point* cell, int* player){
 		revealingCells = true;
 		firstRevealer = true;
 	}
-	long siblingze = sizeof(Point*);
+	
 	for(int i=MAX(0,x-1);i<=MIN(size->X-1,x+1);i++){
 		cell->X = i;
 		for(int j=MAX(0,y-1);j<=MIN(size->Y-1,y+1);j++){
 			cell->Y = j;
-			if(reveal(cell, player)){
+			if(reveal(cell, player, true, score, firstRevealer)){
 				Point* temp = new Point(cell->X, cell->Y);
 				revealedCells->AddANode();
 				revealedCells->Tail->Data = (long)temp;
@@ -279,4 +343,8 @@ void Minefield::revealSurroundings(Point* cell, int* player){
 	}
 	cell->X = x;
 	cell->Y = y;
+}
+
+int Minefield::getHash(){
+	return hash;
 }

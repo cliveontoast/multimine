@@ -20,6 +20,11 @@ MinefieldGUI::~MinefieldGUI(){
 
 }
 
+MinefieldGUI::mfChange(){
+	fieldSize_plusBorder->X = border*2+mf->getSizeX() * (cellsBorderGUI->size->X);
+	fieldSize_plusBorder->Y = border*2+mf->getSizeY() * (cellsBorderGUI->size->Y);
+}
+
 MinefieldGUI::drawCells(){
 	drawBorder();
 	for(int i=0;i<mf->getSizeX();i++){
@@ -49,9 +54,15 @@ MinefieldGUI::drawCell(Point* cell){
 			
 			break;
 		case Cell::flagged:
-			cgui->drawPicture(cgui->flag, /*************************************
-										  (c->player)*/&Color(Color.Gray), cellsBorderGUI->topLeft);
+		{
+			Color colour;
+			if(c->player != -1)
+				colour.SetValue(gui->gcc->players[c->player].colour->GetValue());
+			else
+				colour.SetValue(Color.Gray);
+			cgui->drawPicture(cgui->flag, &colour, cellsBorderGUI->topLeft);
 			break;
+		}
 		case Cell::pressed:
 			
 			break;
@@ -125,17 +136,23 @@ MinefieldGUI::redrawCell(Point* cell){
 }
 
 int MinefieldGUI::drawRevealed(DBlockGUI* cellgui, Cell* c){
+	SolidBrush* sbrush = new SolidBrush(Color.Transparent);
+	if(c->player != -1){
+		Color* cPlayer = gui->gcc->players[c->player].colour;
+		Color together = Color(	gui->cBg->GetR() + (cPlayer->GetR() - gui->cBg->GetR()) / 6,
+								gui->cBg->GetG() + (cPlayer->GetG() - gui->cBg->GetG()) / 6,
+								gui->cBg->GetB() + (cPlayer->GetB() - gui->cBg->GetB()) / 6);
+		sbrush->SetColor(together);
+	}
+
+	Brush* brush = sbrush->Clone();
+	gui->g->FillRectangle(brush, 
+		cellsBorderGUI->topLeft->X+cellsBorderGUI->dBorder,
+		cellsBorderGUI->topLeft->Y+cellsBorderGUI->dBorder,
+		cellsBorderGUI->size->X-cellsBorderGUI->dBorder,
+		cellsBorderGUI->size->Y-cellsBorderGUI->dBorder);
+
 	if(c->isBomb){
-		if(c->player != 0){
-			SolidBrush* solidBrush = new SolidBrush( *(gui->cPlayer) );
-			Brush* brush = solidBrush->Clone();
-			delete solidBrush;
-			gui->g->FillRectangle(brush, cellsBorderGUI->topLeft->X+cellsBorderGUI->dBorder,
-						cellsBorderGUI->topLeft->Y+cellsBorderGUI->dBorder,
-						size->X-cellsBorderGUI->dBorder,
-						size->Y-cellsBorderGUI->dBorder);
-			delete brush;
-		}
 		cgui->drawPicture(cgui->bomb, gui->cPlayer, cellsBorderGUI->topLeft);
 	}
 	else{

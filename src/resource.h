@@ -54,13 +54,47 @@
 #define IDB_CELL_EIGHT                  137
 #define IDI_MINESWEEPER                 138
 #define IDR_MENU1                       139
+#define IDD_SERVER                      140
+#define IDD_CLIENT                      143
+#define IDD_CLIENT_WAITING              146
+#define IDD_ABOUT_DIALOG                147
+#define IDB_MINI_ME                     155
+#define IDD_LUIGI                       157
+#define IDB_LUIGI                       160
 #define IDC_NAME                        1001
 #define IDC_STATIC_NAME                 1002
 #define IDC_COLOUR                      1003
 #define IDC_STATIC_COLOUR               1004
 #define IDC_EDIT1                       1010
+#define IDC_EDIT_NAME                   1010
 #define IDC_BUTTON1                     1011
+#define IDC_CANCEL                      1011
+#define IDC_NO_OUTRAGOUS_CLAIMS         1011
 #define IDC_TAB1                        1013
+#define IDB_START_STOP_GAME             1014
+#define IDB_START_STOP_SERVER           1015
+#define IDC_EDIT_MAX_PLAYERS            1021
+#define IDC_EDIT_HEIGHT                 1025
+#define IDC_COMBO_SIZE                  1026
+#define IDC_EDIT_MINES                  1027
+#define IDC_EDIT_WIDTH                  1028
+#define IDC_COMBO_GAME_TYPE             1029
+#define IDC_LIST1                       1030
+#define IDC_EDIT_CHAT                   1031
+#define IDC_EDIT9                       1032
+#define IDC_EDIT_CHAT_HISTORY           1032
+#define IDC_SCROLLBAR2                  1034
+#define IDC_EDIT_SERVER_LOCATION        1035
+#define IDC_EDIT_SERVER_PORT            1039
+#define ID_JOIN                         1041
+#define IDC_EDIT_PORT                   1042
+#define IDC_STATIC_PORT                 1043
+#define IDC_LIST_PLAYERS                1044
+#define IDC_STATIC_BLING                1048
+#define IDC_COMBO_SERVER_LOCATION       1050
+#define IDC_STATIC_GAME_ON              1052
+#define IDC_YES_LUIGI_CREATED_MULTIMINE 1053
+#define IDC_STATIC_VERSION              1054
 #define MENU_FILE_EXIT                  40001
 #define IDM_CLIENT_PLAYERSETTINGS       40002
 #define IDM_CLIENT_JOINSERVER           40003
@@ -81,9 +115,9 @@
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        140
+#define _APS_NEXT_RESOURCE_VALUE        161
 #define _APS_NEXT_COMMAND_VALUE         40016
-#define _APS_NEXT_CONTROL_VALUE         1014
+#define _APS_NEXT_CONTROL_VALUE         1055
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

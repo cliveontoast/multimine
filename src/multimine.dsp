@@ -167,6 +167,10 @@ SOURCE=.\Player.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Score.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Script1.rc
 # End Source File
 # Begin Source File
@@ -271,6 +275,10 @@ SOURCE=.\Player.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\Score.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\SLList.h
 # End Source File
 # Begin Source File
@@ -355,7 +363,31 @@ SOURCE=.\bitmaps\four.bmp
 # End Source File
 # Begin Source File
 
+SOURCE=.\bitmaps\icon1.ico
+# End Source File
+# Begin Source File
+
 SOURCE=.\icon1.ico
+# End Source File
+# Begin Source File
+
+SOURCE=.\bitmaps\icon2.ico
+# End Source File
+# Begin Source File
+
+SOURCE=.\bitmaps\icon3.ico
+# End Source File
+# Begin Source File
+
+SOURCE=.\bitmaps\icon4.ico
+# End Source File
+# Begin Source File
+
+SOURCE=.\bitmaps\icon5.ico
+# End Source File
+# Begin Source File
+
+SOURCE=.\bitmaps\icon6.ico
 # End Source File
 # Begin Source File
 
@@ -400,6 +432,10 @@ SOURCE=.\bitmaps\three.bmp
 # Begin Source File
 
 SOURCE=.\bitmaps\two.bmp
+# End Source File
+# Begin Source File
+
+SOURCE=.\bitmaps\year1.bmp
 # End Source File
 # Begin Source File
 

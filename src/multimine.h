@@ -1,12 +1,40 @@
 #ifndef _HAVE_MULTIMINE_H
 #define _HAVE_MULTIMINE_H 1
 
-#define NETWORK_ERROR			20001
-#define SERVER_MMPSOCKET_EVENT	20002
-#define CLIENT_MMPSOCKET_EVENT	20003
-#define SERVER_LISTENING_SOCKET_EVENT	20004
-#define SERVER_TEMPSOCK_EVENT	20005
+#define NETWORK_ERROR			29971
+#define SERVER_MMPSOCKET_EVENT	29972
+#define CLIENT_MMPSOCKET_EVENT	29973
+#define SERVER_LISTENING_SOCKET_EVENT	29974
+#define SERVER_TEMPSOCK_EVENT	29975
+#define SERVER_ACCEPTED_CLIENT_CONNECTION 29976
+#define ID_GAME_START_TIMER 29977
+#define CREATE_GAME_BEGINNING_DIALOG 29978
+#define ID_GAME_SECONDS_SINCE_START 29979
 
+#define DEATHMATCH 0
+#define CAPTURE_THE_FLAG 1
+
+#define BEGINNER 0
+#define INTERMEDIATE 1
+#define EXPERT 2
+#define HUGE 3
+
+#define CHAT_MAX 100
+#define NAME_MAX 32
+
+#define CLIENT_TIMEOUT 5000
+#define ONE_SECOND_IN_MILLISECONDS 1000
+
+#define MAX_RETRY_LIMIT_ERROR 1
+#define ARRAY_POPULATED 0
+
+// hopefully this version number doesnt go over.. 5 characters wide.
+// the about box proc has this limit on the text
+
+#define MULTI_MINE_VERSION 20
+#define MULTI_MINE_VERSION_MINIMUM_COMPATIBILITY 19
+
+#define DEFAULT_PORT 4987
 // must be before windows.h
 #include <winsock2.h>
 #include <windows.h>
@@ -65,9 +93,10 @@ class Network;
 class MMPSocket;
 class ListeningSocket;
 
-
 #define MAX(x,y) ( (x) > (y) ? (x) : (y) )
 #define MIN(x,y) ( (x) < (y) ? (x) : (y) )
+
+#include "Score.h"
 
 #include "SLList.h"
 #include "Player.h"
@@ -93,6 +122,13 @@ class ListeningSocket;
 
 #include "Cell.h"
 
+// must be before Networks section.
+#include <Ws2tcpip.h>
+
+#include "Network.h"
+#include "MMPSocket.h"
+#include "ListeningSocket.h"
+
 #include "GameController.h"
 #include "GameControllerClient.h"
 #include "GameControllerServer.h"
@@ -100,11 +136,8 @@ class ListeningSocket;
 #include "Minefield.h"
 #include "MinefieldGUI.h"
 
-// must be before Networks section.
-#include <Ws2tcpip.h>
-#include "Network.h"
-#include "MMPSocket.h"
-#include "ListeningSocket.h"
+
+
 
 
 

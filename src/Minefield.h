@@ -56,6 +56,7 @@ public:
 	*/
 	Minefield(Point* size, GameController* gc);
 
+	Minefield::Minefield(int x, int y, GameController* _gc);
 	/** destroys the minefield
 	*/
 	~Minefield();
@@ -83,7 +84,7 @@ public:
 	*	@param player the player's number. This should be set to the game controllers current_player
 	*	@return True if it sucessfully revealed the cell, false otherwise.
 	*/
-	bool reveal(Point* cell, int* player);
+	bool reveal(Point* cell, int player, bool revealing_surroundings, Score::scoreSheet* score, bool first_revealer);
 
 	/**	Flag or unflags a cell.
 	*	@param cell point of the cell, not pointer to the cell
@@ -91,7 +92,7 @@ public:
 	*	@param real_player the real player's number. This should be set to the game controllers real_player.
 	*	@return True if it sucessfully flags/unflags the cell, false otherwise.
 	*/
-	bool flag(Point* cell, int* player, int real_player);
+	bool flag(Point* cell, int player, Score::scoreSheet* score);
 
 	/**	Gets the size of the minefield. (in cells, not pixels)
 	*	@param size, the point location where the size is written to.
@@ -111,7 +112,7 @@ public:
 	*	@param y vertical position of the cell
 	*	@return A pointer to the requested cell.
 	*/
-	Cell* cells(unsigned int x, unsigned int y);
+	Cell* cells(int x, int y);
 
 	/**	@return The number of horizontal cells in the minefield.
 	*/
@@ -125,13 +126,26 @@ public:
 	*	@returns If the state of the minefield changes that the server needs to know about it,
 	*	this returns the appropriate message required
 	*/
-	mfReturnMessage mouseEvent(Point* p, GUI::Mouse_Action mouse_action, int button_state);
+	mfReturnMessage mouseEvent(int player, Point* p, GUI::Mouse_Action mouse_action, int button_state, Score::scoreSheet* score);
 
 	/** Resize the minefield's array to this new size
 	*	@param size The new size of the minefield's array
 	*	@return True if it was resized, false otherwise
 	*/
 	bool resize(Point* size);
+
+	bool resize(int x, int y);
+
+	int getRandSeed();
+	int getHash();
+	bool isEndOfGame();
+	void getEndScoreForPlayer(Score::scoreSheet* score);
+
+	removePlayer(int player);
+
+	/** depresses or undepresses a set of points sourounding point p
+	*/
+	void deUnpressSet(Point* p, bool dep);
 
 private:
 
@@ -140,17 +154,16 @@ private:
 	*/
 	void randomizeBomb(Point* b);
 
-	/** depresses or undepresses a set of points sourounding point p
-	*/
-	void deUnpressSet(Point* p, bool dep);
+
 
 	/** Reveals the surroundings of the current cell.
 	*	@param cell the cell to reveal its neighbours
 	*	@param player, the player's number that is doing the revealing.
 	*/
-	void revealSurroundings(Point* cell, int* player);
+	void revealSurroundings(Point* cell, int player, Score::scoreSheet* score);
 
-	int randSeed;	/**< The random number used to produce the minefield */
+	int randSeed;
+	/**< The random number used to produce the minefield */
 	int hash;	/**< The hash of the current minefield */
 	Point* size; /**<	The size of the minefield */
 
@@ -162,6 +175,7 @@ private:
 	* minefield array. In the begining it is set to false, after that it's set to true
 	*
 	*************************/
+
 };
 
 #endif /* _HAVE_MINEFIELD_H */

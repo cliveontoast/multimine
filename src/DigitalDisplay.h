@@ -9,6 +9,7 @@
 class DigitalDisplay {
 
 public:
+	bool pint_created;
 	int *pinteger;	/**<	The integer displayed by this object. 
 					*
 	*****************
@@ -49,6 +50,10 @@ public:
 	int* getPInt();
 
 	void setInt(int i);
+
+	void plusplus();
+
+	void minusminus();
 
 private:
 

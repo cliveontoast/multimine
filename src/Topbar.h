@@ -44,7 +44,7 @@ public:
 	*	@param player The player number of the player to delete.
 	*	@return True if it finds and deletes the player, false otherwise.
 	*/
-	bool delPlayer(short player);
+	bool delPlayer(Player* player);
 
 	/** finds the minimum width that this top bar requires
 	*	@return the minimum width required to display the bar.
@@ -63,6 +63,10 @@ public:
 	setDisplayCoordinates();
 
 	drawBorder();
+
+	deleteAllPlayers();
+
+	requestRedraw();
 
 private:
 

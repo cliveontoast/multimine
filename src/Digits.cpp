@@ -8,68 +8,38 @@ int Digits::dash = 10;
 int Digits::nothing = 11;
 
 Digits::Digits(GUI* _gui){
-
 	gui = _gui;
+
+	memset(numbers, 0, sizeof(Bitmap*)*12);
+
+	numbers[0] = Bitmap::FromResource(GetModuleHandle(NULL), (WCHAR*)MAKEINTRESOURCE(IDB_DIGIT_ZERO));
+	numbers[1] = Bitmap::FromResource(GetModuleHandle(NULL), (WCHAR*)MAKEINTRESOURCE(IDB_DIGIT_ONE));
+	numbers[2] = Bitmap::FromResource(GetModuleHandle(NULL), (WCHAR*)MAKEINTRESOURCE(IDB_DIGIT_TWO));
+	numbers[3] = Bitmap::FromResource(GetModuleHandle(NULL), (WCHAR*)MAKEINTRESOURCE(IDB_DIGIT_THREE));
+	numbers[4] = Bitmap::FromResource(GetModuleHandle(NULL), (WCHAR*)MAKEINTRESOURCE(IDB_DIGIT_FOUR));
+	numbers[5] = Bitmap::FromResource(GetModuleHandle(NULL), (WCHAR*)MAKEINTRESOURCE(IDB_DIGIT_FIVE));
+	numbers[6] = Bitmap::FromResource(GetModuleHandle(NULL), (WCHAR*)MAKEINTRESOURCE(IDB_DIGIT_SIX));
+	numbers[7] = Bitmap::FromResource(GetModuleHandle(NULL), (WCHAR*)MAKEINTRESOURCE(IDB_DIGIT_SEVEN));
+	numbers[8] = Bitmap::FromResource(GetModuleHandle(NULL), (WCHAR*)MAKEINTRESOURCE(IDB_DIGIT_EIGHT));
+	numbers[9] = Bitmap::FromResource(GetModuleHandle(NULL), (WCHAR*)MAKEINTRESOURCE(IDB_DIGIT_NINE));
+	numbers[dash] = Bitmap::FromResource(GetModuleHandle(NULL), (WCHAR*)MAKEINTRESOURCE(IDB_DIGIT_DASH));
+	numbers[nothing] = Bitmap::FromResource(GetModuleHandle(NULL), (WCHAR*)MAKEINTRESOURCE(IDB_DIGIT_NOTHING));
 	
-	HBITMAP temp;
 
-	temp = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_DIGIT_ZERO));
-	numbers[0] = new Bitmap(temp, NULL);
-	DeleteObject(temp);
-
-	temp = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_DIGIT_ONE));
-	numbers[1] = new Bitmap(temp, NULL);
-	DeleteObject(temp);
-
-	temp = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_DIGIT_TWO));
-	numbers[2] = new Bitmap(temp, NULL);
-	DeleteObject(temp);
-
-	temp = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_DIGIT_THREE));
-	numbers[3] = new Bitmap(temp, NULL);
-	DeleteObject(temp);
-
-	temp = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_DIGIT_FOUR));
-	numbers[4] = new Bitmap(temp, NULL);
-	DeleteObject(temp);
-
-	temp = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_DIGIT_FIVE));
-	numbers[5] = new Bitmap(temp, NULL);
-	DeleteObject(temp);
-
-	temp = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_DIGIT_SIX));
-	numbers[6] = new Bitmap(temp, NULL);
-	DeleteObject(temp);
-
-	temp = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_DIGIT_SEVEN));
-	numbers[7] = new Bitmap(temp, NULL);
-	DeleteObject(temp);
-
-	temp = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_DIGIT_EIGHT));
-	numbers[8] = new Bitmap(temp, NULL);
-	DeleteObject(temp);
-
-	temp = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_DIGIT_NINE));
-	numbers[9] = new Bitmap(temp, NULL);
-	DeleteObject(temp);
-
-	temp = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_DIGIT_DASH));
-	numbers[dash] = new Bitmap(temp, NULL);
-	DeleteObject(temp);
-
-	temp = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_DIGIT_NOTHING));
-	numbers[nothing] = new Bitmap(temp, NULL);
-	DeleteObject(temp);
 }
 
 Digits::~Digits(){
-	for(int i=0; i<12; i++){
-		delete numbers[i];	
+
+	Bitmap* temp;
+	// i cant delete numbers[0]!
+	for(int i=0;i<12;i++){
+		temp = (Bitmap*)numbers[i];
+		delete temp;
 	}
+
 }
 
 int Digits::drawDigit(int* digit, Color* player, Point* p){
-
 	int temp;
 	Bitmap* b = numbers[*digit]->Clone(0,0, digitSize.X, digitSize.Y, PixelFormat32bppARGB);
 	temp = player->GetR();

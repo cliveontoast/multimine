@@ -134,9 +134,14 @@ bool Smilie::mouseEvent(bool mouseInSmilie, GUI::Mouse_Action mouse_action, int 
 	}
 	else if(state == Scared_double){
 		//never ever depressed
-			if(mouse_action == GUI::ma_middle_up || mouse_action == GUI::ma_left_up){
+			if(mouse_action == GUI::ma_middle_up && !(button_state & MK_RBUTTON)){
 				//location doesnt matter
 					state = Scared;
+					change = true;
+			}
+			if(mouse_action == GUI::ma_middle_up && !(button_state & MK_LBUTTON)){
+				//location doesnt matter
+					state = Smile;
 					change = true;
 			}
 	}

@@ -2,8 +2,11 @@
 #include "Player.h"
 
 Player::Player(){
+	playerNo = 0;
 	tl = new Point(0,0);
 	colour = new Color();
+	score = 0;
+	flags = 0;
 	dd = NULL;
 	ddgui = NULL;
 }

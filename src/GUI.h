@@ -62,7 +62,7 @@ public:
 
 	Graphics* g_screen;
 
-	SolidBrush* solidBrush;
+//	SolidBrush* solidBrush;
 	Brush* brush;
 	HDC		hdc;
 	HDC		hdcMem;
@@ -78,7 +78,6 @@ public:
 	Color* cBg;//= new Color(Color.LightGray);
 	Color* cDark;// = new Color(Color.DarkGray);
 	Color* cLight;// = new Color(Color.White);
-	Color* cInts;// = new Color(Color.Red);
 
 	Color* cPlayer; /**< this will be moved later on i hope!!! meanwhile its the colour of the player */
 
@@ -86,8 +85,6 @@ public:
 	Point* brick;//(16,16);
 	Point* bricks;//(30, 16);
 	Point* board;//(thickShadow*2+bricks.X*brick.X, thickShadow*2+bricks.Y*brick.Y);
-
-	Point* bombs_left_start;// = new Point(start.X+7, start.Y+6);
 
 	Point* pSmilie; /**< The point where the smilie display is located. */ // = new Point(start.X+normShadow+board.X/2, start.Y+6);
 
@@ -122,6 +119,7 @@ public:
 
 	HBRUSH g_hbrBackground;
 
+	bool adjusted;
 
 
 	/** Creates a GUI... dunno what else.. i'm sure there's more to it... but at the moment

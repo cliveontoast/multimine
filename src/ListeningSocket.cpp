@@ -1,23 +1,41 @@
 #include "multimine.h"
 #include "ListeningSocket.h"
 
-ListeningSocket::ListeningSocket(Network* _n, char* _port){
+int ListeningSocket::normalFlags = FD_READ | FD_WRITE | FD_ACCEPT;
+
+ListeningSocket::ListeningSocket(Network* _n, int _port){
 	n = _n;
-	int port = atoi(_port);
+	int port = _port;
 
 	sock = socket(PF_INET, SOCK_STREAM, 0);
 	if( sock == INVALID_SOCKET){
 		MMPSocket::constructErrorMessage(MMPSocket::se_socket_not_created, WSAGetLastError(), __FILE__, __LINE__, NULL, port );
 	}
 
-	if(	WSAAsyncSelect(sock, n->gc->hWnd, 
-		SERVER_LISTENING_SOCKET_EVENT, FD_READ | FD_WRITE | FD_ACCEPT) == SOCKET_ERROR){
-		MMPSocket::constructErrorMessage(MMPSocket::se_asyncselect, WSAGetLastError(), __FILE__, __LINE__, NULL, port );
+	registerSocket(SERVER_LISTENING_SOCKET_EVENT, normalFlags);
+
+/*	socket_event = WSACreateEvent();
+	if(WSAEventSelect(sock, socket_event, eventFlags) == SOCKET_ERROR){
+		constructErrorMessage(se_eventselect, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
 	}
+*/
 
 	Bind(port);
 	Listen();
 
+}
+
+ListeningSocket::Destruct_ListeningSocket(){
+	if(closesocket(sock) == SOCKET_ERROR){
+		MMPSocket::constructErrorMessage(MMPSocket::se_listen, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
+	}
+}
+
+ListeningSocket::registerSocket(int wMsg, int flags){
+	if(	WSAAsyncSelect(sock, n->gc->hWnd, 
+		wMsg, flags) == SOCKET_ERROR){
+		MMPSocket::constructErrorMessage(MMPSocket::se_asyncselect, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
+	}
 }
 
 ListeningSocket::Listen(){
@@ -46,10 +64,15 @@ void ListeningSocket::OnClose(){
 void ListeningSocket::OnAccept(){
 	sockaddr_in new_address;
 	int address_length = sizeof(new_address);
+
+	registerSocket(0, 0);
+
 	SOCKET new_sock = accept(sock, (sockaddr*)&new_address, &address_length);
 	if(new_sock == INVALID_SOCKET){
 		MMPSocket::constructErrorMessage(MMPSocket::se_new_client_socket_creation, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
 	}
+
+	registerSocket(SERVER_LISTENING_SOCKET_EVENT, normalFlags);
 	// while loop to see if there are any more.
 	n->addMMPSocket(new_sock, new_address, address_length);
 }

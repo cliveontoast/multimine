@@ -9,7 +9,7 @@ int CellGUI::flag = 0;
 int CellGUI::bomb = 9;
 int CellGUI::falseBomb = 10;
 
-Color CellGUI::cBg = Color(192,192,192);
+Color CellGUI::cBg = Color(0xff00ff00);
 Color CellGUI::cPlayer = Color(Color.Red);
 
 CellGUI::CellGUI(GUI* _gui){
@@ -79,6 +79,7 @@ int CellGUI::drawPicture(int digit, Color* player, Point* p){
 	for(unsigned int i=0;i < (b->GetWidth());i++){
 		for(unsigned int j=0;j<b->GetHeight();j++){
 			b->GetPixel(i,j,currentColour);
+			ARGB bbb = currentColour->GetValue();
 			if(currentColour->GetValue() == cBg.GetValue()){
 				b->SetPixel(i,j, Color(0,0,0,0));
 			}
