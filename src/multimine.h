@@ -52,7 +52,7 @@ using namespace Gdiplus;
 
 
 #define WIN32_LEAN_AND_MEAN
-#include <iostream.h>
+#include <iostream>
 
 //using namespace std;
 

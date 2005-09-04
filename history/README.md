@@ -81,6 +81,21 @@ Multimine website, Sep 2003, hosted at `~clive/multimine`).
   Its visitor log (`multimineRequestLog.txt`) is left out because it holds
   visitors' IP addresses.
 
+## 2005: v22 moved to Visual Studio .NET
+
+Source: `OneDrive\Backup\clive.multimine\MM.net` (copied there on
+4 Sep 2005, so the move happened on or before that day).
+
+- The only code change is `#include <iostream.h>` to `#include <iostream>`
+  in `multimine.h`, which the newer compiler needed. `multimine.vcproj` and
+  `multimine.sln` were added next to the VC6 `.dsp`/`.dsw`.
+- `src/CVS/Entries` is the CVS working copy's record of the last revision of
+  each file. It shows the busy weeks: `multimine.cpp` reached revision 1.23
+  and `GUI.cpp` 1.15, with most files last committed between 11 and 15 Aug
+  2003, right around the first network game on 13 Aug. The CVS server
+  itself (`:pserver:clive@localhost:/home/clive/cvs`) was not found in any
+  backup, so the per-revision history is lost.
+
 ## Copies from the 2003 websites
 
 Added from the old Linux home server backup and the iiNet web space, dated
