@@ -25,26 +25,26 @@ ListeningSocket::ListeningSocket(Network* _n, int _port){
 
 }
 
-ListeningSocket::Destruct_ListeningSocket(){
+void ListeningSocket::Destruct_ListeningSocket(){
 	if(closesocket(sock) == SOCKET_ERROR){
 		MMPSocket::constructErrorMessage(MMPSocket::se_listen, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
 	}
 }
 
-ListeningSocket::registerSocket(int wMsg, int flags){
+void ListeningSocket::registerSocket(int wMsg, int flags){
 	if(	WSAAsyncSelect(sock, n->gc->hWnd, 
 		wMsg, flags) == SOCKET_ERROR){
 		MMPSocket::constructErrorMessage(MMPSocket::se_asyncselect, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
 	}
 }
 
-ListeningSocket::Listen(){
+void ListeningSocket::Listen(){
 	if(listen(sock, 0) == SOCKET_ERROR){
 		MMPSocket::constructErrorMessage(MMPSocket::se_listen, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
 	}
 }	
 
-ListeningSocket::Bind(short port){
+void ListeningSocket::Bind(short port){
 	address.sin_family = AF_INET;
 	address.sin_port =  htons(port);
 	address.sin_addr.s_addr = INADDR_ANY;
@@ -77,7 +77,7 @@ void ListeningSocket::OnAccept(){
 	n->addMMPSocket(new_sock, new_address, address_length);
 }
 
-ListeningSocket::incomingError(short error,short event){
+void ListeningSocket::incomingError(short error,short event){
 	switch(event){
 	case FD_CONNECT:
 	case FD_READ:
@@ -96,7 +96,7 @@ ListeningSocket::incomingError(short error,short event){
 }
 
 
-ListeningSocket::incomingEvent(short event){
+void ListeningSocket::incomingEvent(short event){
 	switch(event){
 	case FD_ACCEPT:
 		OnAccept();	

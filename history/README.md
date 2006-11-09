@@ -96,6 +96,45 @@ Source: `OneDrive\Backup\clive.multimine\MM.net` (copied there on
   itself (`:pserver:clive@localhost:/home/clive/cvs`) was not found in any
   backup, so the per-revision history is lost.
 
+## 2006: the comeback, versions 23 to 27
+
+Sources: `OneDrive\Clive-Dell-Net\Cruizer\MM.net` and
+`OneDrive\Backup\OLD_D\F 250\MM.net` (two copies of the same working
+folder), the 2006 website in `website-2006/` (from
+`OneDrive\Documents\bur.st\public_html\clive.id.au`), the v25 release notes
+in `release-notes-v25/`, and the builds in `archives/cpp-v20-v27/`.
+
+- From the website's development page: "Since 2003 up until October 16th
+  2006 there was very little done on multimine. At one stage the source code
+  was thought to have been lost!" Then Andrew McCauley (Schu) got in touch:
+  there was a minesweeper community (Planet Minesweeper, the Authoritative
+  Minesweeper site, `#minesweeper` on irc.initialized.org) that wanted to
+  play it, and a "First ever multimine tournament" was organised on
+  planete-demineur.com.
+- **Versions 23 and 24**: "What happened to versions 23 and 24. Who knows!"
+  (v25 WHATS_NEW). A v24 build exists in `multimine.old.versions.zip`.
+- **Version 25 (24 Oct 2006, debug build)**: a new Tournament mode where the
+  server sets the points for each kind of click (`release-notes-v25/SCORING.txt`),
+  and a game now ends when all non-mine squares are uncovered, without
+  flagging every mine ("thanks to Schu for telling me that's how the pro's
+  play").
+- **Version 26** was current on the download page on 28 Oct 2006. The v25
+  notes promised it would stop the scoring boxes doing anything outside
+  tournament mode; no v26 source survives to confirm it.
+- **Version 27 (9 to 10 Nov 2006, "27test" builds)**: `MULTI_MINE_VERSION 27`,
+  minimum compatible version 26, default port moved from 4987 to 14988, and
+  a "3BV" game type (`THREE_BEE_VEE`). `CAPTURE_THE_FLAG` moved from 1 to 99
+  to make room for `TOURNAMENT` as 1.
+- **Nov 2006 test builds.** `multimine.old.versions.zip` holds v20, v22,
+  v24 and v26 rebuilt on 8 Nov 2006 on virtual machines (Windows 2000 and
+  2003, VC++ 6.0 and 7.1) and on Clive's work computers ("icms"), while
+  chasing bug 13 (the server failing to start on Windows 2003 at work).
+- **Apr 2007.** The two copies of the folder had drifted by one line each in
+  `Cell.cpp` (12 Apr) and `Network.cpp` (10 Apr). The version 27 commit uses
+  the Nov 2006 copy of both; the next commit applies the Apr 2007 changes.
+- `archives/2003-08-23/multimine.rar` is a build from 23 Aug 2003 (version 18
+  era) found next to the 2005 backups.
+
 ## Copies from the 2003 websites
 
 Added from the old Linux home server backup and the iiNet web space, dated

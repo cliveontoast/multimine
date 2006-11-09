@@ -10,7 +10,7 @@ public:
 	public:
 		MMP mmpHead;
 		int length;
-		int bytesTransfered;
+		UINT bytesTransfered;
 		char* data; // data is message head + actual data
 	};
 
@@ -36,18 +36,18 @@ public:
 
 //	reRegisterSockets();
 
-	addMMPSocket(SOCKET s, sockaddr_in sockAddr, int adLen);
+	void addMMPSocket(SOCKET s, sockaddr_in sockAddr, int adLen);
 
-	closeSocket(int player);
+	void closeSocket(int player);
 
-	processPendingMessage(mmpMSG, int player);
+	void processPendingMessage(mmpMSG, int player);
 
 	// if its zero, send to all connections
-	queueMessage(MMP* head, char* data, short who);
+	void queueMessage(MMP* head, char* data, short who);
 
-	incomingEvent(short event, SOCKET s, UINT msg);
+	void incomingEvent(short event, SOCKET s, UINT msg);
 	
-	incomingError(short error, short event, SOCKET wParam, UINT NETWORK_MSG);
+	void incomingError(short error, short event, SOCKET wParam, UINT NETWORK_MSG);
 
 	MMPSocket* checkSocket(SOCKET s, UINT NETWORK_MSG);
 
@@ -61,11 +61,11 @@ public:
 
 	void sendMessage(MMPSocket* mmps, MMP head, void* data);
 	
-	denyClient(SOCKET s, sockaddr_in sockAddr, int adLen);
+	void denyClient(SOCKET s, sockaddr_in sockAddr, int adLen);
 
 	static int messageSizes(MMP head);
 
-	SendAndRemove(MMPSocket* mmps, void* data);
+	void SendAndRemove(MMPSocket* mmps, void* data);
 
 	enum denyReason {
 		dr_server_full,
@@ -81,6 +81,7 @@ public:
 
 	typedef struct mmpMSG_server_details {
 		char serverTitle[NAME_MAX];
+		char cellMultiplier[MULTIPLIER_TEXT_LENGTH];
 		int port;
 		int combo_size;
 		int combo_game_type;
@@ -88,6 +89,10 @@ public:
 		int width;
 		int mines;
 		bool endGame;
+		int incorrectFlagPenalty;
+		int flaggedCell;
+		int previousPlayerFlagPenalty;
+		int revealMine;
 	};
 
 	typedef struct mmpMSG_client_reply_client_data {

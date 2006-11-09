@@ -18,6 +18,14 @@ public:
 		bool flagged, scoreSheet* score);
 
 	static void getPointsFromBadFlagging(int howToScore, scoreSheet* score);
+
+	static int PreviousPlayerIncorrectlyFlaggedCellDeduction;
+	static int RevealedBombCell;
+	static double PointsForNeighboursMultiplier;
+	static int FlaggedCell;
+	static int EndGameIncorrectlyFlaggedCell;
+	static int ThreeBeeVee; 
+
 };
 
 #endif // _SCORE_H

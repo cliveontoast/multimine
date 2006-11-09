@@ -3,8 +3,10 @@
 	ProjectType="Visual C++"
 	Version="7.10"
 	Name="multimine"
-	SccProjectName=""
-	SccLocalPath="">
+	SccProjectName="SAK"
+	SccAuxPath="SAK"
+	SccLocalPath="SAK"
+	SccProvider="SAK">
 	<Platforms>
 		<Platform
 			Name="Win32"/>
@@ -711,24 +713,6 @@
 				RelativePath="icon1.ico">
 			</File>
 			<File
-				RelativePath="bitmaps\icon1.ico">
-			</File>
-			<File
-				RelativePath="bitmaps\icon2.ico">
-			</File>
-			<File
-				RelativePath="bitmaps\icon3.ico">
-			</File>
-			<File
-				RelativePath="bitmaps\icon4.ico">
-			</File>
-			<File
-				RelativePath="bitmaps\icon5.ico">
-			</File>
-			<File
-				RelativePath="bitmaps\icon6.ico">
-			</File>
-			<File
 				RelativePath="bitmaps\luigi.bmp">
 			</File>
 			<File
@@ -772,7 +756,19 @@
 			</File>
 		</Filter>
 		<File
-			RelativePath="D:\Microsoft\Visual Studio .NET 2003\Vc7\PlatformSDK\Lib\WS2_32.Lib">
+			RelativePath=".\Multi-mine.dox">
+		</File>
+		<File
+			RelativePath=".\multimine.dsp">
+		</File>
+		<File
+			RelativePath=".\multimine.dsw">
+		</File>
+		<File
+			RelativePath=".\multimine.opt">
+		</File>
+		<File
+			RelativePath="C:\Program Files\Microsoft Visual Studio 8\VC\PlatformSDK\Lib\WS2_32.Lib">
 		</File>
 	</Files>
 	<Globals>

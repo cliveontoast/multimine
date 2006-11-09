@@ -188,13 +188,13 @@ public:
 	*	@param width The width of the minefield
 	*	@param bombs The number of mines
 	*/
-	getGameSizeInformation(int gameSize, int* height, int* width, int* bombs);
+	void getGameSizeInformation(int gameSize, int* height, int* width, int* bombs);
 
-	comboSizeChange(int selected);
+	void comboSizeChange(int selected);
 
-	static initChatDialog(HWND hWndChat);
-	networkEvent(LPARAM lParam, SOCKET sock, UINT msg);
-	static populateComboBoxes(HWND hWndChat);
+	static void initChatDialog(HWND hWndChat);
+	void networkEvent(LPARAM lParam, SOCKET sock, UINT msg);
+	static void populateComboBoxes(HWND hWndChat);
 	virtual void variableChange(int variable, int value);
 
 	virtual void changePlayerName(int player, char* name);
@@ -204,9 +204,9 @@ public:
 	virtual void incommingChatMessage(int player, int length, char* text);
 	int getGameType();
 
-	nameRandomizer(char* name);
+	void nameRandomizer(char* name);
 
-	colourRandomizer(COLORREF* rgb);
+	void colourRandomizer(COLORREF* rgb);
 
 private:
 
