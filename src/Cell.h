@@ -24,7 +24,7 @@ public:
 
 	/**	Clears a cell of all its attributes so it can be used in a new game
 	*/
-	clear();
+	void clear();
 
 	bool isBomb;	/**<	If this cell holds a bomb, then this is set to true, it is false otherwise.*/
 
@@ -36,6 +36,7 @@ public:
 
 	STATE pState; /**< The previous state of the cell. */
 
+	int scoreAvailable; 
 
 	/**	Creates a new empty Cell.
 	*

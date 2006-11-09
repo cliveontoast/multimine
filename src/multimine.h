@@ -13,12 +13,21 @@
 #define LUIGI_MMPSOCKET_EVENT 29980
 
 #define DEATHMATCH 0
-#define CAPTURE_THE_FLAG 1
+#define CAPTURE_THE_FLAG 99
+#define TOURNAMENT 1
+#define THREE_BEE_VEE 2
 
-#define BEGINNER 0
+#define BEGINNER 0 
 #define INTERMEDIATE 1
 #define EXPERT 2
 #define HUGE 3
+
+#define DEFAULT_END_GAME_INCORRECT_FLAG_PENALTY 40
+#define DEFAULT_FLAGGED_CELL 0
+#define DEFAULT_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY 30
+#define DEFAULT_REVEAL_MINE 20
+#define DEFAULT_MULTIPLIER 1
+#define MULTIPLIER_TEXT_LENGTH 3
 
 #define CHAT_MAX 100
 #define NAME_MAX 32
@@ -32,10 +41,10 @@
 // hopefully this version number doesnt go over.. 5 characters wide.
 // the about box proc has this limit on the text
 
-#define MULTI_MINE_VERSION 22
-#define MULTI_MINE_VERSION_MINIMUM_COMPATIBILITY 19
+#define MULTI_MINE_VERSION 27
+#define MULTI_MINE_VERSION_MINIMUM_COMPATIBILITY 26
 
-#define DEFAULT_PORT 4987
+#define DEFAULT_PORT 14988
 // must be before windows.h
 #include <winsock2.h>
 #include <windows.h>

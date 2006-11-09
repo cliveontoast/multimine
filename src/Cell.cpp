@@ -6,14 +6,15 @@ DBlock(){
 	clear();
 }
 
-Cell::clear(){
+void Cell::clear(){
 	depressed = false;
 	isBomb = false;
 	neighbourBombs = 0;
 	player = 0;
 	cState = untouched;
 	pState = untouched;
-}
+	scoreAvailable = true;
+} 
 
 Cell::~Cell(){
 

@@ -1,18 +1,27 @@
 Microsoft Visual Studio Solution File, Format Version 8.00
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "multimine", "multimine.vcproj", "{8E109D11-83E9-485D-A62A-3BDDF88ACA22}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "multimine", "multimine.vcproj", "{859947DB-0700-4BE9-A138-CD65DD24FF16}"
 	ProjectSection(ProjectDependencies) = postProject
 	EndProjectSection
 EndProject
 Global
+	GlobalSection(SourceCodeControl) = preSolution
+		SccNumberOfProjects = 2
+		SccLocalPath0 = .
+		CanCheckoutShared = false
+		SolutionUniqueID = {DAAEBF22-A763-40A6-8ABD-95B3B0866479}
+		SccProjectUniqueName1 = multimine.vcproj
+		SccLocalPath1 = .
+		CanCheckoutShared = false
+	EndGlobalSection
 	GlobalSection(SolutionConfiguration) = preSolution
 		Debug = Debug
 		Release = Release
 	EndGlobalSection
 	GlobalSection(ProjectConfiguration) = postSolution
-		{8E109D11-83E9-485D-A62A-3BDDF88ACA22}.Debug.ActiveCfg = Debug|Win32
-		{8E109D11-83E9-485D-A62A-3BDDF88ACA22}.Debug.Build.0 = Debug|Win32
-		{8E109D11-83E9-485D-A62A-3BDDF88ACA22}.Release.ActiveCfg = Release|Win32
-		{8E109D11-83E9-485D-A62A-3BDDF88ACA22}.Release.Build.0 = Release|Win32
+		{859947DB-0700-4BE9-A138-CD65DD24FF16}.Debug.ActiveCfg = Debug|Win32
+		{859947DB-0700-4BE9-A138-CD65DD24FF16}.Debug.Build.0 = Debug|Win32
+		{859947DB-0700-4BE9-A138-CD65DD24FF16}.Release.ActiveCfg = Release|Win32
+		{859947DB-0700-4BE9-A138-CD65DD24FF16}.Release.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 	EndGlobalSection

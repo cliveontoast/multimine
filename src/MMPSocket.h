@@ -26,6 +26,7 @@ public:
 		se_close_socket,
 		se_receive_failure,
 		se_listening_socket_error,
+		se_retry_creating_server_error,
 	};
 
 
@@ -65,25 +66,27 @@ public:
 
 	MMPSocket();
 
-	registerSocket();
+	void registerSocket();
 
-	registerSocket(UINT windowsMessage, long eventFlags);
+	void registerSocket(UINT windowsMessage, long eventFlags);
 
-	Detach(int SD_SEND__SD_RECEIVE__SD_BOTH);
+	void Detach(int SD_SEND__SD_RECEIVE__SD_BOTH);
 
-	Attach(SOCKET s, sockaddr_in sockAddr, int adLen);
+	void Attach(SOCKET s, sockaddr_in sockAddr, int adLen);
 
 	~MMPSocket();
 
-	Connect(char* ip, char* port);
+	void Connect(char* ip, char* port);
 	
-	Connect(char* ip, short port);
+	void Connect(char* ip, short port);
 
-	Construct(Network* n, int player);
+	void Connect2(char* ip, short port);
 
-	Destruct();
+	void Construct(Network* n, int player);
 
-	Transfer(MMPSocket* new_socket);
+	void Destruct();
+
+	void Transfer(MMPSocket* new_socket);
 
 	void OnReceive();
 

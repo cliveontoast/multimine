@@ -23,7 +23,7 @@ HBRUSH g_hbrBackground = CreateSolidBrush((COLORREF)GetSysColor(COLOR_WINDOW));
 
 DWORD dwStyle = WS_OVERLAPPEDWINDOW & ~WS_MAXIMIZEBOX & ~WS_THICKFRAME;
 DWORD dwExStyle = WS_EX_WINDOWEDGE;
-BOOL bMenu = TRUE;
+BOOL bMenu = TRUE; 
 
 GUI* gui;
 GameControllerClient* gcc = NULL;
@@ -604,6 +604,9 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 						case IDC_COMBO_SIZE:
 							gcs->comboSizeChange(selected);
 							break;
+						case IDC_COMBO_GAME_TYPE:
+							gcs->comboGameTypeChange(selected);
+							break;
 					}
 
 					gcs->variableChange(LOWORD(wParam), selected);
@@ -615,6 +618,11 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 						case IDC_EDIT_HEIGHT:
 						case IDC_EDIT_WIDTH:
 						case IDC_EDIT_MINES:
+						case IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY:
+						case IDC_EDIT_SCORE_FLAGGED_CELL:
+						case IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY:
+						case IDC_EDIT_SCORE_REVEAL_MINE:
+						case IDC_EDIT_SCORE_MULTIPLIER:
 							BOOL b;
 							int value = GetDlgItemInt(hWnd, LOWORD(wParam), &b, FALSE);
 							if(b == TRUE && gcs != NULL){
@@ -664,9 +672,11 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 								gcs = new GameControllerServer(hWnd, maxPlayers, port);
 								gcs->hWndChat = hWnd;	
 								gcs->postloadSettings(hWndMain);
-								gcc->connectToServer("localhost", port);
-								gcc->hWndChat = hWnd;
-								gcc->requestServerInformation();
+								if (gcc->connectToServer("localhost", port))
+								{
+									gcc->hWndChat = hWnd;
+									gcc->requestServerInformation();
+								}
 							}
 							catch (Exception){
 								delete gcs;
@@ -708,8 +718,11 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 		case SERVER_MMPSOCKET_EVENT: // fall through
 		case SERVER_TEMPSOCK_EVENT:
 		case SERVER_LISTENING_SOCKET_EVENT:
-			gcs->networkEvent(lParam, (SOCKET)wParam, msg);
-			break;
+			if (gcs != NULL)
+			{
+				gcs->networkEvent(lParam, (SOCKET)wParam, msg);
+				break;
+			}
 
 		case WM_TIMER:
 			switch(wParam){
@@ -826,6 +839,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 				}
 				//gcs = new GameControllerServer(hWnd, maxPlayers);
 				SetDlgItemInt(hWndServer, IDC_EDIT_SERVER_PORT, DEFAULT_PORT, FALSE);
+				
 				break;
 
 			case IDM_HELP_ABOUT:
@@ -1034,7 +1048,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	hWndMain = CreateWindowEx(
 		dwExStyle,
 		g_szClassName,
-		"Multi-Mine",
+		"Multimine",
 		dwStyle,
 		CW_USEDEFAULT, CW_USEDEFAULT, 300 , 300 ,
 		NULL, NULL, hInstance, NULL);

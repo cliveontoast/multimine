@@ -72,7 +72,7 @@ GameController(_hWnd){
 
 }
 
-GameControllerClient::writePlayerSettings(){
+void GameControllerClient::writePlayerSettings(){
 	FILE* file;
 	if( (file = fopen(last_player_file, "w" )) == NULL ){
 		MessageBox(hWnd, "Could not write player settings to the storage device.\n\nThis just your player settings will not be remembered next time you load Multimine.", "Average Error", MB_OK | MB_ICONEXCLAMATION);
@@ -86,7 +86,7 @@ GameControllerClient::writePlayerSettings(){
 }
 
 
-GameControllerClient::changeMyColour(COLORREF colour){
+void GameControllerClient::changeMyColour(COLORREF colour){
 	if(colour != players[0].colour->ToCOLORREF()){
 		if(net != NULL && endGame || net == NULL){
 			GameController::changePlayerColour(0, colour);
@@ -103,7 +103,7 @@ GameControllerClient::changeMyColour(COLORREF colour){
 	}
 }
 
-GameControllerClient::changeMyName(char* name){
+void GameControllerClient::changeMyName(char* name){
 	if(strcmp(name, players[0].name) != 0){
 		GameController::changePlayerName(0, name);
 		
@@ -148,7 +148,7 @@ void GameControllerClient::deletePlayerFromList(int player){
 
 
 
-GameControllerClient::changeMaxPlayers(int _maxPlayers){
+void GameControllerClient::changeMaxPlayers(int _maxPlayers){
 
 	Player temp;
 	temp.colour->SetFromCOLORREF(players[0].colour->ToCOLORREF());
@@ -174,7 +174,7 @@ GameControllerClient::setMaxPlayers(int _maxPlayers){
 }
 */
 
-GameControllerClient::initChatDialog(HWND _hWndChat){
+void GameControllerClient::initChatDialog(HWND _hWndChat){
 	hWndChat = _hWndChat;
 	GameController::initChatDialog(hWndChat);
 	
@@ -187,7 +187,7 @@ GameControllerClient::initChatDialog(HWND _hWndChat){
 	SendDlgItemMessage(hWndChat, IDC_COMBO_GAME_TYPE, EM_SETREADONLY, (WPARAM)TRUE, 0);
 }
 
-GameControllerClient::connectToServer(char* ip, int port){
+bool GameControllerClient::connectToServer(char* ip, int port){
 	if(net == NULL){
 		try {
 			net = new Network(this, isClient(), ip, port);
@@ -202,7 +202,7 @@ GameControllerClient::connectToServer(char* ip, int port){
 	return false;
 }
 
-GameControllerClient::ServerAcceptedConnection(int _server_hash, int maxPlayers){
+void GameControllerClient::ServerAcceptedConnection(int _server_hash, int maxPlayers){
 	server_hash = _server_hash;
 	
 	changeMaxPlayers(maxPlayers);
@@ -217,7 +217,7 @@ GameControllerClient::ServerAcceptedConnection(int _server_hash, int maxPlayers)
 
 }
 
-GameControllerClient::ServerAcceptedClient(COLORREF colour, char* name, int playerNo){
+void GameControllerClient::ServerAcceptedClient(COLORREF colour, char* name, int playerNo){
 	if(colour != players[0].colour->ToCOLORREF() || strcmp(name, players[0].name) != 0){
 		// resend player details
 	}
@@ -235,7 +235,12 @@ GameControllerClient::ServerAcceptedClient(COLORREF colour, char* name, int play
 	
 }
 
-GameControllerClient::requestServerInformation(){
+void GameControllerClient::requestServerInformation(){
+	if (net == NULL)
+	{
+		MessageBox(NULL,"GCC says net is NULL","sorry",0);
+		return;
+	}
 	net->sendMessage(Network::mmp_client_request_server_details, NULL);
 
 	char* serverMessage = new char[500];
@@ -243,8 +248,9 @@ GameControllerClient::requestServerInformation(){
 	int i = SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_REPLACESEL, FALSE, (LPARAM)serverMessage);
 }
 
-GameControllerClient::ServerSendingDetails(char* _serverTitle, int port, int combo_size,
-								int combo_game_type, int height, int width, int mines, bool _endGame){
+void GameControllerClient::ServerSendingDetails(char* _serverTitle, int port, int combo_size,
+								int combo_game_type, int height, int width, int mines, bool _endGame,
+								int incorrectFlagPenalty, int flaggedCell, int previousPlayerFlagPenalty, int revealMine, char* cellMultiplier){
 		
 	memcpy(serverTitle, _serverTitle, NAME_MAX);
 	char svrtxt[NAME_MAX+20];
@@ -263,6 +269,14 @@ GameControllerClient::ServerSendingDetails(char* _serverTitle, int port, int com
 	variableChange(IDC_EDIT_WIDTH, width);
 	variableChange(IDC_EDIT_MINES, mines);
 	variableChange(IDC_EDIT_MAX_PLAYERS, maxPlayers);
+
+	variableChange(IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, incorrectFlagPenalty);
+	variableChange(IDC_EDIT_SCORE_FLAGGED_CELL, flaggedCell);
+	variableChange(IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, previousPlayerFlagPenalty);
+	variableChange(IDC_EDIT_SCORE_REVEAL_MINE, revealMine);
+	variableChange(IDC_EDIT_SCORE_MULTIPLIER, (int)cellMultiplier);
+	
+
 	endGame = _endGame;
 	if(!endGame){
 		MessageBox(hWndChat, "Wait a bit.. maybe the game will end.", "Game in progress", MB_OK | MB_ICONINFORMATION);
@@ -325,7 +339,7 @@ void GameControllerClient::mouseEventMinefield(int player, Point* p,  GUI::Mouse
 	}
 }
 
-GameControllerClient::updatePlayerScore(Score::scoreSheet score){
+void GameControllerClient::updatePlayerScore(Score::scoreSheet score){
 
 	int temp_player;
 	if(score.current_player == players[0].playerNo)
@@ -403,8 +417,13 @@ void GameControllerClient::variableChange(int variable, int value){
 		case IDC_EDIT_MINES:
 		case IDC_EDIT_PORT:
 		case IDC_EDIT_MAX_PLAYERS:
+		case IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY:
+		case IDC_EDIT_SCORE_FLAGGED_CELL:
+		case IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY:
+		case IDC_EDIT_SCORE_REVEAL_MINE:
 			SetDlgItemInt(hWndChat, variable, value, FALSE);
 			break;
+		case IDC_EDIT_SCORE_MULTIPLIER:
 		case IDC_EDIT_NAME:
 			SetDlgItemText(hWndChat, variable, (char*)value);
 			break;
@@ -419,7 +438,7 @@ void GameControllerClient::PlayerHasLeft(int player){
 		SetForegroundWindow(hWndChat);
 }
 
-GameControllerClient::leaveServer(){
+void GameControllerClient::leaveServer(){
 	delete net;
 	net = NULL;
 	changeMaxPlayers(1);
@@ -458,7 +477,7 @@ void GameControllerClient::oneSecondHasPassed(){
 	gui->redrawDigitalDisplayGUI(gui->tgui);
 }
 
-GameControllerClient::ServerHashTest(bool accepted){
+void GameControllerClient::ServerHashTest(bool accepted){
 	if(accepted){
 		gui->adjusted = false;
 		if(gui->paint() == 0)//passed the painting test
@@ -495,14 +514,14 @@ void GameControllerClient::CARGameOff(){
 	gui->redrawSmilie();
 }
 
-GameControllerClient::sendChatMessage(){
+void GameControllerClient::sendChatMessage(){
 	int msgSize = SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT, EM_LINELENGTH, 0, 0);
 	if(msgSize > 0){
 		Network::mmpMSG_chat_message msg;
 		msg.length_of_text = msgSize+1;
 		msg.player = players[0].playerNo;
 		msg.text[0] = 'a';
-		strcpy(msg.text, "Danno, you're computer is so annoying");
+		strcpy(msg.text, "Your computer cannot get the text from the message box. Sorry you cannot chat");
 /*		FILE* file;
 		if( (file = fopen("chat-log.txt", "a" )) == NULL ){
 			MessageBox(hWnd, "The server could not be written to its storage location. Do not worry too much, it just means more typing for you.", "Mini Error", MB_OK | MB_ICONEXCLAMATION);
@@ -519,7 +538,12 @@ GameControllerClient::sendChatMessage(){
 		
 */
 		int ret = SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT, EM_GETLINE, 0, (LPARAM)msg.text);
-		msg.text[msgSize] = '\0';
+		int i = msgSize;
+		while (i < CHAT_MAX)
+		{
+			msg.text[i] = '\0';
+			i++;
+		}
 		
 /*		if( (file = fopen("chat-log.txt", "a" )) == NULL ){
 			MessageBox(hWnd, "The server could not be written to its storage location. Do not worry too much, it just means more typing for you.", "Mini Error", MB_OK | MB_ICONEXCLAMATION);
@@ -540,7 +564,7 @@ GameControllerClient::sendChatMessage(){
 	}
 }
 
-GameControllerClient::drawPlayerListBox(DRAWITEMSTRUCT* bling){
+void GameControllerClient::drawPlayerListBox(DRAWITEMSTRUCT* bling){
 	
 	if(bling->CtlID == IDC_LIST_PLAYERS){
 
@@ -551,7 +575,7 @@ GameControllerClient::drawPlayerListBox(DRAWITEMSTRUCT* bling){
 
 		hdc = bling->hDC;
 		rc = bling->rcItem;
-		if (bling->itemData == -1) return 0;
+		if (bling->itemData == -1) return ;
 
 		Graphics graphics(hdc);
 
@@ -572,7 +596,16 @@ GameControllerClient::drawPlayerListBox(DRAWITEMSTRUCT* bling){
 				cplayer = (int) bling->itemData;
 				//FillRect(hdc, &rc, hbrBackground);
 				//InflateRect(&rc, -1, -1);
-				PointF origin(rc.left, rc.top);
+				/*
+
+				TODO HAVING these two casts to (Gdiplus::REAL) makes the warning message
+				warning LNK4075: ignoring '/EDITANDCONTINUE' due to '/INCREMENTAL:NO' specificatino
+
+				not having it, creates the warning: 
+				warning C4244: 'argument' : conversion from 'LONG' to 'Gdiplus::REAL', possible loss of data
+
+				*/
+				PointF origin((Gdiplus::REAL)rc.left, (Gdiplus::REAL)rc.top);
 				SolidBrush solidbrush(*players[cplayer].colour);
 				WCHAR stwing[NAME_MAX];
 				for(int i=0;i<NAME_MAX;i++){
@@ -610,10 +643,10 @@ GameControllerClient::drawPlayerListBox(DRAWITEMSTRUCT* bling){
 		}
 	
 	}
-	return 0;
+	return ;
 }
 
-GameControllerClient::unableToDisplayMinefield(){
+void GameControllerClient::unableToDisplayMinefield(){
 	MessageBox(hWndChat, "The minefield was too large to display on your screen.\nPlease increase your resolution or protest to the\nserver's owners about your small maximum screen size.", "Could not begin game", MB_OK | MB_ICONEXCLAMATION);
 	mf->resize(0,0);
 	gui->mfgui->mfChange();

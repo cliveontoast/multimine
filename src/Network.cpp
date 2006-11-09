@@ -147,7 +147,7 @@ MMPSocket* Network::checkSocket(SOCKET s, UINT NETWORK_MSG){
 
 
 
-Network::incomingError(short error, short event, SOCKET s, UINT NETWORK_MSG){
+void Network::incomingError(short error, short event, SOCKET s, UINT NETWORK_MSG){
 	MMPSocket* mmps;
 	if( (mmps = checkSocket(s, NETWORK_MSG)) == NULL){
 		MMPSocket::constructErrorMessage(MMPSocket::se_socket_not_found, NULL, __FILE__, __LINE__, 
@@ -206,7 +206,7 @@ Network::incomingError(short error, short event, SOCKET s, UINT NETWORK_MSG){
 
 }
 
-Network::incomingEvent(short event, SOCKET s, UINT NETWORK_MSG){
+void Network::incomingEvent(short event, SOCKET s, UINT NETWORK_MSG){
 	MMPSocket* mmps;
 	if((mmps = checkSocket(s, NETWORK_MSG)) == NULL){
 		MMPSocket::constructErrorMessage(MMPSocket::se_socket_not_found, NULL, __FILE__, __LINE__, NULL, s);
@@ -283,7 +283,7 @@ Network::incomingEvent(short event, SOCKET s, UINT NETWORK_MSG){
 
 
 
-Network::addMMPSocket(SOCKET s, sockaddr_in sockAddr, int adLen){
+void Network::addMMPSocket(SOCKET s, sockaddr_in sockAddr, int adLen){
 	if(!isClient){
 		
 		if(client_count < gc->maxPlayers){
@@ -297,7 +297,7 @@ Network::addMMPSocket(SOCKET s, sockaddr_in sockAddr, int adLen){
 			}
 			if(i == gc->maxPlayers){
 				denyClient(s, sockAddr, adLen);
-				return NULL;
+				return;
 			}
 
 			mmpMSG_server_request_client_data msg;
@@ -309,13 +309,13 @@ Network::addMMPSocket(SOCKET s, sockaddr_in sockAddr, int adLen){
 		}
 		else {
 			denyClient(s, sockAddr, adLen);
-			return NULL;
+			return;
 		}	
 	}
-	return NULL;
+	return;
 }
 
-Network::denyClient(SOCKET s, sockaddr_in sockAddr, int adLen){
+void Network::denyClient(SOCKET s, sockaddr_in sockAddr, int adLen){
 	MMPSocket* temp = new MMPSocket();
 	temp->Attach(s, sockAddr, adLen);
 	temp->Construct(this, 0);
@@ -324,7 +324,7 @@ Network::denyClient(SOCKET s, sockaddr_in sockAddr, int adLen){
 	delete temp;
 }
 
-Network::closeSocket(int player){
+void Network::closeSocket(int player){
 	if(isClient){
 		// i'm sure this will be 100% 0  :)
 		if(player = 0){
@@ -339,7 +339,7 @@ Network::closeSocket(int player){
 }
 					
 				
-Network::processPendingMessage(mmpMSG head, int player){
+void Network::processPendingMessage(mmpMSG head, int player){
 	
 
 	if(isClient){
@@ -442,7 +442,8 @@ Network::processPendingMessage(mmpMSG head, int player){
 			{
 				mmpMSG_server_details* msg = (mmpMSG_server_details*)head.data;
 				gcc->ServerSendingDetails(msg->serverTitle, msg->port, msg->combo_size, 
-					msg->combo_game_type, msg->height, msg->width, msg->mines, msg->endGame);
+					msg->combo_game_type, msg->height, msg->width, msg->mines, msg->endGame,
+					msg->incorrectFlagPenalty, msg->flaggedCell, msg->previousPlayerFlagPenalty, msg->revealMine, msg->cellMultiplier);
 				break;
 			}
 			case mmp_server_broadcast_client_name:
@@ -622,7 +623,7 @@ Network::processPendingMessage(mmpMSG head, int player){
 	}
 }
 
-Network::SendAndRemove(MMPSocket* mmps, void* data){
+void Network::SendAndRemove(MMPSocket* mmps, void* data){
 	mmps->queueMessage(mmp_server_deny_new_client, data);
 	mmps->Detach(SD_RECEIVE);
 	//mmps->Destruct();

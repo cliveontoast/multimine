@@ -65,9 +65,9 @@ public:
 
 	void processErrorMessage(Exception e);
 	
-	changeMaxPlayers(int _maxPlayers);
+	void changeMaxPlayers(int _maxPlayers);
 	void setMaxPlayers(int _maxPlayers);
-	leaveServer();
+	void leaveServer();
 
 	bool beginNewGame(int x, int y, int bombs, int seed, int gameType);
 
@@ -75,45 +75,46 @@ public:
 
 	void CARGameOff();
 
-updatePlayerScore(int player, int score);
+	void updatePlayerScore(int player, int score);
 
-int GameControllerClient::getmaxplayers();
+	int GameControllerClient::getmaxplayers();
 
-Player* GameControllerClient::getplayer(int i);
+	Player* GameControllerClient::getplayer(int i);
 
-ServerAcceptedClient(COLORREF colour, char* name, int playerNo);
-ServerAcceptedConnection(int _server_hash, int maxPlayers);
-ServerSendingDetails(char* _serverTitle, int port, int combo_size,
-					int combo_game_type, int height, int width, int mines, bool endGame);
-connectToServer(char* ip, int port);
-void addPlayer(COLORREF colour, char* name, short playerNo);
-initChatDialog(HWND hWndChat);
-void variableChange(int variable, int value);
-requestServerInformation();
+	void ServerAcceptedClient(COLORREF colour, char* name, int playerNo);
+	void ServerAcceptedConnection(int _server_hash, int maxPlayers);
+	void ServerSendingDetails(char* _serverTitle, int port, int combo_size,
+					int combo_game_type, int height, int width, int mines, bool endGame,
+					int incorrectFlagPenalty, int flaggedCell, int previousPlayerFlagPenalty, int revealMine, char* cellMultiplier);
+	bool connectToServer(char* ip, int port);
+	void addPlayer(COLORREF colour, char* name, short playerNo);
+	void initChatDialog(HWND hWndChat);
+	void variableChange(int variable, int value);
+	void requestServerInformation();
 
-changeMyColour(COLORREF colour);
-changeMyName(char* newName);
+	void changeMyColour(COLORREF colour);
+	void changeMyName(char* newName);
 
-void changePlayerName(int player, char* name);
-void changePlayerColour(int player, COLORREF colour);
-void PlayerHasLeft(int player);
+	void changePlayerName(int player, char* name);
+	void changePlayerColour(int player, COLORREF colour);
+	void PlayerHasLeft(int player);
 
-void addPlayerToList(int player);
+	void addPlayerToList(int player);
 
-void deletePlayerFromList(int player);
+	void deletePlayerFromList(int player);
 
-ServerHashTest(bool accepted);
+	void ServerHashTest(bool accepted);
 
-void oneSecondHasPassed();
+	void oneSecondHasPassed();
 
-updatePlayerScore(Score::scoreSheet score);
+	void updatePlayerScore(Score::scoreSheet score);
 
-unableToDisplayMinefield();
+	void unableToDisplayMinefield();
 
-writePlayerSettings();
-sendChatMessage();
+	void writePlayerSettings();
+	void sendChatMessage();
 
-drawPlayerListBox(DRAWITEMSTRUCT* bling);
+	void drawPlayerListBox(DRAWITEMSTRUCT* bling);
 
 };
 

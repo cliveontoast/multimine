@@ -10,7 +10,7 @@ GameController(hWnd){
 
 	server_hash = GetTickCount();
 	
-	try {
+	try { 
 		net = new Network(this, isClient(), NULL, port);
 	}
 	catch (MMPSocket::SocketException e){
@@ -44,6 +44,13 @@ GameControllerServer::~GameControllerServer(){
 	SendDlgItemMessage(hWndChat, IDC_EDIT_MINES, EM_SETREADONLY, (WPARAM)TRUE, 0);
 	SendDlgItemMessage(hWndChat, IDC_EDIT_HEIGHT, EM_SETREADONLY, (WPARAM)TRUE, 0);
 	SendDlgItemMessage(hWndChat, IDC_EDIT_WIDTH, EM_SETREADONLY, (WPARAM)TRUE, 0);
+
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)TRUE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_FLAGGED_CELL, EM_SETREADONLY, (WPARAM)TRUE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)TRUE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_REVEAL_MINE, EM_SETREADONLY, (WPARAM)TRUE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_MULTIPLIER, EM_SETREADONLY, (WPARAM)TRUE, 0);
+		
 }
 
 GameControllerServer::initChatDialog(HWND hWndChat){
@@ -82,7 +89,7 @@ bool GameControllerServer::preloadChecks(HWND hWnd, int* port, int* maxPlayers){
 	return true;
 }
 
-GameControllerServer::postloadSettings(HWND hWndMain){
+void GameControllerServer::postloadSettings(HWND hWndMain){
 	GetDlgItemText(hWnd, IDC_EDIT_NAME, serverTitle, NAME_MAX);
 						
 	SendDlgItemMessage(hWndChat, IDC_EDIT_NAME, EM_SETREADONLY, (WPARAM)TRUE, 0);
@@ -98,11 +105,51 @@ GameControllerServer::postloadSettings(HWND hWndMain){
 	SendDlgItemMessage(hWndChat, IDC_EDIT_HEIGHT, EM_SETREADONLY, (WPARAM)FALSE, 0);
 	SendDlgItemMessage(hWndChat, IDC_EDIT_WIDTH, EM_SETREADONLY, (WPARAM)FALSE, 0);
 
-
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)FALSE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_FLAGGED_CELL, EM_SETREADONLY, (WPARAM)FALSE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)FALSE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_REVEAL_MINE, EM_SETREADONLY, (WPARAM)FALSE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_MULTIPLIER, EM_SETREADONLY, (WPARAM)FALSE, 0);
+		
+	SetDlgItemInt(hWndChat, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, DEFAULT_END_GAME_INCORRECT_FLAG_PENALTY, (WPARAM)FALSE);
+	SetDlgItemInt(hWndChat, IDC_EDIT_SCORE_FLAGGED_CELL, DEFAULT_FLAGGED_CELL, (WPARAM)FALSE);
+	SetDlgItemInt(hWndChat, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, DEFAULT_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, (WPARAM)FALSE);
+	SetDlgItemInt(hWndChat, IDC_EDIT_SCORE_REVEAL_MINE, DEFAULT_REVEAL_MINE, (WPARAM)FALSE);
+	SetDlgItemText(hWndChat, IDC_EDIT_SCORE_MULTIPLIER, "1");
+	
 
 	GameController::comboSizeChange(BEGINNER);
 }
-			
+	
+void GameControllerServer::comboGameTypeChange(int selectedGameType)
+{
+	bool disableScoringTextboxes = isClient();
+	switch(selectedGameType)
+	{
+		case DEATHMATCH:
+		{
+			disableScoringTextboxes = true;
+			break;
+		}
+		case TOURNAMENT:
+		{
+			SetDlgItemText(hWndChat, IDC_LABEL_MULTIPLIER_OR_3B, "Multiplier For Neighbouring Mines");
+			break;
+		}
+		case THREE_BEE_VEE:
+		{
+			SetDlgItemText(hWndChat, IDC_LABEL_MULTIPLIER_OR_3B, "Score for each 3BV");
+			break;
+		}
+	}
+
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)disableScoringTextboxes , 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_FLAGGED_CELL, EM_SETREADONLY, (WPARAM)disableScoringTextboxes , 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)disableScoringTextboxes , 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_REVEAL_MINE, EM_SETREADONLY, (WPARAM)disableScoringTextboxes , 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_MULTIPLIER, EM_SETREADONLY, (WPARAM)disableScoringTextboxes , 0);
+
+}
 		
 void GameControllerServer::mouseEventMinefield(int player, Point* p,  GUI::Mouse_Action mouse_action, int button_state){
 	
@@ -213,6 +260,12 @@ void GameControllerServer::sendServerDetails(int playerNo){
 	msg1.mines = GetDlgItemInt(hWnd, IDC_EDIT_MINES, &b, FALSE); 
 	if(b == FALSE)
 		msg1.mines = 0;
+	
+	GetDlgItemText(hWnd, IDC_EDIT_SCORE_MULTIPLIER,msg1.cellMultiplier,MULTIPLIER_TEXT_LENGTH);
+	msg1.incorrectFlagPenalty = GetDlgItemInt(hWnd, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, &b, FALSE);
+	msg1.previousPlayerFlagPenalty = GetDlgItemInt(hWnd, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, &b, FALSE);
+	msg1.revealMine = GetDlgItemInt(hWnd, IDC_EDIT_SCORE_REVEAL_MINE, &b, FALSE);
+	msg1.flaggedCell = GetDlgItemInt(hWnd, IDC_EDIT_SCORE_FLAGGED_CELL, &b, FALSE);
 
 	net->sendMessage(playerNo, Network::mmp_server_details, &msg1);
 }
@@ -244,7 +297,7 @@ void GameControllerServer::PlayerHasLeft(int player){
 	net->broadcastMessage(Network::mmp_server_broadcast_client_leaving, &msg);
 }
 
-GameControllerServer::closeServer(){
+void GameControllerServer::closeServer(){
 	if(!endGame)
 		CARGameOff();
 	EnableWindow(GetDlgItem(hWndChat, IDB_START_STOP_GAME), FALSE);
@@ -262,9 +315,16 @@ GameControllerServer::closeServer(){
 	SendDlgItemMessage(hWndChat, IDC_EDIT_HEIGHT, EM_SETREADONLY, (WPARAM)TRUE, 0);
 	SendDlgItemMessage(hWndChat, IDC_EDIT_WIDTH, EM_SETREADONLY, (WPARAM)TRUE, 0);
 
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)TRUE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_FLAGGED_CELL, EM_SETREADONLY, (WPARAM)TRUE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)TRUE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_REVEAL_MINE, EM_SETREADONLY, (WPARAM)TRUE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_MULTIPLIER, EM_SETREADONLY, (WPARAM)TRUE, 0);
+		
+
 }
 
-GameControllerServer::beginNewGame(){
+void GameControllerServer::beginNewGame(){
 	Network::mmpMSG_server_broadcast_begin_game msg;
 
 	BOOL b;
@@ -274,6 +334,27 @@ GameControllerServer::beginNewGame(){
 	msg.game_type = SendDlgItemMessage(hWnd, IDC_COMBO_GAME_TYPE, CB_GETCURSEL, 0, 0);
 	msg.seed = GetTickCount();
 
+	Score::EndGameIncorrectlyFlaggedCell =					GetDlgItemInt(	hWnd, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY		, &b, FALSE);
+	Score::FlaggedCell =									GetDlgItemInt(	hWnd, IDC_EDIT_SCORE_FLAGGED_CELL							, &b, FALSE);
+	Score::PreviousPlayerIncorrectlyFlaggedCellDeduction =	GetDlgItemInt(	hWnd, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY	, &b, FALSE);
+	Score::RevealedBombCell =								GetDlgItemInt(	hWnd, IDC_EDIT_SCORE_REVEAL_MINE							, &b, FALSE);
+	
+	char* multiplierText = new char[5];
+	try
+	{
+		int returnValue =									GetDlgItemText(	hWnd, IDC_EDIT_SCORE_MULTIPLIER,	multiplierText, 5);
+		Score::PointsForNeighboursMultiplier = atof(multiplierText);
+		Score::ThreeBeeVee = (int)Score::PointsForNeighboursMultiplier;
+		delete[] multiplierText;
+	}
+	catch (Exception ex)
+	{
+		if (multiplierText != NULL)
+			delete[] multiplierText;
+		MessageBox(NULL, ex.msg, "Multiplier error: Please fix up the multiplier number", MB_OK);
+		return;
+	}
+	
 	bool begin = GameController::beginNewGame(msg.width, msg.height, msg.mines, msg.seed, msg.game_type);
 	
 	if(!begin){
@@ -287,6 +368,13 @@ GameControllerServer::beginNewGame(){
 		SendDlgItemMessage(hWndChat, IDC_EDIT_MINES, EM_SETREADONLY, (WPARAM)TRUE, 0);
 		SendDlgItemMessage(hWndChat, IDC_EDIT_HEIGHT, EM_SETREADONLY, (WPARAM)TRUE, 0);
 		SendDlgItemMessage(hWndChat, IDC_EDIT_WIDTH, EM_SETREADONLY, (WPARAM)TRUE, 0);
+		
+		SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)TRUE, 0);
+		SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_FLAGGED_CELL, EM_SETREADONLY, (WPARAM)TRUE, 0);
+		SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)TRUE, 0);
+		SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_REVEAL_MINE, EM_SETREADONLY, (WPARAM)TRUE, 0);
+		SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_MULTIPLIER, EM_SETREADONLY, (WPARAM)TRUE, 0);
+		
 
 		memset(clientHashReplies, 0, sizeof(bool)*maxPlayers);
 		net->broadcastMessage(Network::mmp_server_broadcast_begin_game, &msg);
@@ -326,16 +414,24 @@ void GameControllerServer::CARGameOff(){
 	GameController::CARGameOff();
 	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_SIZE), TRUE);
 	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_GAME_TYPE), TRUE);
+	
 	SendDlgItemMessage(hWndChat, IDB_START_STOP_GAME, WM_SETTEXT, 0, (LPARAM)"Start game");
 	SendDlgItemMessage(hWndChat, IDC_EDIT_MINES, EM_SETREADONLY, (WPARAM)FALSE, 0);
 	SendDlgItemMessage(hWndChat, IDC_EDIT_HEIGHT, EM_SETREADONLY, (WPARAM)FALSE, 0);
 	SendDlgItemMessage(hWndChat, IDC_EDIT_WIDTH, EM_SETREADONLY, (WPARAM)FALSE, 0);
 
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)FALSE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_FLAGGED_CELL, EM_SETREADONLY, (WPARAM)FALSE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)FALSE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_REVEAL_MINE, EM_SETREADONLY, (WPARAM)FALSE, 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_MULTIPLIER, EM_SETREADONLY, (WPARAM)FALSE, 0);
+	
+
 	net->broadcastMessage(Network::mmp_server_broadcast_end_game, NULL);
 
 }
 
-GameControllerServer::checkClientHash(int player, int hash){
+void GameControllerServer::checkClientHash(int player, int hash){
 	Network::mmpMSG_server_hash_reply msg;
 
 	if(hash == mf->getHash()){

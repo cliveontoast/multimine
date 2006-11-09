@@ -1,4 +1,4 @@
-//Microsoft Developer Studio generated resource script.
+// Microsoft Visual C++ generated resource script.
 //
 #include "resource.h"
 
@@ -13,11 +13,11 @@
 #undef APSTUDIO_READONLY_SYMBOLS
 
 /////////////////////////////////////////////////////////////////////////////
-// English (U.S.) resources
+// Neutral resources
 
-#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_NEU)
 #ifdef _WIN32
-LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
 #pragma code_page(1252)
 #endif //_WIN32
 
@@ -27,10 +27,10 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 //
 
 IDD_PLAYERSETTINGS DIALOGEX 0, 0, 181, 54
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_TOOLWINDOW
 CAPTION "Player Settings"
-FONT 8, "MS Sans Serif"
+FONT 8, "MS Sans Serif", 0, 0, 0x1
 BEGIN
     LTEXT           "Name",IDC_STATIC_NAME,7,7,21,12,SS_CENTERIMAGE
     LTEXT           "Colour",IDC_STATIC_COLOUR,7,25,24,11,SS_CENTERIMAGE
@@ -48,7 +48,7 @@ END
 //
 
 #ifdef APSTUDIO_INVOKED
-GUIDELINES DESIGNINFO DISCARDABLE 
+GUIDELINES DESIGNINFO 
 BEGIN
     IDD_PLAYERSETTINGS, DIALOG
     BEGIN
@@ -60,7 +60,7 @@ BEGIN
 END
 #endif    // APSTUDIO_INVOKED
 
-#endif    // English (U.S.) resources
+#endif    // Neutral resources
 /////////////////////////////////////////////////////////////////////////////
 
 
@@ -78,10 +78,10 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_AUS
 // Dialog
 //
 
-IDD_SERVER DIALOG DISCARDABLE  0, 0, 328, 183
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+IDD_SERVER DIALOGEX 0, 0, 328, 245
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Chatty Window"
-FONT 8, "MS Sans Serif"
+FONT 8, "MS Sans Serif", 0, 0, 0x0
 BEGIN
     PUSHBUTTON      "&Start Server",IDB_START_STOP_SERVER,85,60,50,14,
                     WS_DISABLED | NOT WS_TABSTOP
@@ -119,13 +119,31 @@ BEGIN
     RTEXT           "Name",IDC_STATIC_NAME,45,46,20,8
     EDITTEXT        IDC_EDIT_NAME,70,46,65,12,ES_READONLY
     LTEXT           "",IDC_STATIC_GAME_ON,277,26,36,10
+    RTEXT           "Previous Player Incorrectly Flagged Cell Penalty",
+                    IDC_STATIC,7,178,156,8
+    EDITTEXT        IDC_EDIT_SCORE_REVEAL_MINE,171,187,20,12,ES_AUTOHSCROLL | 
+                    ES_READONLY | ES_NUMBER
+    RTEXT           "Revealed Mine Cell",IDC_STATIC,7,189,156,8
+    EDITTEXT        IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY,
+                    171,175,20,12,ES_AUTOHSCROLL | ES_READONLY | ES_NUMBER
+    RTEXT           "Multiplier For Neighbouring Mines",
+                    IDC_LABEL_MULTIPLIER_OR_3B,7,202,156,8
+    EDITTEXT        IDC_EDIT_SCORE_MULTIPLIER,171,200,20,12,ES_AUTOHSCROLL | 
+                    ES_READONLY
+    RTEXT           "Flagged Cell",IDC_STATIC,7,215,156,8
+    RTEXT           "Incorrectly Flagged Cell at End of Game",IDC_STATIC,7,
+                    226,156,8
+    EDITTEXT        IDC_EDIT_SCORE_FLAGGED_CELL,171,212,20,12,ES_AUTOHSCROLL | 
+                    ES_READONLY | ES_NUMBER
+    EDITTEXT        IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY,171,225,
+                    20,12,ES_AUTOHSCROLL | ES_READONLY | ES_NUMBER
 END
 
 IDD_CLIENT DIALOGEX 0, 0, 202, 74
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_TOOLWINDOW
 CAPTION "Client Settings"
-FONT 8, "MS Sans Serif"
+FONT 8, "MS Sans Serif", 0, 0, 0x1
 BEGIN
     RTEXT           "&Location",IDC_STATIC,5,5,30,8
     LISTBOX         IDC_LIST1,10,30,180,35,LBS_SORT | LBS_NOINTEGRALHEIGHT | 
@@ -136,8 +154,8 @@ BEGIN
                     WS_VSCROLL | WS_TABSTOP
 END
 
-IDD_CLIENT_WAITING DIALOG DISCARDABLE  0, 0, 186, 66
-STYLE DS_MODALFRAME | WS_POPUP
+IDD_CLIENT_WAITING DIALOG  0, 0, 186, 66
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP
 FONT 8, "MS Sans Serif"
 BEGIN
     CTEXT           "The server will begin in a few moments.\n\nGet ready...",
@@ -146,8 +164,8 @@ BEGIN
     DEFPUSHBUTTON   "Button2",IDC_BUTTON2,7,45,50,14,NOT WS_VISIBLE
 END
 
-IDD_ABOUT_DIALOG DIALOG DISCARDABLE  0, 0, 275, 140
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+IDD_ABOUT_DIALOG DIALOG  0, 0, 275, 140
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About Multimine"
 FONT 8, "MS Sans Serif"
 BEGIN
@@ -166,10 +184,10 @@ BEGIN
 END
 
 IDD_LUIGI DIALOGEX 0, 0, 192, 138
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION
 EXSTYLE WS_EX_TOOLWINDOW
 CAPTION "Have you seen this man?"
-FONT 8, "MS Sans Serif"
+FONT 8, "MS Sans Serif", 0, 0, 0x1
 BEGIN
     CONTROL         160,IDC_STATIC,"Static",SS_BITMAP,0,0,100,134
     LTEXT           "This man claims partial credit to the creation of multimine because the real author made a Visual Basic version of minesweeper for a second year project in his BCM degree.\n\nLuigi can claim credit for the first easter egg.",
@@ -182,13 +200,13 @@ BEGIN
     LTEXT           "Does Luigi deserve credit?",IDC_STATIC,105,95,85,8
 END
 
-IDD_CONTACT DIALOG DISCARDABLE  0, 0, 172, 76
-STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+IDD_CONTACT DIALOGEX 0, 0, 174, 110
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Multimine around the world"
-FONT 8, "MS Sans Serif"
+FONT 8, "MS Sans Serif", 0, 0, 0x0
 BEGIN
-    LTEXT           "Visit the Multimine webpage at http://multimine.hopto.org/\n\nFind other Multimine enthusiasts at the multimine IRC channel on\n#multimine@irc.austnet.org\n\nSend praise to the author at clive@toast.hopto.org",
-                    IDC_STATIC,5,5,160,65
+    LTEXT           "Visit the Multimine webpage at http://clive.id.au/multimine\n\nOne day when it becomes popular, find other Multimine enthusiasts at the multimine IRC channel on\n#multimine@irc.austnet.org\n\nSend praise to the author at multimine@clive.id.au",
+                    IDC_STATIC,7,5,160,98
 END
 
 
@@ -198,14 +216,14 @@ END
 //
 
 #ifdef APSTUDIO_INVOKED
-GUIDELINES DESIGNINFO DISCARDABLE 
+GUIDELINES DESIGNINFO 
 BEGIN
     IDD_SERVER, DIALOG
     BEGIN
         LEFTMARGIN, 7
         RIGHTMARGIN, 321
         TOPMARGIN, 7
-        BOTTOMMARGIN, 176
+        BOTTOMMARGIN, 238
     END
 
     IDD_CLIENT, DIALOG
@@ -243,9 +261,9 @@ BEGIN
     IDD_CONTACT, DIALOG
     BEGIN
         LEFTMARGIN, 7
-        RIGHTMARGIN, 165
+        RIGHTMARGIN, 167
         TOPMARGIN, 7
-        BOTTOMMARGIN, 69
+        BOTTOMMARGIN, 103
     END
 END
 #endif    // APSTUDIO_INVOKED
@@ -257,18 +275,18 @@ END
 // TEXTINCLUDE
 //
 
-1 TEXTINCLUDE DISCARDABLE 
+1 TEXTINCLUDE 
 BEGIN
     "resource.h\0"
 END
 
-2 TEXTINCLUDE DISCARDABLE 
+2 TEXTINCLUDE 
 BEGIN
     "#include ""afxres.h""\r\n"
     "\0"
 END
 
-3 TEXTINCLUDE DISCARDABLE 
+3 TEXTINCLUDE 
 BEGIN
     "\r\n"
     "\0"
@@ -282,35 +300,35 @@ END
 // Bitmap
 //
 
-IDB_DIGIT_ZERO          BITMAP  DISCARDABLE     "bitmaps\\zero.bmp"
-IDB_DIGIT_EIGHT         BITMAP  DISCARDABLE     "bitmaps\\eight.bmp"
-IDB_DIGIT_FIVE          BITMAP  DISCARDABLE     "bitmaps\\five.bmp"
-IDB_DIGIT_FOUR          BITMAP  DISCARDABLE     "bitmaps\\four.bmp"
-IDB_DIGIT_NINE          BITMAP  DISCARDABLE     "bitmaps\\nine.bmp"
-IDB_DIGIT_NOTHING       BITMAP  DISCARDABLE     "bitmaps\\nothing.bmp"
-IDB_DIGIT_ONE           BITMAP  DISCARDABLE     "bitmaps\\one.bmp"
-IDB_DIGIT_SEVEN         BITMAP  DISCARDABLE     "bitmaps\\seven.bmp"
-IDB_DIGIT_SIX           BITMAP  DISCARDABLE     "bitmaps\\six.bmp"
-IDB_DIGIT_THREE         BITMAP  DISCARDABLE     "bitmaps\\three.bmp"
-IDB_DIGIT_TWO           BITMAP  DISCARDABLE     "bitmaps\\two.bmp"
-IDB_DIGIT_DASH          BITMAP  DISCARDABLE     "bitmaps\\dash.bmp"
-IDB_SMILIE_SMILE        BITMAP  DISCARDABLE     "bitmaps\\smile.bmp"
-IDB_SMILIE_SCARED       BITMAP  DISCARDABLE     "bitmaps\\scared.bmp"
-IDB_SMILIE_SHADES       BITMAP  DISCARDABLE     "bitmaps\\shades.bmp"
-IDB_SMILIE_DEAD         BITMAP  DISCARDABLE     "bitmaps\\dead.bmp"
-IDB_CELL_BOMB           BITMAP  DISCARDABLE     "bitmaps\\cell_bomb.bmp"
-IDB_CELL_FALSE_BOMB     BITMAP  DISCARDABLE     "bitmaps\\cell_wrong_bomb.bmp"
-IDB_CELL_FIVE           BITMAP  DISCARDABLE     "bitmaps\\cell_five.bmp"
-IDB_CELL_FLAG           BITMAP  DISCARDABLE     "bitmaps\\cell_flagged.bmp"
-IDB_CELL_FOUR           BITMAP  DISCARDABLE     "bitmaps\\cell_four.bmp"
-IDB_CELL_ONE            BITMAP  DISCARDABLE     "bitmaps\\cell_one.bmp"
-IDB_CELL_SEVEN          BITMAP  DISCARDABLE     "bitmaps\\cell_seven.bmp"
-IDB_CELL_SIX            BITMAP  DISCARDABLE     "bitmaps\\cell_six.bmp"
-IDB_CELL_THREE          BITMAP  DISCARDABLE     "bitmaps\\cell_three.bmp"
-IDB_CELL_TWO            BITMAP  DISCARDABLE     "bitmaps\\cell_two.bmp"
-IDB_CELL_EIGHT          BITMAP  DISCARDABLE     "bitmaps\\cell_eight.bmp"
-IDB_MINI_ME             BITMAP  DISCARDABLE     "bitmaps\\year1.bmp"
-IDB_LUIGI               BITMAP  DISCARDABLE     "bitmaps\\luigi.bmp"
+IDB_DIGIT_ZERO          BITMAP                  "bitmaps\\zero.bmp"
+IDB_DIGIT_EIGHT         BITMAP                  "bitmaps\\eight.bmp"
+IDB_DIGIT_FIVE          BITMAP                  "bitmaps\\five.bmp"
+IDB_DIGIT_FOUR          BITMAP                  "bitmaps\\four.bmp"
+IDB_DIGIT_NINE          BITMAP                  "bitmaps\\nine.bmp"
+IDB_DIGIT_NOTHING       BITMAP                  "bitmaps\\nothing.bmp"
+IDB_DIGIT_ONE           BITMAP                  "bitmaps\\one.bmp"
+IDB_DIGIT_SEVEN         BITMAP                  "bitmaps\\seven.bmp"
+IDB_DIGIT_SIX           BITMAP                  "bitmaps\\six.bmp"
+IDB_DIGIT_THREE         BITMAP                  "bitmaps\\three.bmp"
+IDB_DIGIT_TWO           BITMAP                  "bitmaps\\two.bmp"
+IDB_DIGIT_DASH          BITMAP                  "bitmaps\\dash.bmp"
+IDB_SMILIE_SMILE        BITMAP                  "bitmaps\\smile.bmp"
+IDB_SMILIE_SCARED       BITMAP                  "bitmaps\\scared.bmp"
+IDB_SMILIE_SHADES       BITMAP                  "bitmaps\\shades.bmp"
+IDB_SMILIE_DEAD         BITMAP                  "bitmaps\\dead.bmp"
+IDB_CELL_BOMB           BITMAP                  "bitmaps\\cell_bomb.bmp"
+IDB_CELL_FALSE_BOMB     BITMAP                  "bitmaps\\cell_wrong_bomb.bmp"
+IDB_CELL_FIVE           BITMAP                  "bitmaps\\cell_five.bmp"
+IDB_CELL_FLAG           BITMAP                  "bitmaps\\cell_flagged.bmp"
+IDB_CELL_FOUR           BITMAP                  "bitmaps\\cell_four.bmp"
+IDB_CELL_ONE            BITMAP                  "bitmaps\\cell_one.bmp"
+IDB_CELL_SEVEN          BITMAP                  "bitmaps\\cell_seven.bmp"
+IDB_CELL_SIX            BITMAP                  "bitmaps\\cell_six.bmp"
+IDB_CELL_THREE          BITMAP                  "bitmaps\\cell_three.bmp"
+IDB_CELL_TWO            BITMAP                  "bitmaps\\cell_two.bmp"
+IDB_CELL_EIGHT          BITMAP                  "bitmaps\\cell_eight.bmp"
+IDB_MINI_ME             BITMAP                  "bitmaps\\year1.bmp"
+IDB_LUIGI               BITMAP                  "bitmaps\\luigi.bmp"
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -319,14 +337,14 @@ IDB_LUIGI               BITMAP  DISCARDABLE     "bitmaps\\luigi.bmp"
 
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
-IDI_MINESWEEPER         ICON    DISCARDABLE     "icon1.ico"
+IDI_MINESWEEPER         ICON                    "icon1.ico"
 
 /////////////////////////////////////////////////////////////////////////////
 //
 // Menu
 //
 
-IDR_MENU1 MENU DISCARDABLE 
+IDR_MENU1 MENU 
 BEGIN
     POPUP "&Game"
     BEGIN
@@ -347,7 +365,6 @@ BEGIN
 END
 
 
-#ifndef _MAC
 /////////////////////////////////////////////////////////////////////////////
 //
 // Version
@@ -370,18 +387,15 @@ BEGIN
     BEGIN
         BLOCK "0c0904b0"
         BEGIN
-            VALUE "Comments", "Multimine - Best game ever\0"
-            VALUE "CompanyName", "Clive's house\0"
-            VALUE "FileDescription", "multimine\0"
-            VALUE "FileVersion", "1, 0, 0, 1\0"
-            VALUE "InternalName", "multimine\0"
-            VALUE "LegalCopyright", "Copyright © 2003\0"
-            VALUE "LegalTrademarks", "\0"
-            VALUE "OriginalFilename", "multimine.exe\0"
-            VALUE "PrivateBuild", "\0"
-            VALUE "ProductName", "  multimine\0"
-            VALUE "ProductVersion", "1, 0, 0, 1\0"
-            VALUE "SpecialBuild", "\0"
+            VALUE "Comments", "Multimine - Best game ever"
+            VALUE "CompanyName", "Clive's house"
+            VALUE "FileDescription", "multimine"
+            VALUE "FileVersion", "1, 0, 0, 1"
+            VALUE "InternalName", "multimine"
+            VALUE "LegalCopyright", "Copyright © 2003"
+            VALUE "OriginalFilename", "multimine.exe"
+            VALUE "ProductName", "  multimine"
+            VALUE "ProductVersion", "1, 0, 0, 1"
         END
     END
     BLOCK "VarFileInfo"
@@ -389,8 +403,6 @@ BEGIN
         VALUE "Translation", 0xc09, 1200
     END
 END
-
-#endif    // !_MAC
 
 
 /////////////////////////////////////////////////////////////////////////////
