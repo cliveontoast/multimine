@@ -1,0 +1,87 @@
+﻿<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>8.0.50727</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{0FCBF4B9-47EE-4B1B-BBE7-0A9476D6A3AA}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>board</RootNamespace>
+    <AssemblyName>board</AssemblyName>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>TRACE;DEBUG</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="BlockGUI.cs" />
+    <Compile Include="Cell.cs" />
+    <Compile Include="CellGUI.cs" />
+    <Compile Include="Constants.cs" />
+    <Compile Include="DBlock.cs" />
+    <Compile Include="DBlockGUI.cs" />
+    <Compile Include="DigitalDisplay.cs" />
+    <Compile Include="DigitalDisplayGUI.cs" />
+    <Compile Include="Digits.cs" />
+    <Compile Include="GameController.cs" />
+    <Compile Include="GameControllerClient.cs" />
+    <Compile Include="GameControllerServer.cs" />
+    <Compile Include="GUI.cs" />
+    <Compile Include="ListeningSocket.cs" />
+    <Compile Include="Minefield.cs" />
+    <Compile Include="MineFieldGUI.cs" />
+    <Compile Include="MMPSocket.cs" />
+    <Compile Include="Network.cs" />
+    <Compile Include="Player.cs" />
+    <Compile Include="Pnt.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Score.cs" />
+    <Compile Include="Smilie.cs" />
+    <Compile Include="SmilieGUI.cs" />
+    <Compile Include="TopBar.cs" />
+    <Compile Include="TypeDef.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Structs\Structs.vcproj">
+      <Project>{9CFBB767-9D94-466A-8CED-295EB913E235}</Project>
+      <Name>Structs</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+  <PropertyGroup>
+    <PreBuildEvent>
+    </PreBuildEvent>
+  </PropertyGroup>
+</Project>

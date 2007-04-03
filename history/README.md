@@ -135,6 +135,27 @@ in `release-notes-v25/`, and the builds in `archives/cpp-v20-v27/`.
 - `archives/2003-08-23/multimine.rar` is a build from 23 Aug 2003 (version 18
   era) found next to the 2005 backups.
 
+## 2007: the C# port
+
+Sources: `OneDrive\Clive-Dell-Net\Cruizer\multimine` (3 Apr 2007) and
+three folders in `OneDrive\Backup\OLD_D\F 250`: `multimine.2007.04.11`,
+`multimine.vs2005.15-dec-2007` (newest file 20 May 2007, despite its name)
+and `multimine` (newest file 24 Dec 2007). Each is one commit, in date
+order, in `csharp/`. The C++ code stays in `src/` as version 27.
+
+- **1 to 3 Apr 2007.** A Visual Studio 2005 solution: `board` (the game,
+  ported class by class from the C++, with the same file names and doxygen
+  comments, still `MULTI_MINE_VERSION = 27`), `multimine` (a Windows Forms
+  app) and `Structs` (a C++/CLI project for the network structs).
+- **10 Apr 2007** (`archives/csharp/2007-04-10-multimine.zip`, a full zip
+  of the solution whose newest file is from 9 Apr): its own commit between
+  the 3 Apr snapshot and version 28.
+- Left out of `csharp/` in every snapshot: build output (`bin`, `obj`),
+  Visual SourceSafe and ReSharper files, IDE caches, a ClickOnce signing key
+  (`multimine_TemporaryKey.pfx`), duplicate `Backup*` folders, and two
+  third-party libraries the later snapshots include: CompactFormatter
+  (Angelo Scotto, LGPL) and RawSerializer (Marc Clifton, BSD licence).
+
 ## Copies from the 2003 websites
 
 Added from the old Linux home server backup and the iiNet web space, dated

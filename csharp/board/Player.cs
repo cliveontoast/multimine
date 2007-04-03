@@ -1,0 +1,48 @@
+using System;
+using System.Drawing;
+using System.Collections.Generic;
+using System.Text;
+
+namespace board
+{
+	/** BLing bling bling bling blisng
+	*/
+	unsafe public class Player
+	{
+		public Color* colour;
+		public char[] name = new char[Constants.NAME_MAX];
+		public short playerNo;
+		public int flags; /**< How many flags they have revealed */
+		public int score; /**< The score of the player */
+		public short row;	/**<	The row on the top bar that this player is found. */
+		public Point* tl; /**< Top left spot */
+		public DigitalDisplay* dd;
+		public DigitalDisplayGUI* ddgui;
+
+		public Player()
+		{
+			playerNo = 0;
+			tl = new Point(0, 0);
+			colour = new Color();
+			score = 0;
+			flags = 0;
+			dd = null;
+			ddgui = null;
+		}
+
+		~Player(){
+	//delete tl;
+	//delete colour;
+	//if(dd != NULL)
+	//    delete dd;
+	//if(ddgui != NULL)
+	//    delete ddgui;
+			*tl = null;
+			*colour = null;
+			if(dd != NULL)
+			    *dd = null;
+			if(ddgui != NULL)
+			    *ddgui = null;
+		}
+	}
+}
