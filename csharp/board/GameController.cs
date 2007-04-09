@@ -4,7 +4,7 @@ using System.Net.Sockets;
 using System.Collections.Generic;
 using System.Text;
 
-namespace board
+namespace Multimine
 {
 	/** The GameControllermmm is a class that holds all the objects required to play Multi-mine.
 	*	Built apon the GameController are it's two children, the GameControllerClient and
@@ -14,10 +14,9 @@ namespace board
 	*	however are very similar but do slightly different things.
 	*
 	*/
-	unsafe public class GameController
+	public class GameController
 	{
-		public HWND hWnd;	/**< Window for the game */
-		public HWND hWndChat;	/**< The chat window for the game */
+		protected System.Timers.Timer gameTimer;
 
 		public int gameType;	/**< What type of game is being played */
 
@@ -36,7 +35,7 @@ namespace board
 													"Intermediate",
 													"Expert",
 													"Super Duper"};
-		public char[] serverTitle = new char[Constants.NAME_MAX];	/**< Title of the server. Joined for a client, created for a server. */
+		public char[] serverTitle = new char[NetworkConstants.NAME_MAX];	/**< Title of the server. Joined for a client, created for a server. */
 
 		public List<Player> players;	/**< The list of players. */
 
@@ -74,7 +73,7 @@ namespace board
 		*
 		*/
 
-		public int* currentPlayer; /**< The current player, set to 0 for client, realPlayer for server
+		public int currentPlayer; /**< The current player, set to 0 for client, realPlayer for server
 							*
 		*********************
 		*
@@ -95,7 +94,7 @@ namespace board
 		*
 		*/
 
-		public short maxPlayers;	/**< The maximum number of players for this game. */
+		public int maxPlayers;	/**< The maximum number of players for this game. */
 
 		public Network net;	/**< The network for this game controller. */ 
 
@@ -107,15 +106,14 @@ namespace board
 		*	it also sets the endGame to false.
 		*	@param maxPlayers the maximum number of players.
 		*/
-		protected GameController(HWND _hWnd)
+		protected GameController()
 		{
+			gameTimer = new System.Timers.Timer(1000);
+			gameTimer.Elapsed += new System.Timers.ElapsedEventHandler(gameTimer_Elapsed);
+			
+			ddgt = new DigitalDisplay(3, new Container<int>(0));
+			ddbc = new DigitalDisplay(3, new Container<int>(0));
 
-			hWnd = _hWnd;
-			hWndChat = null;
-			
-			ddgt = new DigitalDisplay(3, 0);
-			ddbc = new DigitalDisplay(3, 0);
-			
 			gameType = 0;
 			endGame = true;
 			mf = null;
@@ -124,9 +122,14 @@ namespace board
 			net = null;
 			server_hash = 0;
 
-			currentPlayer = new int();
-			*currentPlayer = 1;
+			currentPlayer = 1;
 			mf = new Minefield(1, 1, this);
+			players = new List<Player>();
+		}
+
+		void gameTimer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)
+		{
+			oneSecondHasPassed();
 		}
 
 		public void networkEvent(LPARAM lParam, System.Net.Sockets.Socket sock, uint msg)
@@ -135,106 +138,110 @@ namespace board
 			{
 				if (net != null)
 				{
-					if (WSAGETSELECTERROR(lParam) != 0)
-					{
-						net->incomingError(WSAGETSELECTERROR(lParam), WSAGETSELECTEVENT(lParam), sock, msg);
-					}
-					else
-					{
-						net->incomingEvent(WSAGETSELECTEVENT(lParam), sock, msg);
-					}
+					//if (Network.WSAGETSELECTERROR(lParam) != 0)
+					//{
+					//    net.incomingError(Network.WSAGETSELECTERROR(lParam), Network.WSAGETSELECTEVENT(lParam), sock, msg);
+					//}
+					//else
+					//{
+					//    net.incomingEvent(Network.WSAGETSELECTEVENT(lParam), sock, msg);
+					//}
 				}
 			}
 			catch (MMPSocket.SocketException e)
 			{
-				delete net;
-				net = NULL;
+				net = null;
 				processErrorMessage(e);
 			}
 		}
 
-		public void initChatDialog(HWND ahWndChat)
+		public void initChatDialog()
 		{
-			populateComboBoxes(ahWndChat);
-			SendDlgItemMessage(ahWndChat, IDC_EDIT_PORT, EM_SETLIMITTEXT, (WPARAM)5, 0);
-			SendDlgItemMessage(ahWndChat, IDC_EDIT_CHAT, EM_SETLIMITTEXT, (WPARAM)CHAT_MAX - 1, 0);
-			SendDlgItemMessage(ahWndChat, IDC_EDIT_MAX_PLAYERS, EM_SETLIMITTEXT, (WPARAM)2, 0);
-			SendDlgItemMessage(ahWndChat, IDC_EDIT_WIDTH, EM_SETLIMITTEXT, (WPARAM)3, 0);
-			SendDlgItemMessage(ahWndChat, IDC_EDIT_HEIGHT, EM_SETLIMITTEXT, (WPARAM)3, 0);
-			SendDlgItemMessage(ahWndChat, IDC_EDIT_MINES, EM_SETLIMITTEXT, (WPARAM)3, 0);
-			SendDlgItemMessage(ahWndChat, IDC_EDIT_NAME, EM_SETLIMITTEXT, (WPARAM)NAME_MAX - 1, 0);
-			SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, EM_SETLIMITTEXT, (WPARAM)3, 0);
-			SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_FLAGGED_CELL, EM_SETLIMITTEXT, (WPARAM)3, 0);
-			SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, EM_SETLIMITTEXT, (WPARAM)3, 0);
-			SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_REVEAL_MINE, EM_SETLIMITTEXT, (WPARAM)3, 0);
-			SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_MULTIPLIER, EM_SETLIMITTEXT, (WPARAM)MULTIPLIER_TEXT_LENGTH, 0);
+			throw new NotImplementedException();
+			// TODO init chat dialog
+			//populateComboBoxes(ahWndChat);
+			//SendDlgItemMessage(ahWndChat, IDC_EDIT_PORT, EM_SETLIMITTEXT, (WPARAM)5, 0);
+			//SendDlgItemMessage(ahWndChat, IDC_EDIT_CHAT, EM_SETLIMITTEXT, (WPARAM)CHAT_MAX - 1, 0);
+			//SendDlgItemMessage(ahWndChat, IDC_EDIT_MAX_PLAYERS, EM_SETLIMITTEXT, (WPARAM)2, 0);
+			//SendDlgItemMessage(ahWndChat, IDC_EDIT_WIDTH, EM_SETLIMITTEXT, (WPARAM)3, 0);
+			//SendDlgItemMessage(ahWndChat, IDC_EDIT_HEIGHT, EM_SETLIMITTEXT, (WPARAM)3, 0);
+			//SendDlgItemMessage(ahWndChat, IDC_EDIT_MINES, EM_SETLIMITTEXT, (WPARAM)3, 0);
+			//SendDlgItemMessage(ahWndChat, IDC_EDIT_NAME, EM_SETLIMITTEXT, (WPARAM)NAME_MAX - 1, 0);
+			//SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, EM_SETLIMITTEXT, (WPARAM)3, 0);
+			//SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_FLAGGED_CELL, EM_SETLIMITTEXT, (WPARAM)3, 0);
+			//SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, EM_SETLIMITTEXT, (WPARAM)3, 0);
+			//SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_REVEAL_MINE, EM_SETLIMITTEXT, (WPARAM)3, 0);
+			//SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_MULTIPLIER, EM_SETLIMITTEXT, (WPARAM)MULTIPLIER_TEXT_LENGTH, 0);
 
 
-			SendMessage(ahWndChat, WM_SETICON, ICON_SMALL,
-				(LPARAM)LoadImage(GetModuleHandle(null), MAKEINTRESOURCE(IDI_MINESWEEPER), IMAGE_ICON, 16, 16, 0));
-			SendMessage(ahWndChat, WM_SETICON, ICON_BIG,
-				(LPARAM)LoadIcon(GetModuleHandle(null), MAKEINTRESOURCE(IDI_MINESWEEPER)));
+			//SendMessage(ahWndChat, WM_SETICON, ICON_SMALL,
+			//    (LPARAM)LoadImage(GetModuleHandle(null), MAKEINTRESOURCE(IDI_MINESWEEPER), IMAGE_ICON, 16, 16, 0));
+			//SendMessage(ahWndChat, WM_SETICON, ICON_BIG,
+			//    (LPARAM)LoadIcon(GetModuleHandle(null), MAKEINTRESOURCE(IDI_MINESWEEPER)));
 
 		}
 
-		public void populateComboBoxes(HWND ahWndChat)
+		public void populateComboBoxes()
 		{
-			int i;
-			for (i = 0; i < minefieldSize_count; i++)
-			{
-				int j, k;
-				j = SendDlgItemMessage(ahWndChat, IDC_COMBO_SIZE, CB_ADDSTRING, 0, (LPARAM)minefieldSize[i]);
-				k = GetLastError();
-			}
+			throw new NotImplementedException();
+			// TODO populate combo boxes
+			//int i;
+			//for (i = 0; i < minefieldSize_count; i++)
+			//{
+			//    int j, k;
+			//    j = SendDlgItemMessage(ahWndChat, IDC_COMBO_SIZE, CB_ADDSTRING, 0, (LPARAM)minefieldSize[i]);
+			//    k = GetLastError();
+			//}
 
-			for (i = 0; i < gameTypes_count; i++)
-			{
-				SendDlgItemMessage(ahWndChat, IDC_COMBO_GAME_TYPE, CB_ADDSTRING, 0, (LPARAM)gameTypes[i]);
-			}
-			SendDlgItemMessage(ahWndChat, IDC_COMBO_SIZE, CB_SETCURSEL, 0, 0);
-			SendDlgItemMessage(ahWndChat, IDC_COMBO_GAME_TYPE, CB_SETCURSEL, 0, 0);
+			//for (i = 0; i < gameTypes_count; i++)
+			//{
+			//    SendDlgItemMessage(ahWndChat, IDC_COMBO_GAME_TYPE, CB_ADDSTRING, 0, (LPARAM)gameTypes[i]);
+			//}
+			//SendDlgItemMessage(ahWndChat, IDC_COMBO_SIZE, CB_SETCURSEL, 0, 0);
+			//SendDlgItemMessage(ahWndChat, IDC_COMBO_GAME_TYPE, CB_SETCURSEL, 0, 0);
 		}
 
 		public void comboSizeChange(int selected)
 		{
-			int height, width, bombs;
+			throw new NotImplementedException();
+			//int height, width, bombs;
 
-			/** Gets the minefield size and number of mines for a specific game type.
-			*	@param gameSize the game type being requested for
-			*	@param height The height of the minefield
-			*	@param width The width of the minefield
-			*	@param bombs The number of mines
-			*/
-			getGameSizeInformation(selected, &height, &width, &bombs);
-			SetDlgItemInt(hWndChat, IDC_EDIT_HEIGHT, height, FALSE);
-			SetDlgItemInt(hWndChat, IDC_EDIT_WIDTH, width, FALSE);
-			SetDlgItemInt(hWndChat, IDC_EDIT_MINES, bombs, FALSE);
+			///** Gets the minefield size and number of mines for a specific game type.
+			//*	@param gameSize the game type being requested for
+			//*	@param height The height of the minefield
+			//*	@param width The width of the minefield
+			//*	@param bombs The number of mines
+			//*/
+			//getGameSizeInformation(selected, &height, &width, &bombs);
+			//SetDlgItemInt(hWndChat, IDC_EDIT_HEIGHT, height, FALSE);
+			//SetDlgItemInt(hWndChat, IDC_EDIT_WIDTH, width, FALSE);
+			//SetDlgItemInt(hWndChat, IDC_EDIT_MINES, bombs, FALSE);
 
 		}
 
-		public void getGameSizeInformation(int gameSize, int* height, int* width, int* bombs)
+		public void getGameSizeInformation(int gameSize, Container<int> height, Container<int> width, Container<int> bombs)
 		{
 			switch (gameSize)
 			{
-				case BEGINNER:
-					*height = 9;
-					*width = 9;
-					*bombs = 10;
+				case MiningConstants.BEGINNER:
+					height.value = 9;
+					width.value = 9;
+					bombs.value = 10;
 					break;
-				case INTERMEDIATE:
-					*height = 16;
-					*width = 16;
-					*bombs = 40;
+				case MiningConstants.INTERMEDIATE:
+					height.value = 16;
+					width.value = 16;
+					bombs.value = 40;
 					break;
-				case EXPERT:
-					*height = 16;
-					*width = 30;
-					*bombs = 99;
+				case MiningConstants.EXPERT:
+					height.value = 16;
+					width.value = 30;
+					bombs.value = 99;
 					break;
-				case HUGE:
-					*height = 30;
-					*width = 30;
-					*bombs = 200;
+				case MiningConstants.HUGE:
+					height.value = 30;
+					width.value = 30;
+					bombs.value = 200;
 					break;
 			}
 		}
@@ -253,25 +260,25 @@ namespace board
 			if (x < 1 || y < 1)
 				return false;
 
-			mf->resize(x, y);
-			if (mf->populate(seed, bombs) != ARRAY_POPULATED)
+			mf.resize(x, y);
+			if (mf.populate(seed, bombs) != MiningConstants.ARRAY_POPULATED)
 			{
 				return false;
 			}
 			for (int i = 0; i < maxPlayers; i++)
 			{
-				players[i].score = 0;
+				players[i].score.value = 0;
 				players[i].flags = 0;
 			}
-			//	*currentPlayer = 0;
+			currentPlayer = 0;
 
 			gameType = _gameType;
 
 			switch (gameType)
 			{
-				case DEATHMATCH:
-					ddgt->setInt(0);
-					ddbc->setInt(0);
+				case MiningConstants.DEATHMATCH:
+					ddgt.pinteger.value = 0;
+					ddbc.pinteger.value = 0;
 
 					break;
 			}
@@ -280,7 +287,7 @@ namespace board
 
 		public void oneSecondHasPassed()
 		{
-			ddgt->plusplus();
+			ddgt.pinteger.value += 1;
 		}
 
 		/**	Sets the players, this wipes all the players and shouldnt run unless the game 
@@ -288,19 +295,13 @@ namespace board
 		*	@param mayPlayers the maximum number of players in this game controller
 		*/
 		public void setMaxPlayers(int _maxPlayers){
-			if (maxPlayers == 0)
-			{
-				Player* p = players;
-				//delete p;
-				*players = null;
-			}
-			else
-			{	//delete[] players;
-				players = null;
-			}	
-
 			maxPlayers = _maxPlayers;
-			players = new Player[maxPlayers+1];
+			players.Clear();
+			for (int i = 0; i < maxPlayers + 1; i++)
+			{
+				players.Add(new Player());
+			}
+			//players[0] = new Player();
 			players[0].playerNo = 0;
 		}
 
@@ -308,13 +309,13 @@ namespace board
 		*/
 		~GameController()
 		{
-			CARGameOff();
-			delete ddgt;
-			delete currentPlayer;
-			delete mf;
-			delete net;
-			net = NULL;
-			delete[] players;
+			//CARGameOff();
+			//delete ddgt;
+			//delete currentPlayer;
+			//delete mf;
+			//delete net;
+			//net = NULL;
+			//delete[] players;
 		}
 
 		/** This method get's called when from the input (either from the GUI, or the IOclass) has
@@ -326,7 +327,8 @@ namespace board
 		*	@param mouse_action The action that has happened this can be
 		*
 		*/
-		public virtual void mouseEventMinefield(int player, Point* cell, GUI.Mouse_Action mouse_action, int button_state) { }
+		public virtual void mouseEventMinefield(int player, Container<Point> cell, GUI.Mouse_Action mouse_action, int button_state) { }
+		
 		/** Should this only be in the game controller client?
 		*/
 		public virtual void mouseEventSmilie(bool inSmilie, GUI.Mouse_Action mouse_action, int button_state) { }
@@ -335,13 +337,13 @@ namespace board
 		public virtual void redrawSmilie() { }
 		/** Redraw for the client
 		*/
-		public virtual void redrawMinefieldCell(Point* cell) { }
+		public virtual void redrawMinefieldCell(Container<Point> cell) { }
 		/** Reveals all these cells in this list
 		*	game client needs to draw them, game server does nothing.
 		*	quite a pointless exercise, perhaps i should create two minefield types.
 		*	or just have a bool set to server/client.. and the minefield does checks on that.
 		*/
-		public virtual void revealCells(List<Cell> cells) { }
+		public virtual void revealCells(List<Point> cells) { }
 		/** Called to find out if a game controller is a client or server.
 		*	@return true if it's client, false otherwise.
 		*/
@@ -351,54 +353,46 @@ namespace board
 		}
 		public virtual void variableChange(int variable, int value) { }
 
-		public void addPlayer(COLORREF colour, char* name, short playerNo)
+		public void addPlayer(Color colour, char[] name, int playerNo)
 		{
-			players[playerNo].colour->SetFromCOLORREF(colour);
-			memcpy(players[playerNo].name, name, NAME_MAX);
+			players[playerNo].colour = colour;
+			players[playerNo].name = name;
 			players[playerNo].playerNo = playerNo;
 			players[playerNo].flags = 0;
-			players[playerNo].score = 0;
+			players[playerNo].score = new Container<int>(0);
 
-			// tell players about it.
+			 //tell players about it.
 		}
 
 		public void PlayerHasLeft(int player)
 		{
 			if (!endGame)
 			{
-				mf->removePlayer(player);
+				mf.removePlayer(player);
 			}
 			players[player].playerNo = -1;
 		}
 
-		public void changePlayerName(int player, char* name)
+		public void changePlayerName(int player, char[] name)
 		{
-			memcpy(players[player].name, name, NAME_MAX);
+			players[player].name = name;
 		}
 
-		public void changePlayerColour(int player, COLORREF colour)
+		public void changePlayerColour(int player, Color colour)
 		{
-			players[player].colour->SetFromCOLORREF(colour);
+			players[player].colour = colour;
 		}
 
 		/** Defines how a game controller processes error messages
 		*/
 		public virtual void processErrorMessage(Exception e) { }
 
-		/*void GameController::delPlayer(short playerNo){
-			delete players[playerNo].colour;
-		}*/
-
 		/** Sets the balls in motion to create a new game.
 		*/
 		public void GameOn()
 		{
 			endGame = false;
-			int ret = SetTimer(hWnd, ID_GAME_SECONDS_SINCE_START, ONE_SECOND_IN_MILLISECONDS, null);
-			if (ret == 0)
-			{
-				MessageBox(hWndChat, "Could not SetTimer()! in game", "Error", MB_OK | MB_ICONEXCLAMATION);
-			}
+			gameTimer.Start();
 		}
 		/** Taken from Wayne's World :) Sets the balls in motien for the ending of a game.
 		*/
@@ -406,57 +400,56 @@ namespace board
 		public void CARGameOff()
 		{
 			endGame = true;
-			KillTimer(hWnd, ID_GAME_SECONDS_SINCE_START);
+			gameTimer.Stop();
 		}
 
 		public int getGameType()
 		{
-			return SendDlgItemMessage(hWndChat, IDC_COMBO_GAME_TYPE, CB_GETCURSEL, 0, 0);
+			//return SendDlgItemMessage(hWndChat, IDC_COMBO_GAME_TYPE, CB_GETCURSEL, 0, 0);
+			throw new NotImplementedException();
 		}
 
-		public void nameRandomizer(char* name)
+		public void nameRandomizer(char[] name)
 		{
-			string s;
-			stringstream ss;
-			s.append("Player ");
-			ss << GetTickCount();
-			s.append(ss.str());
-			strcpy(name, s.c_str());
-			name[s.length()] = '\0';
+			string s = "Player " + System.Environment.TickCount;
+			for (int i = 0; i < s.Length && i < name.Length; i++)
+			{
+				name[i] = s[i];
+			}
+			for (int i = s.Length; i < name.Length; i++)
+			{
+				name[s.Length] = '\0';
+			}	
 		}
 
 		public Color colourRandomizer()
 		{
 			Guid g = Guid.NewGuid();
-			Color c;
-			c.R = g.ToByteArray()[10];
-			c.G = g.ToByteArray()[11];
-			c.B = g.ToByteArray()[12];
-			return c;
+			return Color.FromArgb(g.ToByteArray()[10], g.ToByteArray()[10], g.ToByteArray()[11]);
 		}
 
-		public void incommingChatMessage(int player, int length, char* text)
+		public void incommingChatMessage(int player, int length, char[] text)
 		{
-			char* full_text = new char[NAME_MAX + length + 2];
+			//char* full_text = new char[NAME_MAX + length + 2];
 
-			strcpy(full_text, "\r\n");
-			if (player != 0)
-				strcat(full_text, players[player].name);
-			else
-			{
-				strcat(full_text, "System");
-			}
+			//strcpy(full_text, "\r\n");
+			//if (player != 0)
+			//    strcat(full_text, players[player].name);
+			//else
+			//{
+			//    strcat(full_text, "System");
+			//}
 
-			strcat(full_text, ": ");
-			strcat(full_text, text);
+			//strcat(full_text, ": ");
+			//strcat(full_text, text);
 
-			//AppendText(SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_GETHANDLE, 0,0), 
-			int textLen = 0;
-			textLen = SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, WM_GETTEXTLENGTH, 0, 0);
-			SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_SETSEL, textLen, textLen);
-			SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_REPLACESEL, FALSE, (LPARAM)full_text);
-			SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_SCROLL, SB_LINEDOWN, 0);
-			delete[] full_text;
+			////AppendText(SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_GETHANDLE, 0,0), 
+			//int textLen = 0;
+			//textLen = SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, WM_GETTEXTLENGTH, 0, 0);
+			//SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_SETSEL, textLen, textLen);
+			//SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_REPLACESEL, FALSE, (LPARAM)full_text);
+			//SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_SCROLL, SB_LINEDOWN, 0);
+			//delete[] full_text;
 
 		}
 	}

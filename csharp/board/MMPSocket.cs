@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Text;
 using System.Net.Sockets;
 
-namespace board
+namespace Multimine
 {
-	unsafe public class MMPSocket
+	public class MMPSocket
 	{
 		public enum sockErrors {
 		se_socket_not_created,
@@ -28,17 +28,18 @@ namespace board
 	}
 
 
-	unsafe public class SocketException: Exception{
+	public class SocketException: Exception{
 		public int WSAError;
 		public int sockError;
-		public SocketException(char* msg, int _sockError, int _WSAError):base(msg){
+		public SocketException(string msg, int _sockError, int _WSAError)
+			:base(msg){
 			WSAError = _WSAError;
 			sockError = _sockError;
 		}
 	}
 
 
-	public Network* n;
+	public Network n;
 	public bool hasNetwork;
 
 	public Socket sock;
@@ -59,7 +60,7 @@ namespace board
 	// 1 to infinity if it's the server's assigned player number.
 	public int playerNo;
 
-	public MMPSocket(Network* n, char* ip, int port){}
+	public MMPSocket(Network n, char[] ip, int port){}
 
 	public MMPSocket(){}
 
@@ -73,17 +74,17 @@ namespace board
 
 		~MMPSocket() { }
 
-		public void Connect(char* ip, char* port) { }
+		public void Connect(char[] ip, char[] port) { }
 
-		public void Connect(char* ip, short port) { }
+		public void Connect(char[] ip, short port) { }
 
-		public void Connect2(char* ip, short port) { }
+		public void Connect2(char[] ip, short port) { }
 
-		public void Construct(Network* n, int player) { }
+		public void Construct(Network n, int player) { }
 
 		public void Destruct() { }
 
-		public void Transfer(MMPSocket* new_socket) { }
+		public void Transfer(MMPSocket new_socket) { }
 
 		public void OnReceive() { }
 
@@ -97,12 +98,12 @@ namespace board
 
 		public void OnClose() { }
 
-		public void queueMessage(Network.MMP head, void* data) { }
+		public void queueMessage(Network.MMP head, Container<object> data) { }
 
 		public void SendData() { }
 
 	// last variable should be NULL.
-		public static void constructErrorMessage(int SocketError, int WSAErrorNo, char* file, int line, char* ip, short port) { }
+		public static void constructErrorMessage(int SocketError, int WSAErrorNo, char[] file, int line, char[] ip, short port) { }
 
 	}
 }

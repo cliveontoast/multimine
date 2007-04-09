@@ -16,7 +16,7 @@ namespace multimine
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new Form1());
 
-			Structs.p.mmpMSG_client_details d;
+			///Structs.p.mmpMSG_client_details d;
 			
         }
     }

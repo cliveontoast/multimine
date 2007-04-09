@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace board
+namespace Multimine
 {
-	public class Constants
+	public class MiningConstants
 	{
 		public const int NETWORK_ERROR			= 29971;
 		public const int SERVER_MMPSOCKET_EVENT	= 29972;
@@ -32,11 +32,8 @@ namespace board
 		public const int DEFAULT_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY = 30;
 		public const int DEFAULT_REVEAL_MINE = 20;
 		public const int DEFAULT_MULTIPLIER = 1;
-		public const int MULTIPLIER_TEXT_LENGTH = 3;
-
-		public const int CHAT_MAX = 100;
-		public const int NAME_MAX = 32;
-
+		
+		
 		public const int CLIENT_TIMEOUT = 5000;
 		public const int ONE_SECOND_IN_MILLISECONDS = 1000;
 
@@ -51,5 +48,7 @@ namespace board
 
 		public const int DEFAULT_PORT = 14988;
 
+
+		
 	}
 }

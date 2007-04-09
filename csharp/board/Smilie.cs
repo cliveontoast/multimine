@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace board
+namespace Multimine
 {
 /** A Smilie is a Block with a picture of a smilie face that changes depending
 *	on the actions of the user.
 *
 */
-	unsafe public class Smilie : DBlock
+	public class Smilie : DBlock
 	{
 		/** Defines all the states of a Smilie.
 		*	<br><b>Smile</b>, The smilie is smiling.
@@ -18,18 +18,18 @@ namespace board
 		*	<br><b>Scared_double</b>, The smilie was scared and then gets left mouse button clicked on
 		*	<br><b>Scared_left</b>, The smilie was in the scared_double, and now it's moved out of the smilie.
 		**/
-		public enum STATE {
-			Smile,
-			Shades,
-			Dead,
-			Scared,
-			Scared_double,
-			Scared_left,
+		public enum STATE : int {
+			Smile = 0,
+			Shades = 1,
+			Dead = 2,
+			Scared = 3,
+			Scared_double = 4,
+			Scared_left = 5,
 		};
 
-		GameControllerClient*	gcc;	/**< The game controller that is associated with this smilie */
+		GameControllerClient    gcc;	/**< The game controller that is associated with this smilie */
 
-		STATE state;	/** Holds the state of the Smilie.
+		public STATE state;	/** Holds the state of the Smilie.
 					*
 		*************
 		*
@@ -40,8 +40,8 @@ namespace board
 	/** Creates a new Smilie. Reads in all the bitmaps to memory.
 	*
 	*/
-		public Smilie(GameControllerClient* _gcc):base(false){
-			state = Smile;
+		public Smilie(GameControllerClient _gcc):base(false){
+			state = STATE.Smile;
 			gcc = _gcc;
 			depressed = false;
 		}
@@ -60,7 +60,8 @@ namespace board
 	*	@param buttons_state A records the state of the buttons only left and middle matter
 	*	@returns boolean if the smilie needs to be redrawn
 	*/
-		bool mouseEvent(bool mouseInSmilie, GUI.Mouse_Action mouse_action, int button_state){
+		public bool mouseEvent(bool mouseInSmilie, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state)
+		{
 			bool change=false;
 
 			//check state
@@ -69,15 +70,18 @@ namespace board
 						//check mouse position
 							//action to take
 
-			if(state == Smile){
+			if (state == STATE.Smile)
+			{
 				if(depressed){
-					if(mouse_action == GUI.ma_left_up){
+					if (mouse_action == GUI.Mouse_Action.ma_left_up)
+					{
 						//mouse is within smilie
 							//reset the game in single player
 							depressed = false;
 							change=true;
 					}
-					if(mouse_action == GUI.ma_mouse_move){
+					if (mouse_action == GUI.Mouse_Action.ma_mouse_move)
+					{
 						if(!mouseInSmilie){
 							depressed = false;
 							change=true;
@@ -85,122 +89,131 @@ namespace board
 					}
 				}
 				else{
-					if(mouse_action == GUI.ma_left_down){
+					if(mouse_action == GUI.Mouse_Action.ma_left_down){
 						if(mouseInSmilie){
 							depressed = true;
 							change=true;
 						}
 						else {
-							state = Scared;
+							state = STATE.Scared;
 							change=true;
 						}
 					}
-					if(mouse_action == GUI.ma_mouse_move && (button_state & MK_LBUTTON)){
+					if (mouse_action == GUI.Mouse_Action.ma_mouse_move && PlatformConstants.MouseButtonState.MK_LBUTTON == (button_state & PlatformConstants.MouseButtonState.MK_LBUTTON))
+					{
 						if(mouseInSmilie){
 							depressed = true;
 							change=true;
 						}
 					}
-					if(mouse_action == GUI.ma_middle_down){
+					if(mouse_action == GUI.Mouse_Action.ma_middle_down){
 						//mouse position has no effect
-							state = Scared;
+						state = STATE.Scared;
 							change = true;
 					}
 				}
 			}
-			else if(state == Scared){
+			else if (state == STATE.Scared)
+			{
 				if(depressed){
-					if(mouse_action == GUI.ma_left_up){
+					if(mouse_action == GUI.Mouse_Action.ma_left_up){
 						//point is within smilie
 							//reset the game in single player
-							state = Smile;
+						state = STATE.Smile;
 							depressed = false;
 							change = true;
 					}
-					if(mouse_action == GUI.ma_middle_up){
+					if(mouse_action == GUI.Mouse_Action.ma_middle_up){
 						//point is within smilie
 							depressed = false;
 							change=true;
 					}
-					if(mouse_action == GUI.ma_mouse_move){
+					if(mouse_action == GUI.Mouse_Action.ma_mouse_move){
 						if(!mouseInSmilie){
 							depressed = false;
-							state = Scared_left;
+							state = STATE.Scared_left;
 							change=true;
 						}
 					}
 				}
 				else {
-					if(mouse_action == GUI.ma_left_up){
+					if(mouse_action == GUI.Mouse_Action.ma_left_up){
 						//mouse position has no effect
-							state = Smile;
+						state = STATE.Smile;
 							change=true;
 					}
-					if(mouse_action == GUI.ma_middle_up){
+					if(mouse_action == GUI.Mouse_Action.ma_middle_up){
 						//mouse position has no effect
-							state = Smile;
+						state = STATE.Smile;
 							change = true;
 					}
-					if(mouse_action == GUI.ma_left_down){
+					if(mouse_action == GUI.Mouse_Action.ma_left_down){
 						if(mouseInSmilie){
 							depressed = true;
 							change = true;
 						}
 					}
-					if(mouse_action == GUI.ma_middle_down){
+					if(mouse_action == GUI.Mouse_Action.ma_middle_down){
 						//point doesnt matter
-							state = Scared_double;
+						state = STATE.Scared_double;
 							change = true;
 					}
 				}
 			}
-			else if(state == Scared_left){
+			else if (state == STATE.Scared_left)
+			{
 				//NEVER EVER DEPRESSED
-					if(mouse_action == GUI.ma_middle_up){
+					if(mouse_action == GUI.Mouse_Action.ma_middle_up){
 						//never ever inside smilie
-							state = Scared;
+						state = STATE.Scared;
 							change = true;
 					}
-					if(mouse_action == GUI.ma_left_up){
+					if(mouse_action == GUI.Mouse_Action.ma_left_up){
 						//NEVER EVER inside smilie
-						if(button_state & MK_MBUTTON){
-							state = Scared;
+						if (PlatformConstants.MouseButtonState.Nothing != (button_state & PlatformConstants.MouseButtonState.MK_MBUTTON))
+						{
+							state = STATE.Scared;
 						}
 						else{
-							state = Smile;
+							state = STATE.Smile;
 						}
 						change = true;
 					}
-					if(mouse_action == GUI.ma_mouse_move){
+					if(mouse_action == GUI.Mouse_Action.ma_mouse_move){
 						if(mouseInSmilie){
-							state = Scared;
+							state = STATE.Scared;
 							depressed = true;
 							change = true;
 						}
 					}
 
 			}
-			else if(state == Scared_double){
+			else if (state == STATE.Scared_double)
+			{
 				//never ever depressed
-					if(mouse_action == GUI.ma_middle_up && !(button_state & MK_RBUTTON)){
+				if (mouse_action == GUI.Mouse_Action.ma_middle_up && PlatformConstants.MouseButtonState.Nothing == (button_state & PlatformConstants.MouseButtonState.MK_RBUTTON))
+				{
 						//location doesnt matter
-							state = Scared;
+						state = STATE.Scared;
 							change = true;
 					}
-					if(mouse_action == GUI.ma_middle_up && !(button_state & MK_LBUTTON)){
+					if (mouse_action == GUI.Mouse_Action.ma_middle_up && PlatformConstants.MouseButtonState.Nothing == (button_state & PlatformConstants.MouseButtonState.MK_LBUTTON))
+					{
 						//location doesnt matter
-							state = Smile;
+						state = STATE.Smile;
 							change = true;
 					}
 			}
-			else if(state == Dead){
+			else if (state == STATE.Dead)
+			{
 
 			}
-			else if(state == Shades){
+			else if (state == STATE.Shades)
+			{
 
 			}
 			if(change)
-		gcc->redrawSmilie();
+				gcc.redrawSmilie();
 			return change;
 		}
 	}
