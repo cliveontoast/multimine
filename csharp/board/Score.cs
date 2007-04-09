@@ -3,16 +3,16 @@ using System.Collections.Generic;
 using System.Text;
 using System.Drawing;
 
-namespace board
+namespace Multimine
 {
-	unsafe public class Score
+	public class Score
     {
         
-        public class scoreSheet {
-		    int current_player;
-		    int cp_score;
-		    int previous_player;
-		    int pp_score;
+        public struct scoreSheet {
+		    public int current_player;
+            public int cp_score;
+            public int previous_player;
+            public int pp_score;
 	    }
 
 	    public static int PreviousPlayerIncorrectlyFlaggedCellDeduction;
@@ -22,130 +22,137 @@ namespace board
 	    public static int EndGameIncorrectlyFlaggedCell;
 	    public static int ThreeBeeVee; 
 
-        public static void getPointsFromRevealing(Minefield mf, int howToScore, Point* point, bool reveal_surroundings, bool first_revealer, scoreSheet score)
+        public static void getPointsFromRevealing(Minefield mf, int howToScore, Container<Point> point, bool reveal_surroundings, bool first_revealer, scoreSheet score)
         {
 	        switch(howToScore)
 	        {
-		        case DEATHMATCH:
+		        case MiningConstants.DEATHMATCH:
 		        {
-			if(mf.cells(point)->pState == Cell.flagged && !mf->cells(point)->isBomb){
-				score->pp_score += -30;
+					if (mf.cells(point).pState == Cell.STATE.flagged && !mf.cells(point).isBomb)
+                    {
+				        score.pp_score += -30;
 			        }
 
-			if(mf->cells(point)->isBomb){
-				score->cp_score += -20;
-				        return; 
+			        if(mf.cells(point).isBomb)
+                    {
+				        score.cp_score += -20;
+						return; 
 			        }
 
-			        else if(reveal_surroundings){
-				        if(first_revealer){
-					score->cp_score += mf->cells(point)->neighbourBombs;
+			        else if(reveal_surroundings)
+					{
+				        if(first_revealer)
+						{
+							score.cp_score += mf.cells(point).neighbourBombs;
 					        return;
 				        }
 			        }
-			        else {
-				score->cp_score += mf->cells(point)->neighbourBombs;
+			        else
+					{
+						score.cp_score += mf.cells(point).neighbourBombs;
 				        return;
 			        }
+					break;
 		        }
-		        case TOURNAMENT:
+		        case MiningConstants.TOURNAMENT:
 		        {
-			if(mf->cells(point)->pState == Cell.flagged && !mf->cells(point)->isBomb){
-				score->pp_score += -Score.PreviousPlayerIncorrectlyFlaggedCellDeduction;
+					if(mf.cells(point).pState == Cell.STATE.flagged && !mf.cells(point).isBomb){
+						score.pp_score += -Score.PreviousPlayerIncorrectlyFlaggedCellDeduction;
 			        }
 
-			if(mf->cells(point)->isBomb){
-				score->cp_score += -Score.RevealedBombCell;
-				        return;
+					if(mf.cells(point).isBomb){
+						score.cp_score += -Score.RevealedBombCell;
+						return;
 			        }
 			        else if(reveal_surroundings){
 				        if(first_revealer){
-					score->cp_score += mf->cells(point)->neighbourBombs * Score.PointsForNeighboursMultiplier;
+							score.cp_score += (int)(mf.cells(point).neighbourBombs * Score.PointsForNeighboursMultiplier);
 					        return;
 				        }
 			        }
 			        else {
         				
-				score->cp_score += mf->cells(point)->neighbourBombs * Score.PointsForNeighboursMultiplier ;
+						score.cp_score += (int)(mf.cells(point).neighbourBombs * Score.PointsForNeighboursMultiplier);
 				        return;
 			        }
+					break;
 		        }
-		        case THREE_BEE_VEE:
+		        case MiningConstants.THREE_BEE_VEE:
 		        {
-			if(mf->cells(point)->pState == Cell.flagged && !mf->cells(point)->isBomb){
-				score->pp_score += -Score.PreviousPlayerIncorrectlyFlaggedCellDeduction;
+					if (mf.cells(point).pState == Cell.STATE.flagged && !mf.cells(point).isBomb)
+					{
+						score.pp_score += -Score.PreviousPlayerIncorrectlyFlaggedCellDeduction;
 			        }
 
-			if(mf->cells(point)->isBomb){
-				score->cp_score += -Score.RevealedBombCell;
+					if(mf.cells(point).isBomb){
+						score.cp_score += -Score.RevealedBombCell;
 				        return;
 			        }
 			        else if(reveal_surroundings){
 				        if(first_revealer){
-					if (mf->cells(point)->scoreAvailable)
-						score->cp_score += Score.ThreeBeeVee;
-						mf->changeScoreAvailability(point);
+					if (mf.cells(point).scoreAvailable != 0)
+						score.cp_score += Score.ThreeBeeVee;
+						mf.changeScoreAvailability(point);
 					        return;
 				        }
 			        }
-			else if (mf->cells(point)->scoreAvailable){
-				score->cp_score += Score.ThreeBeeVee;
-				mf->changeScoreAvailability(point);
+					else if (mf.cells(point).scoreAvailable != 0){
+						score.cp_score += Score.ThreeBeeVee;
+						mf.changeScoreAvailability(point);
 				        return;
 			        }
+					break;
 		        }
 	        }
         }
 
-		public void getPointsFromFlaging(Minefield mf, int howToScore, Point* point,
+		public static void getPointsFromFlaging(Minefield mf, int howToScore, Container<Point> point,
 								         bool flagged, scoreSheet score)
         {
 	        switch(howToScore){
-		        case DEATHMATCH:
+				case MiningConstants.DEATHMATCH:
 		        {
 			        if(flagged){
-				score->cp_score += 5;
+						score.cp_score += 5;
 				        return;
 			        }
 			        else {
-				score->cp_score += -5;
+				score.cp_score += -5;
 				        return;
 			        }
 		        }
-		        case TOURNAMENT:
-		        case THREE_BEE_VEE:
+			case MiningConstants.TOURNAMENT:
+			case MiningConstants.THREE_BEE_VEE:
 		        {
 			        if(flagged){
-				score->cp_score += Score.FlaggedCell;
+				score.cp_score += Score.FlaggedCell;
 				        return;
 			        }
 			        else {
-				score->cp_score += -Score.FlaggedCell;
+				score.cp_score += -Score.FlaggedCell;
 				        return;
 			        }
 		        }
 	        }
         }
 
-		public void getPointsFromBadFlagging(int howToScore, scoreSheet _score){
-			fixed (scoreSheet* score = _score)
-			{
+		public static void getPointsFromBadFlagging(int howToScore, scoreSheet score){
 				Score.FlaggedCell = 8;
 				switch (howToScore)
 				{
-					case DEATHMATCH:
+					case MiningConstants.DEATHMATCH:
 						{
-							score->cp_score += -40;
+							score.cp_score += -40;
 							return;
 						}
-					case TOURNAMENT:
-					case THREE_BEE_VEE:
+					case MiningConstants.TOURNAMENT:
+					case MiningConstants.THREE_BEE_VEE:
 						{
-							score->cp_score += -Score.EndGameIncorrectlyFlaggedCell;
+							score.cp_score += -Score.EndGameIncorrectlyFlaggedCell;
 							return;
 						}
 				}
 			}
         }
     }
-}
+

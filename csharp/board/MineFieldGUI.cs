@@ -3,55 +3,55 @@ using System.Drawing;
 using System.Collections.Generic;
 using System.Text;
 
-namespace board
+namespace Multimine
 {
 /** Draws the minefield to the GUI
 *
 */
-	unsafe public class MinefieldGUI : BlockGUI
+	public class MinefieldGUI : BlockGUI
 	{
-		public Minefield* mf;	/**< The minefield to draw to the screen */
-		public DBlockGUI* cellsBorderGUI;	/**<	the GUI object to draw all the cell's borders*/
-		public Point* fieldSize_plusBorder;	/**< The total size of the MinefieldGUI object. */
-		public Point* cbg_pTop;	/**< The pointer to the ctop of the dborder of the cell */
-		public Cell* temp_cell;	/**< The pointer to the cell that is being drawn currently */
-		public CellGUI* cgui;	/**< the cell GUI for this minefield to draw all the bitmaps from */
+		public Minefield mf;	/**< The minefield to draw to the screen */
+		public DBlockGUI cellsBorderGUI;	/**<	the GUI object to draw all the cell's borders*/
+		public Container<Size> fieldSize_plusBorder;	/**< The total size of the MinefieldGUI object. */
+		public Cell temp_cell;	/**< The pointer to the cell that is being drawn currently */
+		public CellGUI cgui;	/**< the cell GUI for this minefield to draw all the bitmaps from */
 
-		private Point* temp;
-
-		public MinefieldGUI(GUI* _gui, Minefield* _mf, Point* _topLeft, Color* _cTop, Color* _cBottom, int _border,
-			Point* cbg_size, Color* cbg_cTop, Color* cbg_cBottom, int cbg_border, int cbg_dBorder):
-base(_gui, _topLeft, fieldSize_plusBorder = new Point(_border*2 + _mf->getSizeX() * (cbg_size->X), _border*2 + _mf->getSizeY() * cbg_size->Y),
+		public MinefieldGUI(GUI _gui, Minefield _mf, Container<Point> _topLeft, Color _cTop, Color _cBottom, int _border,
+			Container<Size> cbg_size, Color cbg_cTop, Color cbg_cBottom, int cbg_border, int cbg_dBorder):
+			base(_gui, _topLeft, new Container<Size>(new Size(_border*2 + _mf.getSizeX() * (cbg_size.value.Width), _border*2 + _mf.getSizeY() * cbg_size.value.Height)),
 				 _cTop, _cBottom, _border){
+			fieldSize_plusBorder = size;
 			mf = _mf;
-			cellsBorderGUI = new DBlockGUI(_gui, cbg_pTop = new Point(), cbg_size, cbg_cTop, cbg_cBottom, cbg_border, cbg_dBorder, null);
-
+			cellsBorderGUI = new DBlockGUI(_gui, new Container<Point>(new Point()), cbg_size, cbg_cTop, cbg_cBottom, cbg_border, cbg_dBorder, null);
 			cgui = new CellGUI(gui);
 		}
 
-	/** Destroyes the minefield gui object
-	*
-	*/
+		/** Destroyes the minefield gui object
+		*
+		*/
 		~MinefieldGUI(){
-	delete cbg_pTop;
-	delete cellsBorderGUI;
-	delete fieldSize_plusBorder;
-	delete cgui;
+		//delete cbg_pTop;
+		//delete cellsBorderGUI;
+		//delete fieldSize_plusBorder;
+		//delete cgui;
 		}
 
 		public void mfChange(){
-	fieldSize_plusBorder->X = border*2+mf->getSizeX() * (cellsBorderGUI->size->X);
-	fieldSize_plusBorder->Y = border*2+mf->getSizeY() * (cellsBorderGUI->size->Y);
+			fieldSize_plusBorder.value.Width = border*2+mf.getSizeX() * (cellsBorderGUI.size.value.Width);
+			fieldSize_plusBorder.value.Height = border*2+mf.getSizeY() * (cellsBorderGUI.size.value.Height);
 		}
 
-	/** Draws all the cells from scratch to the gui. 
-	*	It assumes that the cellspace has been cleared previously.
-	*/
-		public void drawCells(){
-			drawBorder();
-	for(int i=0;i<mf->getSizeX();i++){
-		for(int j=0;j<mf->getSizeY();j++){
-					drawCell(&Point(i,j));
+		/** Draws all the cells from scratch to the gui. 
+		*	It assumes that the cellspace has been cleared previously.
+		*/
+		public void drawCells(Graphics g)
+		{
+			drawBorder(g);
+			for (int i = 0; i < mf.getSizeX(); i++)
+			{
+				for (int j = 0; j < mf.getSizeY(); j++)
+				{
+					drawCell(g, new Point(i, j));
 				}
 			}
 		}
@@ -59,155 +59,168 @@ base(_gui, _topLeft, fieldSize_plusBorder = new Point(_border*2 + _mf->getSizeX(
 	/**	Draws all the cells listed
 	*	@param cells Draws the cells held by this Linked List
 	*/
-		public void drawCells(List<Cell> cells){
-			Point* current;
-			cells->CurrentPtr = cells->Head;
-			while(cells->Advance()){
-				current = (Point*)cells->CurrentPtr->Data;
-						redrawCell(current);
-				 	} 
-			
-		}
+		public void drawCells(Graphics g, List<Point> cells)
+		{
+			foreach (Point cell in cells)
+				redrawCell(g, cell);
+		} 
+	
 
 	/** Draws a cell from scratch to the gui. 
 	*	It assumes that the cell has been cleared previously.
 	*	@param cell The cell to draw.
 	*/
-		public void drawCell(Point* cell){
-	*cbg_pTop = *topLeft+Point(border +cell->X * cellsBorderGUI->size->X, border + cell->Y * cellsBorderGUI->size->Y);
-	cellsBorderGUI->dblock = mf->cells(cell);
-	Cell* c = mf->cells(cell);
-	cellsBorderGUI->drawBorder();
-	switch(c->cState){
-				case Cell.untouched:
-					
+		public void drawCell(Graphics g, Point cell)
+		{
+			cellsBorderGUI.topLeft.value = topLeft.value + new Size(border + cell.X * cellsBorderGUI.size.value.Width, border + cell.Y * cellsBorderGUI.size.value.Height);
+			cellsBorderGUI.dblock = mf.cells(cell);
+			Cell c = mf.cells(cell);
+			cellsBorderGUI.drawBorder(g);
+			switch (c.cState)
+			{
+				case Cell.STATE.untouched:
+
 					break;
-				case Cell.flagged:
-				{
-					Color colour;
-			if(c->player != -1)
-				colour.SetValue(gui->gcc->players[c->player].colour->GetValue());
-					else
-						colour.SetValue(Color.Gray);
-			cgui->drawPicture(cgui->flag, &colour, cellsBorderGUI->topLeft);
+				case Cell.STATE.flagged:
+					{
+						Color colour;
+						if (c.player != -1)
+							colour = gui.gcc.players[c.player].colour;
+						else
+							colour = Color.Gray;
+						cgui.drawPicture(g, CellGUI.flag, colour, cellsBorderGUI.topLeft);
+						break;
+					}
+				case Cell.STATE.pressed:
+
 					break;
-				}
-				case Cell.pressed:
-					
-					break;
-				case Cell.revealed:
-					drawRevealed(cellsBorderGUI, c);
+				case Cell.STATE.revealed:
+					drawRevealed(g, cellsBorderGUI, c);
 					break;
 
 			}
 		}
 
-	/** Draws a cell's changes after it's state has changed.
-	*	@param cell	The cell to draw.
-	*/
-		public void redrawCell(Point* cell){
+		/** Draws a cell's changes after it's state has changed.
+		*	@param cell	The cell to draw.
+		*/
+		public void redrawCell(Graphics g, Point cell)
+		{
+			cellsBorderGUI.topLeft.value = topLeft.value + new Size(border + cell.X * cellsBorderGUI.size.value.Width, border + cell.Y * cellsBorderGUI.size.value.Height);
+			cellsBorderGUI.dblock = mf.cells(cell);
+			Cell c = mf.cells(cell);
 
-	*cbg_pTop = *topLeft+Point(border +cell->X * cellsBorderGUI->size->X, border + cell->Y * cellsBorderGUI->size->Y);
-	cellsBorderGUI->dblock = mf->cells(cell);
-	Cell* c = mf->cells(cell);
-			
-	switch(c->cState){
-				case Cell.untouched:
-				{
-			if(c->pState == Cell.flagged){
-				cgui->wipePicture(cgui->flag, cellsBorderGUI->topLeft);
+			switch (c.cState)
+			{
+				case Cell.STATE.untouched:
+					{
+						if (c.pState == Cell.STATE.flagged)
+						{
+							cgui.wipePicture(g, CellGUI.flag, cellsBorderGUI.topLeft);
+						}
+						if (c.pState == Cell.STATE.pressed)
+						{
+							cellsBorderGUI.wipeShadow(g);
+							cellsBorderGUI.drawBorder(g);
+						}
+						break;
 					}
-			if(c->pState == Cell.pressed){
-				cellsBorderGUI->wipeShadow();
-				cellsBorderGUI->drawBorder();
+				case Cell.STATE.flagged:
+					{
+						if (c.pState == Cell.STATE.untouched)
+						{
+
+						}
+						if (c.pState == Cell.STATE.pressed)
+						{
+							cellsBorderGUI.wipeShadow(g);
+							cellsBorderGUI.drawBorder(g);
+						}
+						cgui.drawPicture(g, CellGUI.flag, gui.gcc.players[c.player].colour, cellsBorderGUI.topLeft);
+						break;
 					}
-					break;
-				}
-				case Cell.flagged:
-				{
-			if(c->pState == Cell.untouched){
-						
+				case Cell.STATE.pressed:
+					{
+						if (c.pState == Cell.STATE.flagged)
+						{
+							cgui.wipePicture(g, CellGUI.flag, cellsBorderGUI.topLeft);
+						}
+						if (c.pState == Cell.STATE.untouched)
+						{
+
+						}
+						cellsBorderGUI.wipeBorder(g);
+						cellsBorderGUI.drawBorder(g);
+						break;
 					}
-			if(c->pState == Cell.pressed){
-				cellsBorderGUI->wipeShadow();
-				cellsBorderGUI->drawBorder();	
+				case Cell.STATE.revealed:
+					{
+						if (c.pState == Cell.STATE.flagged)
+						{
+							cgui.wipePicture(g, CellGUI.flag, cellsBorderGUI.topLeft);
+							cellsBorderGUI.wipeBorder(g);
+							cellsBorderGUI.drawBorder(g);
+						}
+						if (c.pState == Cell.STATE.pressed)
+						{
+
+						}
+						if (c.pState == Cell.STATE.untouched)
+						{
+							cellsBorderGUI.wipeBorder(g);
+							cellsBorderGUI.drawBorder(g);
+						}
+						drawRevealed(g, cellsBorderGUI, c);
+						break;
 					}
-			cgui->drawPicture(cgui->flag, gui->gcc->players[c->player].colour, cellsBorderGUI->topLeft);
-					break;
-				}
-				case Cell.pressed:
-				{
-			if(c->pState == Cell.flagged){
-				cgui->wipePicture(cgui->flag, cellsBorderGUI->topLeft);
-					}
-			if(c->pState == Cell.untouched){
-						
-					}
-			cellsBorderGUI->wipeBorder();
-			cellsBorderGUI->drawBorder();
-					break;
-				}
-				case Cell.revealed:
-				{
-			if(c->pState == Cell.flagged){
-				cgui->wipePicture(cgui->flag, cellsBorderGUI->topLeft);
-				cellsBorderGUI->wipeBorder();
-				cellsBorderGUI->drawBorder();
-					}
-			if(c->pState == Cell.pressed){
-						
-					}
-			if(c->pState == Cell.untouched){
-				cellsBorderGUI->wipeBorder();
-				cellsBorderGUI->drawBorder();
-					}
-					drawRevealed(cellsBorderGUI, c);
-					break;
-				}
 			}
 		}
 
-	/** This draws the revealed bit of a cell, in all states of the game...
-	*	Well that's the plan, it's not quite there just yet.
-	*	@param cellgui The cell's GUI pointer... it's border.
-	*	@param c The actuall cell in the minefield.
-	*/
-		public int drawRevealed(DBlockGUI* cellgui, Cell* c){
-	SolidBrush* sbrush = new SolidBrush(Color.Transparent);
-	if(c->player != -1){
-		Color* cPlayer = gui->gcc->players[c->player].colour;
-		Color together = Color(	gui->cBg->GetR() + (cPlayer->GetR() - gui->cBg->GetR()) / 6,
-								gui->cBg->GetG() + (cPlayer->GetG() - gui->cBg->GetG()) / 6,
-								gui->cBg->GetB() + (cPlayer->GetB() - gui->cBg->GetB()) / 6);
-		sbrush->SetColor(together);
+		/** This draws the revealed bit of a cell, in all states of the game...
+		*	Well that's the plan, it's not quite there just yet.
+		*	@param cellgui The cell's GUI pointer... it's border.
+		*	@param c The actuall cell in the minefield.
+		*/
+		public int drawRevealed(Graphics g, DBlockGUI cellgui, Cell c)
+		{
+			SolidBrush sbrush = new SolidBrush(Color.Transparent);
+			if (c.player != -1)
+			{
+				Color cPlayer = gui.gcc.players[c.player].colour;
+				Color together = Color.FromArgb(gui.cBg.R + (cPlayer.R - gui.cBg.R) / 6,
+										gui.cBg.G + (cPlayer.G - gui.cBg.G) / 6,
+										gui.cBg.B + (cPlayer.B - gui.cBg.B) / 6);
+				sbrush.Color = together;
 			}
 
-	Brush* brush = sbrush->Clone();
-	gui->g->FillRectangle(brush, 
-		cellsBorderGUI->topLeft->X+cellsBorderGUI->dBorder,
-		cellsBorderGUI->topLeft->Y+cellsBorderGUI->dBorder,
-		cellsBorderGUI->size->X-cellsBorderGUI->dBorder,
-		cellsBorderGUI->size->Y-cellsBorderGUI->dBorder);
+			Brush brush = (Brush)sbrush.Clone();
+			g.FillRectangle(brush,
+				cellsBorderGUI.topLeft.value.X + cellsBorderGUI.dBorder,
+				cellsBorderGUI.topLeft.value.Y + cellsBorderGUI.dBorder,
+				cellsBorderGUI.size.value.Width - cellsBorderGUI.dBorder,
+				cellsBorderGUI.size.value.Height - cellsBorderGUI.dBorder);
 
-	if(c->isBomb){
-		cgui->drawPicture(cgui->bomb, gui->cPlayer, cellsBorderGUI->topLeft);
-	}
-	else{
-		if(gui->gcc->getEndGame()){
-			/*
-			if(c->cState == Cell::flagged && c->isBomb){
-				cgui->drawPicture(cgui->falseBomb, gui->cPlayer, cellgui->topLeft);
+			if (c.isBomb)
+			{
+				cgui.drawPicture(g, CellGUI.bomb, gui.cPlayer, cellsBorderGUI.topLeft);
 			}
-			else{
-				if(c->isBomb){
-					cgui->drawPicture(cgui->bomb, Color(0,0,0,0), cellgui->topLeft);
+			else
+			{
+				if (gui.gcc.getEndGame())
+				{
+					if(c.cState == Cell.STATE.flagged && c.isBomb){
+						cgui.drawPicture(g, CellGUI.falseBomb, gui.cPlayer, cellgui.topLeft);
+					}
+					else{
+						if(c.isBomb){
+							cgui.drawPicture(g, CellGUI.bomb, Color.Empty, cellgui.topLeft);
+						}
+
+					}
 				}
-
-			}
-			*/
-		}
-		if(c->neighbourBombs != 0){
-			cgui->drawPicture(c->neighbourBombs, gui->cPlayer, cellsBorderGUI->topLeft);
+				if (c.neighbourBombs != 0)
+				{
+					cgui.drawPicture(g, c.neighbourBombs, gui.cPlayer, cellsBorderGUI.topLeft);
 				}
 			}
 			return 0;
@@ -217,9 +230,9 @@ base(_gui, _topLeft, fieldSize_plusBorder = new Point(_border*2 + _mf->getSizeX(
 	*	@param	mouseLocation The location of the mouse in the GUI.
 	*	@return the location of the mouse in to the minefield cells.
 	*/
-		public Point getCellFromPoint(Point* ml){
-	return new Point(	(ml->X - (topLeft->X + border) )/cellsBorderGUI->size->X,
-						(ml->Y - (topLeft->Y + border) )/cellsBorderGUI->size->Y);
+		public Container<Point> getCellFromPoint(Container<Point> ml){
+			return new Container<Point>(new Point((ml.value.X - (topLeft.value.X + border)) / cellsBorderGUI.size.value.Width,
+						(ml.value.Y - (topLeft.value.Y + border)) / cellsBorderGUI.size.value.Height));
 		}
 	}
 }

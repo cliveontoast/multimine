@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Collections.Generic;
 using System.Text;
 
-namespace board
+namespace Multimine
 {
 /**
  * The BlockGUI class is a small rectangle object drawn onto the screen (or other Device Context).
@@ -19,9 +19,9 @@ namespace board
  * changes, then it will change too. This makes it quite easy to move blocks around.
  * 
  */
-	unsafe public class BlockGUI
+	public class BlockGUI
 	{
-		public Pnt<GUI>	gui;		/**<	Pointer to the GUI object that BlockGUI uses to draw itself.
+		public GUI	gui;		/**<	Pointer to the GUI object that BlockGUI uses to draw itself.
 						*
 		*********************
 		*
@@ -30,7 +30,7 @@ namespace board
 		*
 		*****************************************************/
 
-		public Point*	topLeft;	/**<	This describes the position of the
+		public Container<Point>	topLeft;	/**<	This describes the position of the
 							*		BlockGUI's top left point relative to the DC's 0,0
 		*********************	
 		*
@@ -39,7 +39,7 @@ namespace board
 		*																						
 		****************************************************************************************/
 		
-		public Point*	size;	/**<	The size in pixels of the BlockGUI.
+		public Container<Size>	size;	/**<	The size in pixels of the BlockGUI.
 						*
 		*****************
 		*	
@@ -48,7 +48,7 @@ namespace board
 		*
 		*************************************************************************/			
 		
-		public Pnt<Color>	cTop;	/**<	A pointer to the Colour used to draw the top and left sides 
+		public Color	cTop;	/**<	A pointer to the Colour used to draw the top and left sides 
 						*		of the BlockGUI.
 		*****************
 		*	
@@ -57,7 +57,7 @@ namespace board
 		*	
 		*************************************************************************/
 		
-		public Pnt<Color>	cBottom;	/**<	A pointer to the Colour used to draw the bottom and right 
+		public Color	cBottom;	/**<	A pointer to the Colour used to draw the bottom and right 
 							*		sides of the BlockGUI.
 		*********************
 		*	
@@ -66,7 +66,7 @@ namespace board
 		*	
 		*************************************************************************/
 		
-		public char*	border;	/**<	The width of the border the BlockGUI draws in pixels. It should
+		public int	border;	/**<	The width of the border the BlockGUI draws in pixels. It should
 						*		have a value from 0 to 255
 		*****************
 		*
@@ -78,7 +78,7 @@ namespace board
 		*
 		*************************************************************************/
 		
-		public static Point* one_one = new Point(1,1);	/**< a point of size 1,1 Used in the BlockGUI somewhere.
+		public static Size one_one = new Size(1,1);	/**< a point of size 1,1 Used in the BlockGUI somewhere.
 								*
 		*************************
 		*
@@ -87,7 +87,7 @@ namespace board
 		*
 		************************/
 	
-		protected Point*	bottomRight;	/**<	The bottom right position (pixel) of the BlockGUI from the
+		protected Container<Point>	bottomRight;	/**<	The bottom right position (pixel) of the BlockGUI from the
 										*		Device Context's 0,0.
 		*************************		
 		*
@@ -97,53 +97,54 @@ namespace board
 		*
 		*************************************************************************/
 
-	/**	Creates a BlockGUI object from the set of inputs.
-	*	
-	*	@param topLeft	The pointer for BlockGUI to set it's topLeft variable to.
-	*	@param size		The pointer for BlockGUI to set it's size variable to.
-	*	@param cTop		The pointer for BlockGUI to set it's cTop variable to.
-	*	@param cBottom	The pointer for BlockGUI to set it's cTop variable to.
-	*	@param border	The border size for the BlockGUI.
-	*/
-public BlockGUI(Pnt<GUI> _gui, Point* _topLeft, Point* _size, Pnt<Color> _cTop, Pnt<Color> _cBottom, char _border){
+		/**	Creates a BlockGUI object from the set of inputs.
+		*	
+		*	@param topLeft	The pointer for BlockGUI to set it's topLeft variable to.
+		*	@param size		The pointer for BlockGUI to set it's size variable to.
+		*	@param cTop		The pointer for BlockGUI to set it's cTop variable to.
+		*	@param cBottom	The pointer for BlockGUI to set it's cTop variable to.
+		*	@param border	The border size for the BlockGUI.
+		*/
+
+		public BlockGUI(GUI _gui, Container<Point> _topLeft, Container<Size> _size, Color _cTop, Color _cBottom, int _border){
 			topLeft = _topLeft;
 			size = _size;
-			bottomRight = new Point();
+			bottomRight = new Container<Point>(new Point());
 			
 			cTop = _cTop;
 			cBottom = _cBottom;
 			
 			gui = _gui;
-			_gui._pointer
 			border = _border;
 		}
 
 		~BlockGUI(){
-	delete bottomRight;
+			//delete bottomRight;
+			//*bottomRight = Point.Empty;
 		}
 
-		public int drawBorder(){
-	*bottomRight = *topLeft+*size-one_one;
-	for(int i=0; i<border; i++){
-		gui->pen->SetColor(*cTop);
-		gui->g->DrawLine(gui->pen, topLeft->X+i, topLeft->Y+i, topLeft->X+i, bottomRight->Y-i-1);
-		gui->g->DrawLine(gui->pen, topLeft->X+i, topLeft->Y+i, bottomRight->X-i-1, topLeft->Y+i);
-		gui->pen->SetColor(*cBottom);
-		gui->g->DrawLine(gui->pen, bottomRight->X-i, bottomRight->Y-i, bottomRight->X-i, topLeft->Y+i+1);
-		gui->g->DrawLine(gui->pen, bottomRight->X-i, bottomRight->Y-i, topLeft->X+i+1, bottomRight->Y-i);
+		public int drawBorder(Graphics g){
+			bottomRight.value = topLeft.value+size.value-one_one;
+			for(int i=0; i<border; i++){
+				gui.pen.Color = cTop;
+				g.DrawLine(gui.pen, topLeft.value.X + i, topLeft.value.Y + i, topLeft.value.X + i, bottomRight.value.Y - i - 1);
+				g.DrawLine(gui.pen, topLeft.value.X + i, topLeft.value.Y + i, bottomRight.value.X - i - 1, topLeft.value.Y + i);
+				gui.pen.Color = cBottom;
+				g.DrawLine(gui.pen, bottomRight.value.X - i, bottomRight.value.Y - i, bottomRight.value.X - i, topLeft.value.Y + i + 1);
+				g.DrawLine(gui.pen, bottomRight.value.X - i, bottomRight.value.Y - i, topLeft.value.X + i + 1, bottomRight.value.Y - i);
 			}
 			return 0;
 		}
 
-		public int wipeBorder(){
-	Color cBottom_real = *cBottom;
-	*cBottom = *(gui->cBg);
-	Color cTop_real = *cTop;
-	*cTop = *(gui->cBg);
-	drawBorder();
-	*cBottom = cBottom_real;
-	*cTop = cTop_real;
-	return 0;
+		public int wipeBorder(Graphics g){
+			Color cBottom_real = cBottom;
+			cBottom = gui.cBg;
+			Color cTop_real = cTop;
+			cTop = gui.cBg;
+			drawBorder(g);
+			cBottom = cBottom_real;
+			cTop = cTop_real;
+			return 0;
 		}
 
 	}

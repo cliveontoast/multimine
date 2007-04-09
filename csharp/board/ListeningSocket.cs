@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Text;
 using System.Net.Sockets;
 
-namespace board
+namespace Multimine
 {
-	unsafe public class ListeningSocket
+	public class ListeningSocket
 	{
-		public Network* n;
+		public Network n;
 		public Socket sock;
 		public sockaddr_in address;
 		public size_t socklen;
@@ -16,7 +16,7 @@ namespace board
 
 		public static int normalFlags;
 
-		public ListeningSocket(Network* n, int port){}
+		public ListeningSocket(Network n, int port){}
 
 	//	~ListeningSocket();
 

@@ -7,7 +7,7 @@
     <ProjectGuid>{0FCBF4B9-47EE-4B1B-BBE7-0A9476D6A3AA}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>board</RootNamespace>
+    <RootNamespace>Multimine</RootNamespace>
     <AssemblyName>board</AssemblyName>
     <SccProjectName>SAK</SccProjectName>
     <SccLocalPath>SAK</SccLocalPath>
@@ -36,41 +36,93 @@
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="BlockGUI.cs" />
     <Compile Include="Cell.cs" />
     <Compile Include="CellGUI.cs" />
+    <Compile Include="Container.cs" />
+    <Compile Include="NetworkConverter.cs" />
+    <Compile Include="Dialog\ChatWindow.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Dialog\ChatWindow.Designer.cs">
+      <DependentUpon>ChatWindow.cs</DependentUpon>
+    </Compile>
     <Compile Include="Constants.cs" />
     <Compile Include="DBlock.cs" />
     <Compile Include="DBlockGUI.cs" />
     <Compile Include="DigitalDisplay.cs" />
     <Compile Include="DigitalDisplayGUI.cs" />
     <Compile Include="Digits.cs" />
+    <Compile Include="DrawBitmap.cs" />
+    <Compile Include="G.cs" />
     <Compile Include="GameController.cs" />
     <Compile Include="GameControllerClient.cs" />
     <Compile Include="GameControllerServer.cs" />
     <Compile Include="GUI.cs" />
+    <Compile Include="IForm.cs" />
     <Compile Include="ListeningSocket.cs" />
     <Compile Include="Minefield.cs" />
     <Compile Include="MineFieldGUI.cs" />
     <Compile Include="MMPSocket.cs" />
     <Compile Include="Network.cs" />
     <Compile Include="Player.cs" />
-    <Compile Include="Pnt.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Score.cs" />
     <Compile Include="Smilie.cs" />
     <Compile Include="SmilieGUI.cs" />
+    <Compile Include="SysCalls.cs" />
     <Compile Include="TopBar.cs" />
-    <Compile Include="TypeDef.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Structs\Structs.vcproj">
-      <Project>{9CFBB767-9D94-466A-8CED-295EB913E235}</Project>
-      <Name>Structs</Name>
+    <ProjectReference Include="..\NetworkStructures\NetworkStructures.csproj">
+      <Project>{3E13631C-D06D-4A02-A818-70B8D8C25562}</Project>
+      <Name>NetworkStructures</Name>
     </ProjectReference>
+    <ProjectReference Include="..\PlatformSDKWrapper\PlatformSDKWrapper.csproj">
+      <Project>{CC617B0D-497F-4730-BBC0-7EEBF1361C9A}</Project>
+      <Name>PlatformSDKWrapper</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="digits\dash.bmp" />
+    <EmbeddedResource Include="digits\eight.bmp" />
+    <EmbeddedResource Include="digits\five.bmp" />
+    <EmbeddedResource Include="digits\four.bmp" />
+    <EmbeddedResource Include="digits\nine.bmp" />
+    <EmbeddedResource Include="digits\nothing.bmp" />
+    <EmbeddedResource Include="digits\one.bmp" />
+    <EmbeddedResource Include="digits\seven.bmp" />
+    <EmbeddedResource Include="digits\six.bmp" />
+    <EmbeddedResource Include="digits\three.bmp" />
+    <EmbeddedResource Include="digits\two.bmp" />
+    <EmbeddedResource Include="digits\zero.bmp" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="smilie\dead.bmp" />
+    <EmbeddedResource Include="smilie\scared.bmp" />
+    <EmbeddedResource Include="smilie\shades.bmp" />
+    <EmbeddedResource Include="smilie\smile.bmp" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="cells\cell_bomb.bmp" />
+    <EmbeddedResource Include="cells\cell_eight.bmp" />
+    <EmbeddedResource Include="cells\cell_five.bmp" />
+    <EmbeddedResource Include="cells\cell_flagged.bmp" />
+    <EmbeddedResource Include="cells\cell_four.bmp" />
+    <EmbeddedResource Include="cells\cell_one.bmp" />
+    <EmbeddedResource Include="cells\cell_seven.bmp" />
+    <EmbeddedResource Include="cells\cell_six.bmp" />
+    <EmbeddedResource Include="cells\cell_three.bmp" />
+    <EmbeddedResource Include="cells\cell_two.bmp" />
+    <EmbeddedResource Include="cells\cell_wrong_bomb.bmp" />
+    <EmbeddedResource Include="Dialog\ChatWindow.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>ChatWindow.cs</DependentUpon>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

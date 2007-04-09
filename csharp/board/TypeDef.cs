@@ -4,18 +4,22 @@ using System.Text;
 
 namespace board
 {
-	public class DWORD
+	public struct DWORD
 	{
 		ulong Value;
 	}
-	public class COLORREF : DWORD { }
-	unsafe public struct HWND
+	public struct COLORREF 
+    {
+        UInt16 Red;
+        UInt16 Green;
+        UInt16 Blue;
+    }
+	public class HWND 
 	{
-		void* Value;
-		fixed char hi[5];
+		IntPtr Value;
 	}
-	public class DRAWITEMSTRUCT { }
-	public class LPARAM
+	public struct DRAWITEMSTRUCT { }
+	public struct LPARAM
 	{
 		Int16 Value;
 	}
