@@ -103,6 +103,9 @@ namespace Multimine
 
 			for(int i=1;i<players.Count;i++)
 			{
+				if (cplayer.playerNo != i || cplayer.playerNo == players[0].playerNo)
+					continue;
+
 				cplayer = players[i];
 				other_players = true;
 				if (new_line)
@@ -111,7 +114,7 @@ namespace Multimine
 					cwidth += old_width;
 					new_line = false;
 				}
-				cwidth += cplayer.ddgui.size.value.Width + spacing.value.X;
+				 cwidth += cplayer.ddgui.size.value.Width + spacing.value.X;
 				cplayer.row = heightcount;
 
 				if (cwidth > width)
@@ -159,7 +162,9 @@ namespace Multimine
 			for (int i = 1; i < players.Count; i++)
 			{
 				cplayer = players[i];
-			
+				if (cplayer.playerNo != i || cplayer.playerNo == players[0].playerNo)
+					continue;
+
 				if (cplayer.row != cLine)
 				{
 					new_line = true;

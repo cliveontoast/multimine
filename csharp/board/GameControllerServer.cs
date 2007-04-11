@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Text;
+using System.Net.Sockets;
 
 namespace Multimine
 {
@@ -9,10 +10,17 @@ namespace Multimine
 	{
 		bool[] clientHashReplies;
 		private IForm _form;
-		private IForm TopForm
+		public IForm TopForm
 		{
 			get { return _form; }
-			set { _form = value; }
+			private set { _form = value; }
+		}
+
+		public override bool isClient() { return false; }
+
+		protected override IForm myTopForm()
+		{
+			return TopForm;
 		}
 
 		public GameControllerServer(IForm form, int _maxPlayers, int port)
@@ -30,11 +38,11 @@ namespace Multimine
 			{
 				net = new Network(this, isClient(), null, port);
 			}
-			catch (Multimine.MMPSocket.SocketException e)
+			catch (SocketException e)
 			{
 				net = null;
 				processErrorMessage(e);
-				throw new Exception(null);
+				throw new Exception("couldn't create a network object", e);
 			}
 		}
 
@@ -49,34 +57,28 @@ namespace Multimine
 			TopForm.EndServer();
 		}
 
-		public new void initChatDialog()
+		public override void initChatDialog()
 		{
-			base.initChatDialog();
 			TopForm.ServerInitialiseChatDialog();
 		}
 
-		public new void variableChange(int variable, int value){
+		public override void variableChange(int variable, int value){
 			Network.mmpMSG_server_variable_change msg = new Network.mmpMSG_server_variable_change();
 			msg.variable = variable;
 			msg.value = value;
 			net.broadcastMessageBarSelfClient(Network.MMP.mmp_server_variable_change, msg);
 		}
 
-		public bool preloadChecks(Container<int> port, Container<int> maxPlayers)
+		public static bool preloadChecks(int port, int maxPlayers, ref string errorMessage)
 		{
-			try
+			if (port < 0 || port > 65535)
 			{
-				port.value = TopForm.ServerPort;
-				maxPlayers.value = TopForm.MaxPlayers;
-			}
-			catch (Exception e)
-			{
-				TopForm.DisplayMessage("bad input", e.Message + Environment.NewLine + e.StackTrace);
+				errorMessage = "Please enter a valid port (0 - 65535)";
 				return false;
 			}
-			if (port.value >= 65536)
+			if (maxPlayers < 1 || maxPlayers > 8)
 			{
-				TopForm.DisplayMessage("bad input", "Please enter a valid port (0 - 65535)");
+				errorMessage = "Please enter a max player number inbetween 0 and 9";
 				return false;
 			}
 			return true;
@@ -87,7 +89,7 @@ namespace Multimine
 			TopForm.PostLoadSettings();
 			
 
-			base.comboSizeChange(MiningConstants.BEGINNER);
+			comboSizeChange(MiningConstants.BEGINNER);
 		}
 			
 		public void comboGameTypeChange(int selectedGameType)
@@ -115,8 +117,10 @@ namespace Multimine
 			TopForm.ApplyComboGameTypeChange(disableScoringTextboxes);
 		}
 
-		public void mouseEventMinefield(int player, Container<Point> p, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state)
+		public override void mouseEventMinefield(Graphics g, int player, Container<Point> p, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state)
 		{
+			if (g != null)
+				throw new Exception("Server doesn't need a graphics object, don't pass one, pass null instead");
 
 			if (!endGame && 0 <= p.value.X && p.value.X < mf.getSizeX() && 0 <= p.value.Y && p.value.Y < mf.getSizeY())
 			{
@@ -153,7 +157,7 @@ namespace Multimine
 					Network.mmpMSG_server_broadcast_player_change_score msg = new Network.mmpMSG_server_broadcast_player_change_score();
 					for (int i = 0; i < maxPlayers; i++)
 					{
-						if (net.myConnections[i].n != null)
+						if (net.myConnections[i].net != null)
 						{
 							msg.score.current_player = i + 1;
 							msg.score.cp_score = 0;
@@ -167,15 +171,16 @@ namespace Multimine
 			}
 		}
 
-		public new void mouseEventSmilie(bool mouseInSmilie, GUI.Mouse_Action mouse_action, int button_state){
+		public override void mouseEventSmilie(Graphics g, bool inSmilie, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state)
+		{
+			
+		}
+
+		public override void redrawSmilie(Graphics g){
 
 		}
 
-		public new void redrawSmilie(){
-
-		}
-
-		public new void redrawMinefieldCell(Container<Point> cell){
+		public override void redrawMinefieldCell(Graphics g, Container<Point> cell){
 
 		}
 
@@ -188,42 +193,43 @@ namespace Multimine
 			throw new NotImplementedException();
 		}
 
-		public new void processErrorMessage(Exception e){
+		public override void processErrorMessage(Exception e){
 			TopForm.DisplayMessage("Server Error", e.Message);
 		}
 
 	/** does client side stuff when adding the player
 	*	
 	*/
-		unsafe public void addPlayer(Color colour, char[] name, short playerNo)
+		public void addPlayer(Color colour, string name, short playerNo)
 		{
 			base.addPlayer(colour, name, playerNo);
-			NetworkStructures.mmpMSG_client_details msg = new NetworkStructures.mmpMSG_client_details();
+			Network.mmpMSG_client_details msg = new Network.mmpMSG_client_details();
 
-			NetworkStructures.CopyFixedChar(players[playerNo].name, msg.name);
+			msg.name = players[playerNo].name[0];
 			msg.colour = players[playerNo].colour;
 			msg.playerNo = players[playerNo].playerNo;
 
 			net.broadcastMessage(Network.MMP.mmp_server_broadcast_new_client, msg);
 
-			NetworkStructures.mmpMSG_client_details msg1 = new NetworkStructures.mmpMSG_client_details();
+			Network.mmpMSG_client_details msg1 = new Network.mmpMSG_client_details();
 			for (int i = 1; i <= maxPlayers; i++)
 			{
 				// player exists
 				if (players[i].playerNo == i && i != playerNo)
 				{
 					msg1.colour = players[i].colour;
-					NetworkStructures.CopyFixedChar(players[i].name, msg1.name);
+					msg1.name = players[i].name[0];
 					msg1.playerNo = players[i].playerNo;
 					net.sendMessage(playerNo, Network.MMP.mmp_server_send_another_client, msg1);
 				}
 			}
 		}
 
-		unsafe public void sendServerDetails(int playerNo){
-			NetworkStructures.mmpMSG_server_details msg1 = new NetworkStructures.mmpMSG_server_details();
-			NetworkStructures.CopyFixedChar(serverTitle, msg1.serverTitle);
-			msg1.port = net.listener.address.sin_port;
+		public void sendServerDetails(int playerNo){
+			Network.mmpMSG_server_details msg1 = new Network.mmpMSG_server_details();
+			// todo fix me
+			msg1.serverTitle = serverTitle[0];
+			msg1.port = net.listener.listeningPort;
 			msg1.combo_size = TopForm.PresetSize;
 			msg1.combo_game_type = TopForm.GameType;
 			msg1.endGame = endGame;
@@ -240,12 +246,12 @@ namespace Multimine
 			net.sendMessage(playerNo, Network.MMP.mmp_server_details, msg1);
 		}
 
-		unsafe public new void changePlayerName(int player, char[] name){
+		public new void changePlayerName(int player, string name){
 			base.changePlayerName(player, name);
 
-			NetworkStructures.mmpMSG_server_broadcast_client_name msg = new NetworkStructures.mmpMSG_server_broadcast_client_name();
+			Network.mmpMSG_server_broadcast_client_name msg = new Network.mmpMSG_server_broadcast_client_name();
 			msg.player = player;
-			NetworkStructures.CopyFixedChar(name, msg.name);
+			msg.name = name[0];
 			net.broadcastMessage(Network.MMP.mmp_server_broadcast_client_name, msg);
 		}
 
@@ -274,10 +280,9 @@ namespace Multimine
 			TopForm.CloseServer();	
 		}
 
-		public new void beginNewGame(){
+		public void beginNewGame(){
 			Network.mmpMSG_server_broadcast_begin_game msg = new Network.mmpMSG_server_broadcast_begin_game();
 
-			bool b;
 			msg.height = TopForm.MinefieldHeight;
 			msg.width = TopForm.MinefieldWidth;
 			msg.mines = TopForm.MinefieldMines;
@@ -317,10 +322,9 @@ namespace Multimine
 			{
 				if (!clientHashReplies[i])
 				{
-					if (net.myConnections[i].n != null)
+					if (net.myConnections[i].net != null)
 					{
 						net.myConnections[i].Destruct();
-						net.myConnections[i].OnClose();
 						PlayerHasLeft(i + 1);
 					}
 				}
@@ -356,11 +360,19 @@ namespace Multimine
 
 		}
 
-		public void incommingChatMessage(int player, NetworkStructures.mmpMSG_chat_message msg)
+		public void incommingChatMessage(int player, Network.mmpMSG_chat_message msg)
 		{
 			msg.player = player;
 			net.broadcastMessage(Network.MMP.mmp_server_broadcast_chat_message, msg);
 		}
 
+		public override void populateComboBoxes(){}
+
+		public override void comboSizeChange(int selected){}
+
+		public override void revealCells(Graphics g, List<Point> cells)
+		{
+			
+		}
 	}
 }

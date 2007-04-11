@@ -48,7 +48,8 @@ namespace Multimine
 
 		public const int DEFAULT_PORT = 14988;
 
-
+		public const int SERVER_DEFAULT_MAX_PLAYERS = 4;
+		public const string SERVER_DEFAULT_NAME = "Anonymous Multimine Server";
 		
 	}
 }

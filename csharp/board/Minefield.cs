@@ -48,7 +48,7 @@ namespace Multimine
         private int hash;	/**< The hash of the current minefield */
         private Container<Point> size; /**<	The size of the minefield */
 
-        private bool minefield_created; /**< True if a minefield has been created, false otherwise
+        /*private bool minefield_created; /**< True if a minefield has been created, false otherwise
 							*
 	    *************************
 	    *
@@ -64,7 +64,7 @@ namespace Multimine
 	*	@param size The size of the minefield.
 	*	@param gc Sets the Minefield's gc to this.
 	*/
-        public unsafe Minefield(Container<Point> size, GameController gc)
+        public Minefield(Container<Point> size, GameController gc)
 			:this(size.value.X, size.value.Y, gc)
 		{		}
 
@@ -353,165 +353,233 @@ namespace Multimine
 	    */
 		public Minefield.mfReturnMessage mouseEvent(int player, Container<Point> p, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state, Score.scoreSheet score)
 		{
-			//do stuff, redraw necessary (through redrawMinefieldCell(Container<Point> cell);
-			mfReturnMessage r = mfReturnMessage.mfrm_nothing;
-			//cout << "polly wally crappy " << p << " " << mouse_action << endl;
-			switch(mouse_action){
-				case GUI.Mouse_Action.ma_left_down:{
-					if(depress(p)){
-				        gc.redrawMinefieldCell(p);
-					}
-					break;
-				}
-				case GUI.Mouse_Action.ma_left_up:{
-					if(reveal(p, player, false, ref score, false)){
-				        gc.redrawMinefieldCell(p);
-						r = mfReturnMessage.mfrm_reveal_point;
-					}
-					break;
-				}
-				case GUI.Mouse_Action.ma_middle_down:{
-					deUnpressSet(p, true);
-					break;
-				}
-				case GUI.Mouse_Action.ma_middle_up:{
-			        int flag_count=0, x=p.value.X, y=p.value.Y;
-			        if(cells(p).cState == Cell.STATE.revealed && !cells(p).isBomb){
-						for(int i=x-1;i<=x+1;i++){
-					        p.value.X = i;
-					        for(int j=y-1;j<=y+1;j++){
-						        p.value.Y = j;
-						        if(cells(i,j).cState == Cell.STATE.flagged ||
-							        cells(i,j).cState == Cell.STATE.revealed && cells(i,j).isBomb == true)
-								    flag_count++;
+			Graphics g = null;
+			try
+			{
+				if (gc.isClient())
+					g = gc.MyTopForm.GetGraphics();
+
+				//do stuff, redraw necessary (through redrawMinefieldCell(Container<Point> cell);
+				mfReturnMessage r = mfReturnMessage.mfrm_nothing;
+				//cout << "polly wally crappy " << p << " " << mouse_action << endl;
+				switch (mouse_action)
+				{
+					case GUI.Mouse_Action.ma_left_down:
+						{
+							if (depress(p))
+							{
+								gc.redrawMinefieldCell(g, p);
 							}
+							break;
 						}
-				        p.value.X=x;
-				        p.value.Y=y;
-				        if(flag_count == cells(p).neighbourBombs){
-							revealSurroundings(p, player, ref score);
-							r = mfReturnMessage.mfrm_reveal_surroundings_of_point;
-						}
-						else{
-							deUnpressSet(p, false);
-						}
-					}
-					else{
-						deUnpressSet(p, false);
-					}
-					break;
-				 }
-				case GUI.Mouse_Action.ma_right_down:{
-					if(flag(p, player, score)){
-				        gc.redrawMinefieldCell(p);
-						r = mfReturnMessage.mfrm_flag_point;
-					}
-					break;
-				}
-				case GUI.Mouse_Action.ma_right_up:{
-
-					break;
-				}
-				case GUI.Mouse_Action.ma_mouse_move:{
-			        if(!p.value.Equals(previousCell.value)){
-
-						if ((button_state & PlatformConstants.MouseButtonState.MK_LBUTTON) != PlatformConstants.MouseButtonState.Nothing)
+					case GUI.Mouse_Action.ma_left_up:
 						{
-							if(undepress(previousCell))
-						        gc.redrawMinefieldCell(previousCell);
-							if(depress(p))
-						        gc.redrawMinefieldCell(p);
-
+							if (reveal(p, player, false, ref score, false))
+							{
+								gc.redrawMinefieldCell(g, p);
+								r = mfReturnMessage.mfrm_reveal_point;
+							}
+							break;
 						}
-
-						if ((button_state & PlatformConstants.MouseButtonState.MK_MBUTTON) != PlatformConstants.MouseButtonState.Nothing)
+					case GUI.Mouse_Action.ma_middle_down:
 						{
-							deUnpressSet(previousCell, false);
 							deUnpressSet(p, true);
+							break;
 						}
-					}
-					break;
+					case GUI.Mouse_Action.ma_middle_up:
+						{
+							int flag_count = 0, x = p.value.X, y = p.value.Y;
+							if (cells(p).cState == Cell.STATE.revealed && !cells(p).isBomb)
+							{
+								for (int i = x - 1; i <= x + 1; i++)
+								{
+									p.value.X = i;
+									for (int j = y - 1; j <= y + 1; j++)
+									{
+										p.value.Y = j;
+										if (cells(i, j).cState == Cell.STATE.flagged ||
+											cells(i, j).cState == Cell.STATE.revealed && cells(i, j).isBomb == true)
+											flag_count++;
+									}
+								}
+								p.value.X = x;
+								p.value.Y = y;
+								if (flag_count == cells(p).neighbourBombs)
+								{
+									revealSurroundings(p, player, ref score);
+									r = mfReturnMessage.mfrm_reveal_surroundings_of_point;
+								}
+								else
+								{
+									deUnpressSet(p, false);
+								}
+							}
+							else
+							{
+								deUnpressSet(p, false);
+							}
+							break;
+						}
+					case GUI.Mouse_Action.ma_right_down:
+						{
+							if (flag(p, player, score))
+							{
+								gc.redrawMinefieldCell(g, p);
+								r = mfReturnMessage.mfrm_flag_point;
+							}
+							break;
+						}
+					case GUI.Mouse_Action.ma_right_up:
+						{
+
+							break;
+						}
+					case GUI.Mouse_Action.ma_mouse_move:
+						{
+							if (!p.value.Equals(previousCell.value))
+							{
+
+								if ((button_state & PlatformConstants.MouseButtonState.MK_LBUTTON) != PlatformConstants.MouseButtonState.Nothing)
+								{
+									if (undepress(previousCell))
+										gc.redrawMinefieldCell(g, previousCell);
+									if (depress(p))
+										gc.redrawMinefieldCell(g, p);
+
+								}
+
+								if ((button_state & PlatformConstants.MouseButtonState.MK_MBUTTON) != PlatformConstants.MouseButtonState.Nothing)
+								{
+									deUnpressSet(previousCell, false);
+									deUnpressSet(p, true);
+								}
+							}
+							break;
+						}
 				}
+				previousCell.value.X = p.value.X;
+				previousCell.value.Y = p.value.Y;
+				return r;
 			}
-	        previousCell.value.X = p.value.X;
-	        previousCell.value.Y = p.value.Y;
-			return r;
-		}
+			finally
+			{
+				if (g != null)
+				{
+					g.Dispose();
+					g = null;
+				}
+			}	
+			}
 
 	/** depresses or undepresses a set of points sourounding point p
 	*/
 		public void deUnpressSet(Container<Point> p, bool dep)
 		{
-			int left, right, top, bottom, px, py;
-			px = p.value.X;
-			py = p.value.Y;
-
-			left = f<int>.MAX(p.value.X - 1, 0);
-			right = f<int>.MIN(p.value.X + 1, size.value.X - 1);
-			top = f<int>.MAX(p.value.Y - 1, 0);
-			bottom = f<int>.MIN(p.value.Y + 1, size.value.Y - 1);
-
-			for (int i = left; i <= right; i++)
+			Graphics g = null;
+			try
 			{
-				p.value.X = i;
-				for (int j = top; j <= bottom; j++)
+				if (gc.isClient())
+					g = gc.MyTopForm.GetGraphics();
+
+
+				int left, right, top, bottom, px, py;
+				px = p.value.X;
+				py = p.value.Y;
+
+				left = f<int>.MAX(p.value.X - 1, 0);
+				right = f<int>.MIN(p.value.X + 1, size.value.X - 1);
+				top = f<int>.MAX(p.value.Y - 1, 0);
+				bottom = f<int>.MIN(p.value.Y + 1, size.value.Y - 1);
+
+				for (int i = left; i <= right; i++)
 				{
-					p.value.Y = j;
-					if (dep)
+					p.value.X = i;
+					for (int j = top; j <= bottom; j++)
 					{
-						if (depress(p))
+						p.value.Y = j;
+						if (dep)
 						{
-							gc.redrawMinefieldCell(p);
+							if (depress(p))
+							{
+								gc.redrawMinefieldCell(g, p);
+							}
 						}
-					}
-					else
-					{
-						if (undepress(p))
+						else
 						{
-							gc.redrawMinefieldCell(p);
+							if (undepress(p))
+							{
+								gc.redrawMinefieldCell(g, p);
+							}
 						}
 					}
 				}
+				p.value.X = px;
+				p.value.Y = py;
 			}
-			p.value.X = px;
-			p.value.Y = py;
+			finally
+			{
+				if (g != null)
+				{
+					g.Dispose();
+					g = null;
+				}
+			}
 		}
 
         /** Reveals the surroundings of the current cell.
 	    *	@param cell the cell to reveal its neighbours
 	    *	@param player, the player's number that is doing the revealing.
 	    */
-	    public void revealSurroundings(Container<Point> cell, int player, ref Score.scoreSheet score){
-	        int x=cell.value.X;
-	        int y=cell.value.Y;
-			bool firstRevealer = false;
-			if(!revealingCells){
-				revealedCells = new List<Point>();
-				revealingCells = true;
-				firstRevealer = true;
-			}
-
-			for (int i = f<int>.MAX(0, x - 1); i <= f<int>.MIN(size.value.X - 1, x + 1); i++)
+		public void revealSurroundings(Container<Point> cell, int player, ref Score.scoreSheet score)
+		{
+			Graphics g = null;
+			try
 			{
-		        cell.value.X = i;
-				for (int j = f<int>.MAX(0, y - 1); j <= f<int>.MIN(size.value.Y - 1, y + 1); j++)
+				if (gc.isClient())
+					g = gc.MyTopForm.GetGraphics();
+
+				int x = cell.value.X;
+				int y = cell.value.Y;
+				bool firstRevealer = false;
+				if (!revealingCells)
 				{
-			        cell.value.Y = j;
-					if(reveal(cell, player, true, ref score, firstRevealer)){
-				        Point temp = new Point(cell.value.X, cell.value.Y);
-				        revealedCells.Add(temp);
+					revealedCells = new List<Point>();
+					revealingCells = true;
+					firstRevealer = true;
+				}
+
+				for (int i = f<int>.MAX(0, x - 1); i <= f<int>.MIN(size.value.X - 1, x + 1); i++)
+				{
+					cell.value.X = i;
+					for (int j = f<int>.MAX(0, y - 1); j <= f<int>.MIN(size.value.Y - 1, y + 1); j++)
+					{
+						cell.value.Y = j;
+						if (reveal(cell, player, true, ref score, firstRevealer))
+						{
+							Point temp = new Point(cell.value.X, cell.value.Y);
+							revealedCells.Add(temp);
+						}
 					}
 				}
+				if (firstRevealer)
+				{
+					gc.revealCells(g, revealedCells);
+					revealingCells = false;
+
+
+					revealedCells = null;
+				}
+				cell.value.X = x;
+				cell.value.Y = y;
 			}
-			if(firstRevealer){
-		        gc.revealCells(revealedCells);
-				revealingCells = false;
-				
-		        
-				revealedCells = null;
+			finally
+			{
+				if (g != null)
+				{
+					g.Dispose();
+					g = null;
+				}
 			}
-	        cell.value.X = x;
-	        cell.value.Y = y;
 		}
 
 		public int getHash(){

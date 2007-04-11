@@ -5,13 +5,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "multimine", "multimine\mult
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "board", "board\board.csproj", "{0FCBF4B9-47EE-4B1B-BBE7-0A9476D6A3AA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetworkStructures", "NetworkStructures\NetworkStructures.csproj", "{3E13631C-D06D-4A02-A818-70B8D8C25562}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlatformSDKWrapper", "PlatformSDKWrapper\PlatformSDKWrapper.csproj", "{CC617B0D-497F-4730-BBC0-7EEBF1361C9A}"
 EndProject
 Global
 	GlobalSection(SourceCodeControl) = preSolution
-		SccNumberOfProjects = 5
+		SccNumberOfProjects = 4
 		SccLocalPath0 = .
 		SccProjectUniqueName1 = board\\board.csproj
 		SccLocalPath1 = .
@@ -19,12 +17,9 @@ Global
 		SccProjectUniqueName2 = multimine\\multimine.csproj
 		SccLocalPath2 = .
 		SccProjectFilePathRelativizedFromConnection2 = multimine\\
-		SccProjectUniqueName3 = NetworkStructures\\NetworkStructures.csproj
+		SccProjectUniqueName3 = PlatformSDKWrapper\\PlatformSDKWrapper.csproj
 		SccLocalPath3 = .
-		SccProjectFilePathRelativizedFromConnection3 = NetworkStructures\\
-		SccProjectUniqueName4 = PlatformSDKWrapper\\PlatformSDKWrapper.csproj
-		SccLocalPath4 = .
-		SccProjectFilePathRelativizedFromConnection4 = PlatformSDKWrapper\\
+		SccProjectFilePathRelativizedFromConnection3 = PlatformSDKWrapper\\
 	EndGlobalSection
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -55,16 +50,6 @@ Global
 		{0FCBF4B9-47EE-4B1B-BBE7-0A9476D6A3AA}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
 		{0FCBF4B9-47EE-4B1B-BBE7-0A9476D6A3AA}.Release|Mixed Platforms.Build.0 = Release|Any CPU
 		{0FCBF4B9-47EE-4B1B-BBE7-0A9476D6A3AA}.Release|Win32.ActiveCfg = Release|Any CPU
-		{3E13631C-D06D-4A02-A818-70B8D8C25562}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{3E13631C-D06D-4A02-A818-70B8D8C25562}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{3E13631C-D06D-4A02-A818-70B8D8C25562}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU
-		{3E13631C-D06D-4A02-A818-70B8D8C25562}.Debug|Mixed Platforms.Build.0 = Debug|Any CPU
-		{3E13631C-D06D-4A02-A818-70B8D8C25562}.Debug|Win32.ActiveCfg = Debug|Any CPU
-		{3E13631C-D06D-4A02-A818-70B8D8C25562}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{3E13631C-D06D-4A02-A818-70B8D8C25562}.Release|Any CPU.Build.0 = Release|Any CPU
-		{3E13631C-D06D-4A02-A818-70B8D8C25562}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
-		{3E13631C-D06D-4A02-A818-70B8D8C25562}.Release|Mixed Platforms.Build.0 = Release|Any CPU
-		{3E13631C-D06D-4A02-A818-70B8D8C25562}.Release|Win32.ActiveCfg = Release|Any CPU
 		{CC617B0D-497F-4730-BBC0-7EEBF1361C9A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{CC617B0D-497F-4730-BBC0-7EEBF1361C9A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CC617B0D-497F-4730-BBC0-7EEBF1361C9A}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU

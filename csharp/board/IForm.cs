@@ -50,5 +50,8 @@ namespace Multimine
 		void ClientChatTextSent();
 		int ClientChatTextLength { get; }
 		Graphics GetGraphics();
+		void VariableChange(int tabNumber, int value);
+		void AppendChatMessage(string textToAppend);
+		//void NetworkProcessPendingMessage(Network net, Network.mmpMSG head, int player);
 	}
 }

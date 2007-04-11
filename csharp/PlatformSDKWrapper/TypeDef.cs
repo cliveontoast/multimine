@@ -13,12 +13,12 @@ namespace Multimine
 		public int wParam;
 	}
 
-	public struct sockaddr_in
-	{
-		public short sin_family;
-		public ushort sin_port;
-		public int sin_addr;
-		//public char sin_zero[8];
-	}
-	public struct size_t { }
+	//public struct sockaddr_in
+	//{
+	//    public short sin_family;
+	//    public ushort sin_port;
+	//    public int sin_addr;
+	//    //public char sin_zero[8];
+	//}
+	//public struct size_t { }
 }
