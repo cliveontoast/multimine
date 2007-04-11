@@ -8,12 +8,12 @@ namespace Multimine
 
 		// Define an Enum with FlagsAttribute.
 		[FlagsAttribute]
-		public enum MouseButtonState : short
+		public enum MouseButtonState
 		{
 			Nothing = 0,
 			MK_MBUTTON = 1,
 			MK_LBUTTON = 2,
 			MK_RBUTTON = 4
-		};
+		}
 	}
 }

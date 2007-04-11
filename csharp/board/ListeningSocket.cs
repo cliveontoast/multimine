@@ -8,32 +8,47 @@ namespace Multimine
 	public class ListeningSocket
 	{
 		public Network n;
-		public Socket sock;
-		public sockaddr_in address;
-		public size_t socklen;
-
-	//	WSAEVENT socket_event;
-
+		public TcpListener sock;
+		public int listeningPort;
+		
 		public static int normalFlags;
 
-		public ListeningSocket(Network n, int port){}
+		public ListeningSocket(Network n, int port)
+		{
+			this.n = n;
+			sock = new TcpListener(System.Net.IPAddress.Any, port);
+			//sock.ExclusiveAddressUse = true;
+			Bind(port);
+			Listen();
+		}
 
-	//	~ListeningSocket();
+		~ListeningSocket()
+		{
+			Destruct_ListeningSocket();
+		}
 
-		public void Destruct_ListeningSocket(){}
+		public void Destruct_ListeningSocket()
+		{
+			sock.Stop();
+		}
 
-		public void OnAccept(){}
+		public void Bind(int port)
+		{
+			sock.Start();
+		}
 
-		public void OnClose(){}
-
-		public void Bind(short port){}
-
-		public void Listen(){}
-
-		public void incomingError(short error,short _event){}
-
-		public void incomingEvent(short _event){}
-
-		public void registerSocket(int wMsg, int flags){}
+		public void Listen()
+		{
+			sock.BeginAcceptTcpClient(new AsyncCallback(DoAcceptTcpClientCallback), sock);
+		}
+		
+		// Process the client connection.
+		public void DoAcceptTcpClientCallback(IAsyncResult ar)
+		{
+			TcpListener listener = (TcpListener)ar.AsyncState;
+			TcpClient client = listener.EndAcceptTcpClient(ar);
+			n.addMMPSocket(client);
+			Listen();
+		}
 	}
 }

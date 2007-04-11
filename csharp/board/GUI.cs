@@ -325,10 +325,23 @@ namespace Multimine
 
 		}
 
-		public bool mouseEvent(Point p, GUI.Mouse_Action mouse_action, int button_state){
+		public bool mouseEvent(Point p, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state){
 			Container<Point> q = new Container<Point>(new Point(p.X, p.Y));
-			gcc.mouseEventSmilie(sgui.pointInSmilie(p), mouse_action, button_state);
-			gcc.mouseEventMinefield(0, mfgui.getCellFromPoint(q), mouse_action, button_state);
+			Graphics g = null;
+			try
+			{
+				g = topForm.GetGraphics();
+				gcc.mouseEventSmilie(g, sgui.pointInSmilie(p), mouse_action, button_state);
+				gcc.mouseEventMinefield(g, 0, mfgui.getCellFromPoint(q), mouse_action, button_state);
+			}
+			finally
+			{
+				if (g != null)
+				{
+					g.Dispose();
+					g = null;
+				}
+			}
 			return true;
 		}
 
@@ -422,7 +435,7 @@ namespace Multimine
 	*	@return True if the window changes size, false otherwise.
 	*/
 		public bool adjustWindowSize(){
-	        Rectangle lpRect;
+	        //Rectangle lpRect;
 	
 			//topForm.GetClientRectangle
 	//GetWindowRect(hWnd, &lpRect);

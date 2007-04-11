@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Drawing;
 
 namespace Multimine
 {
@@ -62,130 +63,154 @@ namespace Multimine
 	*/
 		public bool mouseEvent(bool mouseInSmilie, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state)
 		{
-			bool change=false;
+			bool change = false;
 
 			//check state
-				// check depression
-					// check mouse action
-						//check mouse position
-							//action to take
+			// check depression
+			// check mouse action
+			//check mouse position
+			//action to take
 
 			if (state == STATE.Smile)
 			{
-				if(depressed){
+				if (depressed)
+				{
 					if (mouse_action == GUI.Mouse_Action.ma_left_up)
 					{
 						//mouse is within smilie
-							//reset the game in single player
-							depressed = false;
-							change=true;
+						//reset the game in single player
+						depressed = false;
+						change = true;
 					}
 					if (mouse_action == GUI.Mouse_Action.ma_mouse_move)
 					{
-						if(!mouseInSmilie){
+						if (!mouseInSmilie)
+						{
 							depressed = false;
-							change=true;
+							change = true;
 						}
 					}
 				}
-				else{
-					if(mouse_action == GUI.Mouse_Action.ma_left_down){
-						if(mouseInSmilie){
+				else
+				{
+					if (mouse_action == GUI.Mouse_Action.ma_left_down)
+					{
+						if (mouseInSmilie)
+						{
 							depressed = true;
-							change=true;
+							change = true;
 						}
-						else {
+						else
+						{
 							state = STATE.Scared;
-							change=true;
+							change = true;
 						}
 					}
 					if (mouse_action == GUI.Mouse_Action.ma_mouse_move && PlatformConstants.MouseButtonState.MK_LBUTTON == (button_state & PlatformConstants.MouseButtonState.MK_LBUTTON))
 					{
-						if(mouseInSmilie){
+						if (mouseInSmilie)
+						{
 							depressed = true;
-							change=true;
+							change = true;
 						}
 					}
-					if(mouse_action == GUI.Mouse_Action.ma_middle_down){
+					if (mouse_action == GUI.Mouse_Action.ma_middle_down)
+					{
 						//mouse position has no effect
 						state = STATE.Scared;
-							change = true;
+						change = true;
 					}
 				}
 			}
 			else if (state == STATE.Scared)
 			{
-				if(depressed){
-					if(mouse_action == GUI.Mouse_Action.ma_left_up){
+				if (depressed)
+				{
+					if (mouse_action == GUI.Mouse_Action.ma_left_up)
+					{
 						//point is within smilie
-							//reset the game in single player
+						//reset the game in single player
 						state = STATE.Smile;
-							depressed = false;
-							change = true;
+						depressed = false;
+						change = true;
 					}
-					if(mouse_action == GUI.Mouse_Action.ma_middle_up){
+					if (mouse_action == GUI.Mouse_Action.ma_middle_up)
+					{
 						//point is within smilie
-							depressed = false;
-							change=true;
+						depressed = false;
+						change = true;
 					}
-					if(mouse_action == GUI.Mouse_Action.ma_mouse_move){
-						if(!mouseInSmilie){
+					if (mouse_action == GUI.Mouse_Action.ma_mouse_move)
+					{
+						if (!mouseInSmilie)
+						{
 							depressed = false;
 							state = STATE.Scared_left;
-							change=true;
+							change = true;
 						}
 					}
 				}
-				else {
-					if(mouse_action == GUI.Mouse_Action.ma_left_up){
+				else
+				{
+					if (mouse_action == GUI.Mouse_Action.ma_left_up)
+					{
 						//mouse position has no effect
 						state = STATE.Smile;
-							change=true;
+						change = true;
 					}
-					if(mouse_action == GUI.Mouse_Action.ma_middle_up){
+					if (mouse_action == GUI.Mouse_Action.ma_middle_up)
+					{
 						//mouse position has no effect
 						state = STATE.Smile;
-							change = true;
+						change = true;
 					}
-					if(mouse_action == GUI.Mouse_Action.ma_left_down){
-						if(mouseInSmilie){
+					if (mouse_action == GUI.Mouse_Action.ma_left_down)
+					{
+						if (mouseInSmilie)
+						{
 							depressed = true;
 							change = true;
 						}
 					}
-					if(mouse_action == GUI.Mouse_Action.ma_middle_down){
+					if (mouse_action == GUI.Mouse_Action.ma_middle_down)
+					{
 						//point doesnt matter
 						state = STATE.Scared_double;
-							change = true;
+						change = true;
 					}
 				}
 			}
 			else if (state == STATE.Scared_left)
 			{
 				//NEVER EVER DEPRESSED
-					if(mouse_action == GUI.Mouse_Action.ma_middle_up){
-						//never ever inside smilie
+				if (mouse_action == GUI.Mouse_Action.ma_middle_up)
+				{
+					//never ever inside smilie
+					state = STATE.Scared;
+					change = true;
+				}
+				if (mouse_action == GUI.Mouse_Action.ma_left_up)
+				{
+					//NEVER EVER inside smilie
+					if (PlatformConstants.MouseButtonState.Nothing != (button_state & PlatformConstants.MouseButtonState.MK_MBUTTON))
+					{
 						state = STATE.Scared;
-							change = true;
 					}
-					if(mouse_action == GUI.Mouse_Action.ma_left_up){
-						//NEVER EVER inside smilie
-						if (PlatformConstants.MouseButtonState.Nothing != (button_state & PlatformConstants.MouseButtonState.MK_MBUTTON))
-						{
-							state = STATE.Scared;
-						}
-						else{
-							state = STATE.Smile;
-						}
+					else
+					{
+						state = STATE.Smile;
+					}
+					change = true;
+				}
+				if (mouse_action == GUI.Mouse_Action.ma_mouse_move)
+				{
+					if (mouseInSmilie)
+					{
+						state = STATE.Scared;
+						depressed = true;
 						change = true;
 					}
-					if(mouse_action == GUI.Mouse_Action.ma_mouse_move){
-						if(mouseInSmilie){
-							state = STATE.Scared;
-							depressed = true;
-							change = true;
-						}
-					}
+				}
 
 			}
 			else if (state == STATE.Scared_double)
@@ -193,16 +218,16 @@ namespace Multimine
 				//never ever depressed
 				if (mouse_action == GUI.Mouse_Action.ma_middle_up && PlatformConstants.MouseButtonState.Nothing == (button_state & PlatformConstants.MouseButtonState.MK_RBUTTON))
 				{
-						//location doesnt matter
-						state = STATE.Scared;
-							change = true;
-					}
-					if (mouse_action == GUI.Mouse_Action.ma_middle_up && PlatformConstants.MouseButtonState.Nothing == (button_state & PlatformConstants.MouseButtonState.MK_LBUTTON))
-					{
-						//location doesnt matter
-						state = STATE.Smile;
-							change = true;
-					}
+					//location doesnt matter
+					state = STATE.Scared;
+					change = true;
+				}
+				if (mouse_action == GUI.Mouse_Action.ma_middle_up && PlatformConstants.MouseButtonState.Nothing == (button_state & PlatformConstants.MouseButtonState.MK_LBUTTON))
+				{
+					//location doesnt matter
+					state = STATE.Smile;
+					change = true;
+				}
 			}
 			else if (state == STATE.Dead)
 			{
@@ -212,8 +237,23 @@ namespace Multimine
 			{
 
 			}
-			if(change)
-				gcc.redrawSmilie();
+			if (change)
+			{
+				Graphics g = null;
+				try
+				{
+					g = gcc.MyTopForm.GetGraphics();
+					gcc.redrawSmilie(g);
+				}
+				finally
+				{
+					if (g != null)
+					{
+						g.Dispose();
+						g = null;
+					}
+				}
+			}
 			return change;
 		}
 	}

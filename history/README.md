@@ -155,6 +155,12 @@ order, in `csharp/`. The C++ code stays in `src/` as version 27.
   (`multimine_TemporaryKey.pfx`), duplicate `Backup*` folders, and two
   third-party libraries the later snapshots include: CompactFormatter
   (Angelo Scotto, LGPL) and RawSerializer (Marc Clifton, BSD licence).
+- **4 to 11 Apr 2007.** Chat, join-server and player-settings dialogs,
+  a `PlatformSDKWrapper` project (Win32 calls from C#), and hand-written
+  network structs (`NetworkStructures.cs`) so the C# client can talk to the
+  C++ wire format. **12 Apr 2007:** released on clive.id.au as
+  `multimine.v28.zip` (`archives/csharp/`): a .NET exe with `board.dll`,
+  `PlatformSDKWrapper.dll` and log4net. The source constant still says 27.
 
 ## Copies from the 2003 websites
 

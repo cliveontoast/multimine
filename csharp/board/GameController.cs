@@ -14,9 +14,16 @@ namespace Multimine
 	*	however are very similar but do slightly different things.
 	*
 	*/
-	public class GameController
+	public abstract class GameController
 	{
 		protected System.Timers.Timer gameTimer;
+
+		protected abstract IForm myTopForm();
+		public IForm MyTopForm
+		{
+			get { return this.myTopForm(); }
+		}
+
 
 		public int gameType;	/**< What type of game is being played */
 
@@ -35,7 +42,7 @@ namespace Multimine
 													"Intermediate",
 													"Expert",
 													"Super Duper"};
-		public char[] serverTitle = new char[NetworkConstants.NAME_MAX];	/**< Title of the server. Joined for a client, created for a server. */
+		public string serverTitle = string.Empty;	/**< Title of the server. Joined for a client, created for a server. */
 
 		public List<Player> players;	/**< The list of players. */
 
@@ -148,16 +155,16 @@ namespace Multimine
 					//}
 				}
 			}
-			catch (MMPSocket.SocketException e)
+			catch (SocketException e)
 			{
 				net = null;
 				processErrorMessage(e);
 			}
 		}
 
-		public void initChatDialog()
-		{
-			throw new NotImplementedException();
+		public abstract void initChatDialog();
+		//{
+		//    throw new NotImplementedException();
 			// TODO init chat dialog
 			//populateComboBoxes(ahWndChat);
 			//SendDlgItemMessage(ahWndChat, IDC_EDIT_PORT, EM_SETLIMITTEXT, (WPARAM)5, 0);
@@ -179,11 +186,11 @@ namespace Multimine
 			//SendMessage(ahWndChat, WM_SETICON, ICON_BIG,
 			//    (LPARAM)LoadIcon(GetModuleHandle(null), MAKEINTRESOURCE(IDI_MINESWEEPER)));
 
-		}
+		//}
 
-		public void populateComboBoxes()
-		{
-			throw new NotImplementedException();
+		public abstract void populateComboBoxes();
+		//{
+		//    throw new NotImplementedException();
 			// TODO populate combo boxes
 			//int i;
 			//for (i = 0; i < minefieldSize_count; i++)
@@ -199,25 +206,9 @@ namespace Multimine
 			//}
 			//SendDlgItemMessage(ahWndChat, IDC_COMBO_SIZE, CB_SETCURSEL, 0, 0);
 			//SendDlgItemMessage(ahWndChat, IDC_COMBO_GAME_TYPE, CB_SETCURSEL, 0, 0);
-		}
+		//}
 
-		public void comboSizeChange(int selected)
-		{
-			throw new NotImplementedException();
-			//int height, width, bombs;
-
-			///** Gets the minefield size and number of mines for a specific game type.
-			//*	@param gameSize the game type being requested for
-			//*	@param height The height of the minefield
-			//*	@param width The width of the minefield
-			//*	@param bombs The number of mines
-			//*/
-			//getGameSizeInformation(selected, &height, &width, &bombs);
-			//SetDlgItemInt(hWndChat, IDC_EDIT_HEIGHT, height, FALSE);
-			//SetDlgItemInt(hWndChat, IDC_EDIT_WIDTH, width, FALSE);
-			//SetDlgItemInt(hWndChat, IDC_EDIT_MINES, bombs, FALSE);
-
-		}
+		public abstract void comboSizeChange(int selected);
 
 		public void getGameSizeInformation(int gameSize, Container<int> height, Container<int> width, Container<int> bombs)
 		{
@@ -327,33 +318,33 @@ namespace Multimine
 		*	@param mouse_action The action that has happened this can be
 		*
 		*/
-		public virtual void mouseEventMinefield(int player, Container<Point> cell, GUI.Mouse_Action mouse_action, int button_state) { }
+		public abstract void mouseEventMinefield(Graphics g, int player, Container<Point> cell, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state);
 		
 		/** Should this only be in the game controller client?
 		*/
-		public virtual void mouseEventSmilie(bool inSmilie, GUI.Mouse_Action mouse_action, int button_state) { }
+		public abstract void mouseEventSmilie(Graphics g, bool inSmilie, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state);
 		/** Should this only be in the game controller client?
 		*/
-		public virtual void redrawSmilie() { }
+		public abstract void redrawSmilie(Graphics g);
 		/** Redraw for the client
 		*/
-		public virtual void redrawMinefieldCell(Container<Point> cell) { }
+		public abstract void redrawMinefieldCell(Graphics g, Container<Point> cell);
 		/** Reveals all these cells in this list
 		*	game client needs to draw them, game server does nothing.
 		*	quite a pointless exercise, perhaps i should create two minefield types.
 		*	or just have a bool set to server/client.. and the minefield does checks on that.
 		*/
-		public virtual void revealCells(List<Point> cells) { }
+		public abstract void revealCells(Graphics g, List<Point> cells);
 		/** Called to find out if a game controller is a client or server.
 		*	@return true if it's client, false otherwise.
 		*/
-		public virtual bool isClient()
-		{
-			return false;
-		}
-		public virtual void variableChange(int variable, int value) { }
+		public abstract bool isClient();
+		//{
+		//	return false;
+		//}
+		public abstract void variableChange(int variable, int value);
 
-		public void addPlayer(Color colour, char[] name, int playerNo)
+		public void addPlayer(Color colour, string name, int playerNo)
 		{
 			players[playerNo].colour = colour;
 			players[playerNo].name = name;
@@ -373,7 +364,7 @@ namespace Multimine
 			players[player].playerNo = -1;
 		}
 
-		public void changePlayerName(int player, char[] name)
+		public void changePlayerName(int player, string name)
 		{
 			players[player].name = name;
 		}
@@ -385,7 +376,7 @@ namespace Multimine
 
 		/** Defines how a game controller processes error messages
 		*/
-		public virtual void processErrorMessage(Exception e) { }
+		public abstract void processErrorMessage(Exception e);
 
 		/** Sets the balls in motion to create a new game.
 		*/
@@ -405,8 +396,7 @@ namespace Multimine
 
 		public int getGameType()
 		{
-			//return SendDlgItemMessage(hWndChat, IDC_COMBO_GAME_TYPE, CB_GETCURSEL, 0, 0);
-			throw new NotImplementedException();
+			return gameType;
 		}
 
 		public void nameRandomizer(char[] name)
@@ -428,29 +418,19 @@ namespace Multimine
 			return Color.FromArgb(g.ToByteArray()[10], g.ToByteArray()[10], g.ToByteArray()[11]);
 		}
 
-		public void incommingChatMessage(int player, int length, char[] text)
+		public void incommingChatMessage(int player, int length, string text)
 		{
 			//char* full_text = new char[NAME_MAX + length + 2];
+			string full_text = System.Environment.NewLine;
+			if (player != 0)
+				full_text += players[player].name;
+			else
+				full_text += "System";
+			
+			full_text += ": " + text;
 
-			//strcpy(full_text, "\r\n");
-			//if (player != 0)
-			//    strcat(full_text, players[player].name);
-			//else
-			//{
-			//    strcat(full_text, "System");
-			//}
-
-			//strcat(full_text, ": ");
-			//strcat(full_text, text);
-
-			////AppendText(SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_GETHANDLE, 0,0), 
-			//int textLen = 0;
-			//textLen = SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, WM_GETTEXTLENGTH, 0, 0);
-			//SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_SETSEL, textLen, textLen);
-			//SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_REPLACESEL, FALSE, (LPARAM)full_text);
-			//SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_SCROLL, SB_LINEDOWN, 0);
-			//delete[] full_text;
-
+			IForm myForm = this.isClient() ? ((GameControllerClient)this).gui.topForm : ((GameControllerServer)this).TopForm;
+			myForm.AppendChatMessage(full_text);
 		}
 	}
 }

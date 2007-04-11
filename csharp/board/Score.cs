@@ -2,13 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Drawing;
+using System.Runtime.InteropServices;
 
 namespace Multimine
 {
 	public class Score
     {
-        
-        public struct scoreSheet {
+
+		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
+		public struct scoreSheet
+		{
 		    public int current_player;
             public int cp_score;
             public int previous_player;

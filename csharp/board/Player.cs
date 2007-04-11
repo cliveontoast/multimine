@@ -10,7 +10,7 @@ namespace Multimine
 	public class Player
 	{
 		public Color colour;
-		public char[] name = new char[NetworkConstants.NAME_MAX];
+		public string name;
 		public int playerNo;
 		public int flags; /**< How many flags they have revealed */
 		public Container<int> score; /**< The score of the player */
