@@ -1,7 +1,7 @@
 #include "multimine.h"
 #include "Network.h"
 
-bool c;
+//bool c;
 
 Network::Network(GameController* _gc, bool _client, char* ip, int port){
 	
@@ -37,7 +37,7 @@ Network::Network(GameController* _gc, bool _client, char* ip, int port){
 	/* The WinSock DLL is acceptable. Proceed. */
 	
 	isClient = _client;
-	c = isClient;
+//	c = isClient;
 	gc = _gc;
 	if(isClient){
 		gcc = (GameControllerClient*)gc;

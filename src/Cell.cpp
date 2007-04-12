@@ -22,7 +22,7 @@ Cell::~Cell(){
 
 bool Cell::flag(int _player, int player_zero_No, bool* flagged_now){
 	if(cState == untouched && _player == player_zero_No){
-		return false;
+		return true;
 	}
 	else if(cState == untouched){
 		pState = cState;
