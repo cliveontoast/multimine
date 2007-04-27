@@ -233,7 +233,7 @@ namespace multimine
 			}
 			finally
 			{
-				if (g != null) Drawer.Instance.UnSetGraphics(this, ManagedBackBuffer);
+				if (g != null) Drawer.Instance.UnSetGraphics(this, ManagedBackBuffer.Graphics);
 			}
 		}
 
