@@ -66,10 +66,13 @@ namespace Multimine
 		} 
 	
 
-	/** Draws a cell from scratch to the gui. 
-	*	It assumes that the cell has been cleared previously.
-	*	@param cell The cell to draw.
-	*/
+		/// <summary>
+		/// Draws a cell from scratch to the gui.
+		/// <remarks>
+		/// It assumes that the cell has been cleared previously.
+		/// </remarks>
+		/// <param name="cell">The cell to draw</param>
+		/// </summary>
 		public void drawCell(Graphics g, Point cell)
 		{
 			cellsBorderGUI.topLeft.value = topLeft.value + new Size(border + cell.X * cellsBorderGUI.size.value.Width, border + cell.Y * cellsBorderGUI.size.value.Height);
@@ -184,13 +187,11 @@ namespace Multimine
 		public int drawRevealed(Graphics g, DBlockGUI cellgui, Cell c)
 		{
 			SolidBrush sbrush = new SolidBrush(Color.Transparent);
+            Color revealingPlayerColour = Color.Red;
 			if (c.player != -1)
 			{
-				Color cPlayer = gui.gcc.players[c.player].colour;
-				Color together = Color.FromArgb(gui.cBg.R + (cPlayer.R - gui.cBg.R) / 6,
-										gui.cBg.G + (cPlayer.G - gui.cBg.G) / 6,
-										gui.cBg.B + (cPlayer.B - gui.cBg.B) / 6);
-				sbrush.Color = together;
+                revealingPlayerColour = gui.gcc.players[c.player].colour;
+                sbrush.Color = Player.MixedColour(revealingPlayerColour, gui.cBg);
 			}
 
 			Brush brush = (Brush)sbrush.Clone();
@@ -202,14 +203,14 @@ namespace Multimine
 
 			if (c.isBomb)
 			{
-				cgui.drawPicture(g, CellGUI.bomb, gui.cPlayer, cellsBorderGUI.topLeft);
+                cgui.drawPicture(g, CellGUI.bomb, revealingPlayerColour, cellsBorderGUI.topLeft);
 			}
 			else
 			{
 				if (gui.gcc.getEndGame())
 				{
 					if(c.cState == Cell.STATE.flagged && c.isBomb){
-						cgui.drawPicture(g, CellGUI.falseBomb, gui.cPlayer, cellgui.topLeft);
+                        cgui.drawPicture(g, CellGUI.falseBomb, revealingPlayerColour, cellgui.topLeft);
 					}
 					else{
 						if(c.isBomb){
@@ -220,7 +221,7 @@ namespace Multimine
 				}
 				if (c.neighbourBombs != 0)
 				{
-					cgui.drawPicture(g, c.neighbourBombs, gui.cPlayer, cellsBorderGUI.topLeft);
+                    cgui.drawPicture(g, c.neighbourBombs, revealingPlayerColour, cellsBorderGUI.topLeft);
 				}
 			}
 			return 0;

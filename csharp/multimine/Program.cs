@@ -1,20 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
+using Multimine;
 
 namespace multimine
 {
     static class Program
     {
-		private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-
-        /// <summary>
+		/// <summary>
         /// The main entry point for the application.
         /// </summary>
         [STAThread]
         static void Main()
         {
-			_log.Info("starting Multimine");
+			Logger.Instance.Log(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType, Logger.LogLevel.Info,"starting Multimine", null);
 			try
 			{
 				Application.EnableVisualStyles();
@@ -23,7 +22,7 @@ namespace multimine
 			}
 			catch (Exception ex)
 			{
-				_log.Fatal("Multimine crashed.", ex);
+                Logger.Instance.Log(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType, Logger.LogLevel.Fatal, "Multimine crashed.", ex);
 			}
 			
         }

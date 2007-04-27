@@ -161,6 +161,12 @@ order, in `csharp/`. The C++ code stays in `src/` as version 27.
   C++ wire format. **12 Apr 2007:** released on clive.id.au as
   `multimine.v28.zip` (`archives/csharp/`): a .NET exe with `board.dll`,
   `PlatformSDKWrapper.dll` and log4net. The source constant still says 27.
+- **27 Apr 2007** (`archives/csharp/multimine.2007.04.27.ace`, opened with
+  the pure-Python `acefile` package because 7-Zip no longer reads ACE):
+  `MULTI_MINE_VERSION = 28`, log4net logging (`Logger.cs`), a TCP client
+  class (`TcpClientMM.cs`), the network structs in their own
+  `NetworkStructures` project, the C++/CLI `Structs` project back in the
+  solution, and a client waiting dialog.
 
 ## Copies from the 2003 websites
 

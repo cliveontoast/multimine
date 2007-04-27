@@ -46,7 +46,7 @@ namespace Multimine
 		public void DoAcceptTcpClientCallback(IAsyncResult ar)
 		{
 			TcpListener listener = (TcpListener)ar.AsyncState;
-			TcpClient client = listener.EndAcceptTcpClient(ar);
+			TcpClientMM client = new TcpClientMM(listener, ar);
 			n.addMMPSocket(client);
 			Listen();
 		}

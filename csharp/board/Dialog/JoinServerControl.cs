@@ -14,5 +14,10 @@ namespace Multimine.Dialog
 		{
 			InitializeComponent();
 		}
+
+		public string ServerText
+		{
+			get { return cboServer.Text; }
+		}
 	}
 }

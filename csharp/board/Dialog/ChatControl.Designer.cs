@@ -55,7 +55,7 @@ namespace Multimine
 			this.splitContainer3 = new System.Windows.Forms.SplitContainer();
 			this.label14 = new System.Windows.Forms.Label();
 			this.label12 = new System.Windows.Forms.Label();
-			this.label11 = new System.Windows.Forms.Label();
+			this.lblMultiplierOr3bv = new System.Windows.Forms.Label();
 			this.label7 = new System.Windows.Forms.Label();
 			this.label13 = new System.Windows.Forms.Label();
 			this.txtIncorrectlyFlaggedCellAtEndOfGame = new System.Windows.Forms.TextBox();
@@ -296,6 +296,7 @@ namespace Multimine
 			this.btnStartStopGame.TabIndex = 3;
 			this.btnStartStopGame.Text = "Begin Game";
 			this.btnStartStopGame.UseVisualStyleBackColor = true;
+			this.btnStartStopGame.Click += new System.EventHandler(this.btnStartStopGame_Click);
 			// 
 			// cboGameStyle
 			// 
@@ -363,7 +364,7 @@ namespace Multimine
 			// 
 			this.splitContainer3.Panel1.Controls.Add(this.label14);
 			this.splitContainer3.Panel1.Controls.Add(this.label12);
-			this.splitContainer3.Panel1.Controls.Add(this.label11);
+			this.splitContainer3.Panel1.Controls.Add(this.lblMultiplierOr3bv);
 			this.splitContainer3.Panel1.Controls.Add(this.label7);
 			this.splitContainer3.Panel1.Controls.Add(this.label13);
 			// 
@@ -398,15 +399,15 @@ namespace Multimine
 			this.label12.TabIndex = 0;
 			this.label12.Text = "Flagged Cell";
 			// 
-			// label11
+			// lblMultiplierOr3bv
 			// 
-			this.label11.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-			this.label11.Location = new System.Drawing.Point(3, 35);
-			this.label11.Name = "label11";
-			this.label11.RightToLeft = System.Windows.Forms.RightToLeft.No;
-			this.label11.Size = new System.Drawing.Size(241, 17);
-			this.label11.TabIndex = 0;
-			this.label11.Text = "Multiplier For Neighbouring Mines";
+			this.lblMultiplierOr3bv.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+			this.lblMultiplierOr3bv.Location = new System.Drawing.Point(3, 35);
+			this.lblMultiplierOr3bv.Name = "lblMultiplierOr3bv";
+			this.lblMultiplierOr3bv.RightToLeft = System.Windows.Forms.RightToLeft.No;
+			this.lblMultiplierOr3bv.Size = new System.Drawing.Size(241, 17);
+			this.lblMultiplierOr3bv.TabIndex = 0;
+			this.lblMultiplierOr3bv.Text = "Multiplier For Neighbouring Mines";
 			// 
 			// label7
 			// 
@@ -589,7 +590,7 @@ namespace Multimine
 		private System.Windows.Forms.SplitContainer splitContainer3;
 		private System.Windows.Forms.Label label14;
 		private System.Windows.Forms.Label label12;
-		private System.Windows.Forms.Label label11;
+		private System.Windows.Forms.Label lblMultiplierOr3bv;
 		private System.Windows.Forms.Label label7;
 		private System.Windows.Forms.Label label13;
 		private System.Windows.Forms.TextBox txtIncorrectlyFlaggedCellAtEndOfGame;

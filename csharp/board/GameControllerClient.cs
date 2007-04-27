@@ -44,7 +44,7 @@ namespace Multimine
 			gui.addTopbar();
 
 			gui.addMinefield(mf);
-			beginNewGame(10, 10, 20, System.Environment.TickCount, MiningConstants.DEATHMATCH);
+			beginNewGame(30, 30, 150, System.Environment.TickCount, MiningConstants.DEATHMATCH);
 
 
 			//setMaxPlayers(1);
@@ -126,7 +126,7 @@ namespace Multimine
 					writePlayerSettings();
 					if (net != null)
 					{
-						Network.mmpMSG_client_change_colour msg;
+						Network.mmpMSG_client_change_colour msg = new Network.mmpMSG_client_change_colour();
 						msg.colour = colour;
 						net.sendMessage(Network.MMP.mmp_client_change_colour, msg);
 					}
@@ -146,7 +146,7 @@ namespace Multimine
 				if (net != null)
 				{
 					Network.mmpMSG_client_change_name msg = new Network.mmpMSG_client_change_name();
-					msg.name = name[0];
+					msg.name = name;
 					net.sendMessage(Network.MMP.mmp_client_change_name, msg);
 				}
 				writePlayerSettings();
@@ -172,15 +172,18 @@ namespace Multimine
 			gui.topForm.RedrawPlayerList();
 		}
 
-		public void addPlayerToList(int player){
+		public void addPlayerToList(int player)
+        {
 			gui.topForm.AddPlayerToList(players[player]);
 		}
 
-		public void deletePlayerFromList(int player){
+		public void deletePlayerFromList(int player)
+        {
 			gui.topForm.RemovePlayerFromList(players[player]);
 		}
 
-		public void changeMaxPlayers(int _maxPlayers){
+		public void changeMaxPlayers(int _maxPlayers)
+        {
 			Player zero = new Player();
 			zero.colour = players[0].colour;
 			zero.name = players[0].name;
@@ -216,6 +219,7 @@ namespace Multimine
 				catch (System.Net.Sockets.SocketException e)
 				{
 					net = null;
+					System.Windows.Forms.MessageBox.Show("bummer! " + e.Message + Environment.NewLine + e.StackTrace);
 					processErrorMessage(e);
 				}
 			}
@@ -227,9 +231,9 @@ namespace Multimine
 
 			changeMaxPlayers(maxPlayers);
 
-			Network.mmpMSG_client_reply_client_data msg;
+			Network.mmpMSG_client_reply_client_data msg = new Network.mmpMSG_client_reply_client_data();
 			msg.colour = players[0].colour;
-			msg.name = players[0].name[0];
+			msg.name = players[0].name;
 			msg.server_hash = server_hash;
 			msg.version = MiningConstants.MULTI_MINE_VERSION;
 
@@ -313,7 +317,7 @@ namespace Multimine
 			if (!endGame && 0 <= p.value.X && p.value.X < mf.getSizeX() && 0 <= p.value.Y && p.value.Y < mf.getSizeY())
 			{
 				Score.scoreSheet score = new Score.scoreSheet();
-				Minefield.mfReturnMessage ret = mf.mouseEvent(player, p, mouse_action, button_state, score);
+				Minefield.mfReturnMessage ret = mf.mouseEvent(g, player, p, mouse_action, button_state, score);
 
 				if (player == 0)
 				{
@@ -342,6 +346,7 @@ namespace Multimine
 						gui.redrawDigitalDisplayGUI(g, gui.bombDisplay);
 					}
 				}
+
 			}
 			else if (mouse_action == GUI.Mouse_Action.ma_mouse_move)
 			{
@@ -355,7 +360,7 @@ namespace Multimine
 
 					if ((button_state & PlatformConstants.MouseButtonState.MK_MBUTTON) != PlatformConstants.MouseButtonState.Nothing)
 					{
-						mf.deUnpressSet(mf.previousCell, false);
+						mf.deUnpressSet(g, mf.previousCell, false);
 					}
 					mf.previousCell.value.X = -3;
 					mf.previousCell.value.Y = -3;
@@ -385,7 +390,7 @@ namespace Multimine
 		}
 
 		public override void mouseEventSmilie(Graphics g, bool mouseInSmilie, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state){
-			s.mouseEvent(mouseInSmilie, mouse_action, button_state);
+			s.mouseEvent(g, mouseInSmilie, mouse_action, button_state);
 		}
 
 		public override void redrawSmilie(Graphics g){
@@ -416,9 +421,8 @@ namespace Multimine
 			return true;
 		}
 
-		public new void addPlayer(Color colour, string name, int playerNo)
+		protected override void addNewPlayer(Color colour, string name, int playerNo)
 		{
-			base.addPlayer(colour, name, playerNo);
 			if (playerNo == 0 || players[playerNo].playerNo != players[0].playerNo)
 			{
 				gui.tb.addPlayer(players[playerNo]);
@@ -503,7 +507,7 @@ namespace Multimine
 
 			if (net != null)
 			{
-				Network.mmpMSG_client_returns_minefield_hash msg;
+				Network.mmpMSG_client_returns_minefield_hash msg = new Network.mmpMSG_client_returns_minefield_hash();
 				msg.hash = mf.getHash();
 				net.sendMessage(Network.MMP.mmp_client_returns_minefield_hash, msg);
 			}
@@ -556,16 +560,12 @@ namespace Multimine
 			Graphics g = null;
 			try
 			{
-				g = gui.topForm.GetGraphics();
+				g = Drawer.Instance.GetGraphics(gui.topForm);
 				gui.redrawSmilie(g);
 			}
 			finally
 			{
-				if (g != null)
-				{
-					g.Dispose();
-					g = null;
-				}
+				if (g != null) Drawer.Instance.ReleaseGraphics(gui.topForm);
 			}
 			
 		}
@@ -580,7 +580,7 @@ namespace Multimine
 				//char[] textArray = new char[NetworkConstants.CHAT_MAX];
 				//new string('\0', NetworkConstants.CHAT_MAX).CopyTo(0, textArray,0, NetworkConstants.CHAT_MAX);
 				//gui.topForm.ClientChatText.CopyTo(0, textArray, 0, msgSize);
-				msg.text = gui.topForm.ClientChatText[0]; // +'\0';
+				msg.text = gui.topForm.ClientChatText; // +'\0';
 				
 				/*		if( (file = fopen("chat-log.txt", "a" )) == null ){
 							MessageBox(hWnd, "The server could not be written to its storage location. Do not worry too much, it just means more typing for you.", "Mini Error", MB_OK | MB_ICONEXCLAMATION);
@@ -696,16 +696,12 @@ namespace Multimine
 			Graphics g = null;
 			try
 			{
-				g = gui.topForm.GetGraphics();
+				g = Drawer.Instance.GetGraphics(gui.topForm);
 				gui.paint(g);
 			}
 			finally
 			{
-				if (g != null)
-				{
-					g.Dispose();
-					g = null;
-				}
+				if (g != null) Drawer.Instance.ReleaseGraphics(gui.topForm);
 			}
 		}
 

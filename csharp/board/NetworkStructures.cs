@@ -12,8 +12,9 @@ namespace Multimine
 	{
 		public const int NAME_MAX = 32;
 		public const int CHAT_MAX = 100;
-	
-		public struct mmpMSG
+
+
+        public struct mmpMSG
 		{
 			public MMP mmpHead;
 			public int length;
@@ -44,9 +45,10 @@ namespace Multimine
 				this.data = _data;
 				this.playerNo = _playerNo;
 			}
+            //public mmpMSG() { }
 		}
 
-		public enum denyReason
+		public enum denyReason : int
 		{
 			dr_server_full,
 			dr_version_mismatch,
@@ -54,66 +56,29 @@ namespace Multimine
 			dr_game_in_progress,
 		}
 
-		public static int messageSizes(MMP head)
-		{
-			switch (head)
-			{
-				case MMP.mmp_server_deny_new_client: return Marshal.SizeOf(typeof(mmpMSG_server_deny_new_client));
-				case MMP.mmp_server_request_client_data: return Marshal.SizeOf(typeof(mmpMSG_server_request_client_data));
-				case MMP.mmp_client_reply_client_data: return Marshal.SizeOf(typeof(mmpMSG_client_reply_client_data));
-				case MMP.mmp_server_full: return 0;
-				case MMP.mmp_server_accept_new_client: return Marshal.SizeOf(typeof(mmpMSG_client_details));
-
-				case MMP.mmp_server_send_another_client: // fall through
-				case MMP.mmp_server_broadcast_new_client: return Marshal.SizeOf(typeof(mmpMSG_client_details));
-
-				case MMP.mmp_server_variable_change: return Marshal.SizeOf(typeof(mmpMSG_server_variable_change));
-				case MMP.mmp_server_details: return Marshal.SizeOf(typeof(mmpMSG_server_details));
-				case MMP.mmp_client_request_server_details: return 0;
-				case MMP.mmp_client_change_name: return Marshal.SizeOf(typeof(mmpMSG_client_change_name));
-				case MMP.mmp_client_change_colour: return Marshal.SizeOf(typeof(mmpMSG_client_change_colour));
-				case MMP.mmp_server_broadcast_client_name: return Marshal.SizeOf(typeof(mmpMSG_server_broadcast_client_name));
-				case MMP.mmp_server_broadcast_client_colour: return Marshal.SizeOf(typeof(mmpMSG_server_broadcast_client_colour));
-				case MMP.mmp_server_broadcast_client_leaving: return Marshal.SizeOf(typeof(mmpMSG_server_broadcast_client_leaving));
-				case MMP.mmp_server_broadcast_begin_game: return Marshal.SizeOf(typeof(mmpMSG_server_broadcast_begin_game));
-				case MMP.mmp_server_broadcast_accepting_clicks: return 0;
-				case MMP.mmp_client_returns_minefield_hash: return Marshal.SizeOf(typeof(mmpMSG_client_returns_minefield_hash));
-				case MMP.mmp_server_hash_reply: return Marshal.SizeOf(typeof(mmpMSG_server_hash_reply));
-				case MMP.mmp_client_minefield_click: return Marshal.SizeOf(typeof(mmpMSG_client_minefield_click));
-				case MMP.mmp_server_broadcast_minefield_click: return Marshal.SizeOf(typeof(mmpMSG_server_broadcast_minefield_click));
-				case MMP.mmp_server_broadcast_player_change_score: return Marshal.SizeOf(typeof(mmpMSG_server_broadcast_player_change_score));
-				case MMP.mmp_server_broadcast_end_game: return 0;
-
-				// these two stay together
-				case MMP.mmp_server_broadcast_chat_message:					//fall through
-				case MMP.mmp_client_chat_message: return Marshal.SizeOf(typeof(mmpMSG_chat_message));
-			}
-			throw new Exception("the header " + head.ToString() + " wasn't catered for");
-		}
-
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_server_request_client_data : INetworkMessage
+        public struct mmpMSG_server_request_client_data : INetworkMessage
 		{
 			public int server_hash;
 			public int maxPlayers;
 		}
 
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_server_deny_new_client : INetworkMessage
+        public struct mmpMSG_server_deny_new_client : INetworkMessage
 		{
 			public denyReason deny_reason;
 			public int extra_information;
 		}
 
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_server_variable_change : INetworkMessage
+        public struct mmpMSG_server_variable_change : INetworkMessage
 		{
 			public int variable;
 			public int value;
 		}
 
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_client_change_colour : INetworkMessage
+        public struct mmpMSG_client_change_colour : INetworkMessage
 		{
 			public Color colour;
 		}
@@ -132,7 +97,7 @@ namespace Multimine
 		}
 
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_server_broadcast_begin_game : INetworkMessage
+        public struct mmpMSG_server_broadcast_begin_game : INetworkMessage
 		{
 			public int seed;
 			public int height;
@@ -142,43 +107,41 @@ namespace Multimine
 		}
 
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_client_returns_minefield_hash : INetworkMessage
+        public struct mmpMSG_client_returns_minefield_hash : INetworkMessage
 		{
 			public int hash;
 		}
 
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_server_hash_reply : INetworkMessage
+        public struct mmpMSG_server_hash_reply : INetworkMessage
 		{
 			public bool accepted;
 		}
 
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_client_minefield_click : INetworkMessage
+        public struct mmpMSG_client_minefield_click : INetworkMessage
 		{
 			public GUI.Mouse_Action ma;
 			public Point p;
 		}
 
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_server_broadcast_minefield_click : INetworkMessage
+        public struct mmpMSG_server_broadcast_minefield_click : INetworkMessage
 		{
 			public mmpMSG_client_minefield_click click;
 			public Score.scoreSheet score;
 		}
 
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_server_broadcast_player_change_score : INetworkMessage
+        public struct mmpMSG_server_broadcast_player_change_score : INetworkMessage
 		{
 			public Score.scoreSheet score;
 		}
 
 
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_server_details : INetworkMessage
+        public struct mmpMSG_server_details : INetworkMessage
 		{
-			//[MarshalAs(UnmanagedType.ByValTStr, SizeConst = Network.NAME_MAX)]
-			public char serverTitle;
 			public double cellMultiplier;
 			public int port;
 			public int combo_size;
@@ -191,54 +154,69 @@ namespace Multimine
 			public int flaggedCell;
 			public int previousPlayerFlagPenalty;
 			public int revealMine;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = Network.NAME_MAX)]
+            public string serverTitle;
+			
 		}
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_client_reply_client_data : INetworkMessage
+        public struct mmpMSG_client_reply_client_data : INetworkMessage
 		{
 			public Color colour;
-			//[MarshalAs(UnmanagedType.ByValTStr, SizeConst = Network.NAME_MAX)]
-			public char name;
 			public int server_hash;
 			public int version;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = Network.NAME_MAX)]
+            public string name;
+			
 		}
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_client_details : INetworkMessage
+        public struct mmpMSG_client_details : INetworkMessage
 		{
 			public Color colour;
-			//[MarshalAs(UnmanagedType.ByValTStr, SizeConst = Network.NAME_MAX)]
-			public char name;
 			public int playerNo;
+		    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = Network.NAME_MAX)]
+			public string name;
 		}
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_client_change_name : INetworkMessage
+        public struct mmpMSG_client_change_name : INetworkMessage
 		{
-			//[MarshalAs(UnmanagedType.ByValTStr, SizeConst = Network.NAME_MAX)]
-			public char name;
+			[MarshalAs(UnmanagedType.ByValTStr, SizeConst = Network.NAME_MAX)]
+			public string name;
 		}
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_server_broadcast_client_name : INetworkMessage
+        public struct mmpMSG_server_broadcast_client_name : INetworkMessage
 		{
 			public int player;
-			//[MarshalAs(UnmanagedType.ByValTStr, SizeConst = Network.NAME_MAX)]
-			public char name;
+			[MarshalAs(UnmanagedType.ByValTStr, SizeConst = Network.NAME_MAX)]
+			public string name;
 		}
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
 		public struct mmpMSG_chat_message : INetworkMessage
 		{
 			public int length_of_text;
 			public int player;
-			//[MarshalAs(UnmanagedType.ByValTStr, SizeConst = Network.CHAT_MAX)]
-			public char text;
+			[MarshalAs(UnmanagedType.ByValTStr, SizeConst = Network.CHAT_MAX)]
+			public string text;
 		}
 
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
-		public struct mmpMSG_Header : INetworkMessage
+        public struct mmpMSG_Header : INetworkMessage
 		{
-			public MMP mmp;
-			public mmpMSG_Header(MMP _mmp)
+
+			/// <summary>
+			/// The type of message being sent (to cast to...)
+			/// </summary>
+			public MMP mmpTypeBeingSent;
+			/// <summary>
+			/// Length of the body of this message
+			/// </summary>
+			public int length;
+		
+			public mmpMSG_Header(MMP _mmp, int _length)
 			{
-				mmp = _mmp;
+				mmpTypeBeingSent = _mmp;
+				length = _length;
 			}
+            //public mmpMSG_Header() { }
 		}
 
 		public enum MMP : int
@@ -316,6 +294,7 @@ namespace Multimine
 
 			mmp_server_details,
 
+            mmp_RemoteHostClosedConnection,
 			/*****************************************************
 			this stays at the end at all times
 			*****************************************************/

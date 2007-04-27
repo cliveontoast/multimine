@@ -2,54 +2,109 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Runtime.InteropServices; 
-
+  
 namespace Multimine
 {
 	public class Serialize
 	{
-		public static byte[] StructureToByteArray(object obj)
-		{
-			byte[] serializedObj = InnerSerialize.StructureToByteArray(obj);
-			object deserializedObj = System.Activator.CreateInstance(obj.GetType());
-			InnerSerialize.ByteArrayToStructure(serializedObj, ref deserializedObj);
-			byte[] secondSerialization = InnerSerialize.StructureToByteArray(deserializedObj);
-			for(int i=0;i<serializedObj.Length;i++)
-			{
-				if (serializedObj[i] != secondSerialization[i])
-					throw new Exception("Serialization failed");
-			}
-			return serializedObj;
-				
-		}
-
-		public static void ByteArrayToStructure(byte[] bytearray, ref object obj)
-		{
-			InnerSerialize.ByteArrayToStructure(bytearray, ref obj);
-		}
-			
-
-		public class InnerSerialize
+		private class Raw
 		{
 			public static byte[] StructureToByteArray(object obj)
 			{
-				int len = Marshal.SizeOf(obj);
-				byte[] arr = new byte[len];
-				IntPtr ptr = Marshal.AllocHGlobal(len);
-				Marshal.StructureToPtr(obj, ptr, true);
-				Marshal.Copy(ptr, arr, 0, len);
-				Marshal.FreeHGlobal(ptr);
-				return arr;
+				System.IO.MemoryStream ms = new System.IO.MemoryStream(1);
+				Clifton.Tools.Data.RawSerializer s = new Clifton.Tools.Data.RawSerializer(ms);
+				s.Serialize(obj);
+				byte[] output = new byte[ms.Length];
+				ms.Position = 0;
+				ms.Read(output, 0, (int)ms.Length);
+				return output;
 			}
 
 			public static void ByteArrayToStructure(byte[] bytearray, ref object obj)
 			{
-				int len = Marshal.SizeOf(obj);
-				IntPtr i = Marshal.AllocHGlobal(len);
-				Marshal.Copy(bytearray, 0, i, len);
-				obj = Marshal.PtrToStructure(i, obj.GetType());
-				Marshal.FreeHGlobal(i);
+				System.IO.MemoryStream ms = new System.IO.MemoryStream(bytearray);
+				Clifton.Tools.Data.RawDeserializer d = new Clifton.Tools.Data.RawDeserializer(ms);
+				obj = d.Deserialize(obj.GetType());
 			}
 		}
+
+		private class CF
+		{
+			public static byte[] StructureToByteArray(object obj)
+			{
+				System.IO.MemoryStream ms = new System.IO.MemoryStream(1);
+				CompactFormatter.CompactFormatter s = new CompactFormatter.CompactFormatter(CompactFormatter.CFormatterMode.EXACTASSEMBLY);
+				s.Serialize(ms, obj);
+				byte[] output = new byte[ms.Length];
+				ms.Position = 0;
+				ms.Read(output, 0, (int)ms.Length);
+				return output;
+			}
+
+			public static void ByteArrayToStructure(byte[] bytearray, ref object obj)
+			{
+				System.IO.MemoryStream ms = new System.IO.MemoryStream(bytearray);
+                CompactFormatter.CompactFormatter d = new CompactFormatter.CompactFormatter(CompactFormatter.CFormatterMode.EXACTASSEMBLY);
+				obj = d.Deserialize(ms);
+			}
+		}
+
+		private class Marshal
+		{
+			public static byte[] StructureToByteArray(object obj)
+			{
+				try
+				{
+					byte[] serializedObj = InnerSerialize.StructureToByteArray(obj);
+					object deserializedObj = System.Activator.CreateInstance(obj.GetType());
+					deserializedObj = InnerSerialize.ByteArray2Structure(serializedObj, obj.GetType());
+					byte[] secondSerialization = InnerSerialize.StructureToByteArray(deserializedObj);
+					for (int i = 0; i < serializedObj.Length; i++)
+					{
+						if (serializedObj[i] != secondSerialization[i])
+							throw new Exception("Serialization failed");
+					}
+					return serializedObj;
+				}
+				catch (Exception ex)
+				{
+					string huh = ex.Message;
+					throw;
+				}
+			}
+
+			public static void ByteArrayToStructure(byte[] bytearray, ref object obj)
+			{
+				try
+				{
+					obj = InnerSerialize.ByteArray2Structure(bytearray, obj.GetType());
+				}
+				catch (Exception ex)
+				{
+					string dum = ex.Message;
+					throw;
+				}
+			}
+		}
+
+		public static byte[] StructureToByteArray(object obj)
+		{
+            return Raw.StructureToByteArray(obj);
+		}
+		public static void ByteArrayToStructure(byte[] bytearray, ref object obj)
+		{
+            Raw.ByteArrayToStructure(bytearray, ref obj);
+		}
+
+		public static byte[] DangerousStructureToByteArray(object obj)
+		{
+			return Marshal.StructureToByteArray(obj);
+		}
+		public static void DangerousByteArrayToStructure(byte[] bytearray, ref object obj)
+		{
+			Marshal.ByteArrayToStructure(bytearray, ref obj);
+		}
+		
 	}
 	//public class Serialize<T>
 	//{
@@ -64,5 +119,5 @@ namespace Multimine
 	//        return t;
 	//    }
 	//}
-
+	
 }

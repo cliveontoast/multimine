@@ -9,8 +9,6 @@ namespace Multimine
 {
 	public partial class Network
 	{
-		private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-
 		public MMPSocket[] myConnections;
 		public MMPSocket[] newConnections;
 		
@@ -28,7 +26,7 @@ namespace Multimine
 
 		private BackgroundWorker worker = new BackgroundWorker();
 
-		private Queue<mmpMSG> socketMessages = new Queue<mmpMSG>();
+		public Queue<mmpMSG> socketMessages = new Queue<mmpMSG>();
 
 		public Network(GameController gc, bool client, string ip, int port)
 		{
@@ -67,18 +65,31 @@ namespace Multimine
 			}
 			else
 			{
-				listener.Destruct_ListeningSocket();
-				listener = null;
+				if (listener != null)
+				{
+					listener.Destruct_ListeningSocket();
+					listener = null;
+				}
+				if (myConnections != null)
+				{
+
 				for(int i=0;i<gc.maxPlayers;i++){
-					myConnections[i].Destruct();
-					myConnections[i] = null;
-					newConnections[i].Destruct();
-					newConnections[i] = null;
+					if (myConnections[i] != null)
+					{
+						myConnections[i].Destruct();
+						myConnections[i] = null;
+					}
+					if (newConnections[i] != null)
+					{
+						newConnections[i].Destruct();
+						newConnections[i] = null;
+					}
+				}
 				}
 			}
 		}
 
-		public void addMMPSocket(TcpClient sock)
+		public void addMMPSocket(TcpClientMM sock)
 		{
 			if (isClient) return;
 			int i = 0;
@@ -148,13 +159,22 @@ namespace Multimine
 					if (socketMessages.Count == 0) continue;
 
 					poppedMessage = socketMessages.Dequeue();
+					ProcessDequeuedSocketMessage(poppedMessage);
 				}
-				ProcessDequeuedSocketMessage(poppedMessage);
 			}
 		}
 
 		private void ProcessDequeuedSocketMessage(mmpMSG poppedMessage)
 		{
+			if (System.Threading.Thread.CurrentThread.Name == null)
+				System.Threading.Thread.CurrentThread.Name = (isClient ? "Client " + gcc.realPlayer.ToString() : "Server " + poppedMessage.playerNo);
+
+            if (poppedMessage.mmpHead == MMP.mmp_RemoteHostClosedConnection)
+            {
+
+                return;
+            }
+
 			try
 			{
 				if (isClient)
@@ -166,7 +186,7 @@ namespace Multimine
 			{
 				string msg = ex.Message;
 				System.Diagnostics.Debugger.Break();
-				//_logError("Couldn't properly process message " + poppedMessage.ToString(), ex);
+				Logger.Instance.Log(this, Logger.LogLevel.Error,"Couldn't properly process message " + poppedMessage.ToString(), ex);
 			}
 		}
 
@@ -323,13 +343,13 @@ namespace Multimine
 							Graphics g = null;
 							try
 							{
-								g = gcc.gui.topForm.GetGraphics();
+								g = Drawer.Instance.GetGraphics(gcc.gui.topForm);
 								gcc.mouseEventMinefield(g, msg.score.current_player, new Container<Point>(msg.click.p), msg.click.ma, 0);
 								gcc.updatePlayerScore(g, msg.score);
 							}
 							finally
 							{
-								if (g != null) g.Dispose();
+								if (g != null) Drawer.Instance.ReleaseGraphics(gcc.gui.topForm);
 							}
 							
 							break;
@@ -345,12 +365,12 @@ namespace Multimine
 							Graphics g = null;
 							try
 							{
-								g = gcc.gui.topForm.GetGraphics();
+								g = Drawer.Instance.GetGraphics(gcc.gui.topForm);
 								gcc.updatePlayerScore(g, msg.score);
 							}
 							finally
 							{
-								if (g != null) g.Dispose();
+								if (g != null) Drawer.Instance.ReleaseGraphics(gcc.gui.topForm);
 							}
 
 							break;
@@ -377,44 +397,6 @@ namespace Multimine
 			if (player > 0)
 			{
 				ProcessKnownPlayer(head, player);
-			}
-			if (MMP.mmp_client_change_name == head.mmpHead)
-			{
-				object msgObj = new mmpMSG_client_change_name();
-				Serialize.ByteArrayToStructure(head.data, ref msgObj);
-				mmpMSG_client_change_name msg = (mmpMSG_client_change_name)msgObj;
-				gcs.changePlayerName(player, msg.name.ToString());
-				//break;
-			}
-			else if (head.mmpHead == MMP.mmp_client_change_colour)
-			{
-				object msgObj = new mmpMSG_client_change_colour();
-				Serialize.ByteArrayToStructure(head.data, ref msgObj);
-				mmpMSG_client_change_colour msg = (mmpMSG_client_change_colour)msgObj;
-				gcs.changePlayerColour(player, msg.colour);
-			}
-			else if (head.mmpHead == MMP.mmp_client_returns_minefield_hash)
-			{
-				object msgObj = new mmpMSG_client_returns_minefield_hash();
-				Serialize.ByteArrayToStructure(head.data, ref msgObj);
-				mmpMSG_client_returns_minefield_hash msg = (mmpMSG_client_returns_minefield_hash)msgObj;
-				gcs.checkClientHash(player, msg.hash);
-			}
-			else if (head.mmpHead == MMP.mmp_client_minefield_click)
-			{
-				object msgObj = new mmpMSG_client_minefield_click();
-				Serialize.ByteArrayToStructure(head.data, ref msgObj);
-				mmpMSG_client_minefield_click msg = (mmpMSG_client_minefield_click)msgObj;
-				Container<Point> myPoint = new Container<Point>(msg.p);
-				int great = (int)msg.ma;
-				gcs.mouseEventMinefield(null, player, new Container<Point>(msg.p), msg.ma, 0);
-			}
-			else if (head.mmpHead == MMP.mmp_client_chat_message)
-			{
-				object msgObj = new mmpMSG_chat_message();
-				Serialize.ByteArrayToStructure(head.data, ref msgObj);
-				mmpMSG_chat_message msg = (mmpMSG_chat_message)msgObj;
-				gcs.incommingChatMessage(player, msg);
 			}
 		}
 
@@ -495,7 +477,7 @@ namespace Multimine
 						object msgObj = new mmpMSG_client_reply_client_data();
 						Serialize.ByteArrayToStructure(head.data, ref msgObj);
 						mmpMSG_client_reply_client_data msg = (mmpMSG_client_reply_client_data)msgObj;
-						mmpMSG_server_deny_new_client reply;
+						mmpMSG_server_deny_new_client reply = new mmpMSG_server_deny_new_client();
 
 						if (msg.server_hash != gc.server_hash)
 						{
@@ -585,11 +567,11 @@ namespace Multimine
 				mmps.queueMessage(head, data);
 			else
 			{
-				//_logDebug("There was no network object for the MM Socket, so not sending the message");
+				Logger.Instance.Log(this, Logger.LogLevel.Debug, "There was no network object for the MM Socket, so not sending the message");
 			}
 		}
 		
-		public void denyClient(TcpClient sock)
+		public void denyClient(TcpClientMM sock)
 		{
 			MMPSocket temp = new MMPSocket();
 			temp.Attach(sock);

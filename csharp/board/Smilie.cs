@@ -61,7 +61,7 @@ namespace Multimine
 	*	@param buttons_state A records the state of the buttons only left and middle matter
 	*	@returns boolean if the smilie needs to be redrawn
 	*/
-		public bool mouseEvent(bool mouseInSmilie, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state)
+		public bool mouseEvent(Graphics g, bool mouseInSmilie, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state)
 		{
 			bool change = false;
 
@@ -239,20 +239,7 @@ namespace Multimine
 			}
 			if (change)
 			{
-				Graphics g = null;
-				try
-				{
-					g = gcc.MyTopForm.GetGraphics();
-					gcc.redrawSmilie(g);
-				}
-				finally
-				{
-					if (g != null)
-					{
-						g.Dispose();
-						g = null;
-					}
-				}
+				gcc.redrawSmilie(g);
 			}
 			return change;
 		}

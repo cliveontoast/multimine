@@ -86,7 +86,7 @@ namespace Multimine
 			else
 				addExtra = pNumber;
 
-			DrawBitmap.DrawIcon(g, b, new Point(new Size(p.value + new Size(addExtra))), Color.White, cPlayer);
+            DrawBitmap.DrawIcon(g, b, new Point(new Size(p.value + new Size(addExtra))), cBg, Player.MixedColour(player, gui.cBg));
 			
 			b = null;
 

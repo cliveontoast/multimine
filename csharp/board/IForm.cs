@@ -15,6 +15,7 @@ namespace Multimine
 		void RedrawPlayerList();
 		void AddPlayerToList(Player player);
 		void RemovePlayerFromList(Player player);
+        //void RenamePlayer(Player player);
 		void InitialiseChatWindow();
 		void ServerAcceptedClientConnection();
 		void SendIntroduction(string introduction);
@@ -49,9 +50,12 @@ namespace Multimine
 		string ClientChatText { get; }
 		void ClientChatTextSent();
 		int ClientChatTextLength { get; }
-		Graphics GetGraphics();
 		void VariableChange(int tabNumber, int value);
 		void AppendChatMessage(string textToAppend);
 		//void NetworkProcessPendingMessage(Network net, Network.mmpMSG head, int player);
+		int MenuHeight { get; }
+		object Invoke(Delegate method);
+		IntPtr Handle { get; }
+		bool InvokeRequired { get; }
 	}
 }

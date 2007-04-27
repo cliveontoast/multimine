@@ -32,6 +32,7 @@ namespace Multimine
 		public const int DEFAULT_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY = 30;
 		public const int DEFAULT_REVEAL_MINE = 20;
 		public const int DEFAULT_MULTIPLIER = 1;
+		public const int DEFAULT_PLAYERS = 4;
 		
 		
 		public const int CLIENT_TIMEOUT = 5000;
@@ -43,8 +44,8 @@ namespace Multimine
 		// hopefully this version number doesnt go over.. 5 characters wide.
 		// the about box proc has this limit on the text
 
-		public const int MULTI_MINE_VERSION = 27;
-		public const int MULTI_MINE_VERSION_MINIMUM_COMPATIBILITY = 26;
+		public const int MULTI_MINE_VERSION = 28;
+		public const int MULTI_MINE_VERSION_MINIMUM_COMPATIBILITY = 28;
 
 		public const int DEFAULT_PORT = 14988;
 

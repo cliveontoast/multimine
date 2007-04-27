@@ -51,6 +51,19 @@
     <Compile Include="Dialog\ChatForm.Designer.cs">
       <DependentUpon>ChatForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Dialog\ClientWaitingControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Dialog\ClientWaitingControl.Designer.cs">
+      <DependentUpon>ClientWaitingControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Dialog\ClientWaitingForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Dialog\ClientWaitingForm.Designer.cs">
+      <DependentUpon>ClientWaitingForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Drawer.cs" />
     <Compile Include="IChat.cs" />
     <Compile Include="Dialog\JoinServerControl.cs">
       <SubType>UserControl</SubType>
@@ -70,6 +83,7 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
+    <Compile Include="Logger.cs" />
     <Compile Include="NetworkConverter.cs" />
     <Compile Include="Dialog\ChatControl.cs">
       <SubType>UserControl</SubType>
@@ -103,9 +117,18 @@
     <Compile Include="Smilie.cs" />
     <Compile Include="SmilieGUI.cs" />
     <Compile Include="SysCalls.cs" />
+    <Compile Include="TcpClientMM.cs" />
     <Compile Include="TopBar.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\CompactFormatter-1.0.0\src\CompactFormatter.csproj">
+      <Project>{6F873B2F-21A4-4C98-A107-5C42227B892F}</Project>
+      <Name>CompactFormatter</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\RawSerializer\Clifton.Tools.Data.csproj">
+      <Project>{D278589A-31A5-448B-9510-50DBC265DCB6}</Project>
+      <Name>Clifton.Tools.Data</Name>
+    </ProjectReference>
     <ProjectReference Include="..\PlatformSDKWrapper\PlatformSDKWrapper.csproj">
       <Project>{CC617B0D-497F-4730-BBC0-7EEBF1361C9A}</Project>
       <Name>PlatformSDKWrapper</Name>
@@ -150,6 +173,14 @@
     <EmbeddedResource Include="Dialog\ChatForm.resx">
       <SubType>Designer</SubType>
       <DependentUpon>ChatForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Dialog\ClientWaitingControl.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>ClientWaitingControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Dialog\ClientWaitingForm.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>ClientWaitingForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Dialog\JoinServerControl.resx">
       <SubType>Designer</SubType>

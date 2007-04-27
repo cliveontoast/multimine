@@ -96,23 +96,24 @@ namespace Multimine
 			Smilie.STATE tState = smilie.state;
 			if (smilie.state == Smilie.STATE.Scared_left || smilie.state == Smilie.STATE.Scared_double)
 				tState = Smilie.STATE.Scared;
-			Color currentColour = new Color();
-			Bitmap b = smilies[(int)tState].Clone(new Rectangle(0, 0, smilies[(int)tState].Width, smilies[(int)tState].Height), System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+			
+            Bitmap b = smilies[(int)tState].Clone(new Rectangle(0, 0, smilies[(int)tState].Width, smilies[(int)tState].Height), System.Drawing.Imaging.PixelFormat.Format32bppArgb);
 
-			for (int i = 0; i < faceSize.X; i++)
-			{
-				for (int j = 0; j < faceSize.Y; j++)
-				{
-					currentColour = b.GetPixel(i, j);
-					if (currentColour.Equals(cDef))
-					{
-						b.SetPixel(i, j, Color.FromArgb(0, 0, 0, 0));
-					}
-				}
-			}
+            DrawBitmap.DrawIcon(g, b, topLeft.value + new Size(p), cDef, Color.Transparent); 
+            //for (int i = 0; i < faceSize.X; i++)
+            //{
+            //    for (int j = 0; j < faceSize.Y; j++)
+            //    {
+            //        currentColour = b.GetPixel(i, j);
+            //        if (currentColour.Equals(cDef))
+            //        {
+            //            b.SetPixel(i, j, Color.FromArgb(0, 0, 0, 0));
+            //        }
+            //    }
+            //}
 
 
-			g.DrawImage(b, topLeft.value + new Size(p));
+            //g.DrawImage(b, topLeft.value + new Size(p));
 
 			//delete currentColour;
 			// currentColour = null;
