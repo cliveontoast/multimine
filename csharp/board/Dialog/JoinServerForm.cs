@@ -10,6 +10,11 @@ namespace Multimine.Dialog
 {
 	public partial class JoinServerForm : Form
 	{
+		public string ServerText
+		{
+			get { return joinServerControl1.ServerText; }
+		}
+
 		public JoinServerForm()
 		{
 			InitializeComponent();

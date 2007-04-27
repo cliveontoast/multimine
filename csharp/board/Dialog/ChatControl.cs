@@ -10,6 +10,10 @@ namespace Multimine
 {
 	public partial class ChatControl : UserControl, Multimine.IChat
 	{
+
+		public event EventHandler StartServerClick;
+		public event EventHandler StartGameClick;
+
 		public ChatControl()
 		{
 			InitializeComponent();
@@ -142,9 +146,9 @@ namespace Multimine
 			set { txtMultiplierMines.Enabled = value; }
 		}
 
-		public int ScoreCellMultiplier
+		public double ScoreCellMultiplier
 		{
-			get { return txtMultiplierMines.TextLength == 0 ? -1 : Convert.ToInt32(txtMultiplierMines.Text); }
+			get { return txtMultiplierMines.TextLength == 0 ? -1 : Convert.ToDouble(txtMultiplierMines.Text); }
 			set { txtMultiplierMines.Text = value.ToString(); }
 		}
 
@@ -196,16 +200,10 @@ namespace Multimine
 			set { txtRevealedMinePenalty.Text = value.ToString(); }
 		}
 
-		public bool MultiplierOr3BVLabelEnabled
+		public string MultiplierOr3BVLabel
 		{
-			get { return txtMultiplierMines.Enabled; }
-			set { txtMultiplierMines.Enabled = value; }
-		}
-
-		public double MultiplierOr3BVLabel
-		{
-			get { return txtMultiplierMines.TextLength == 0 ? -1 : Convert.ToDouble(txtMultiplierMines.Text); }
-			set { txtMultiplierMines.Text = value.ToString(); }
+			get { return lblMultiplierOr3bv.Text; }
+			set { lblMultiplierOr3bv.Text = value; }
 		}
 
 		public bool ClientChatTextEnabled
@@ -214,10 +212,16 @@ namespace Multimine
 			set { txtYourChatText.Enabled = value; }
 		}
 
-		public double ClientChatText
+		public string ClientChatText
 		{
-			get { return txtYourChatText.TextLength == 0 ? -1 : Convert.ToDouble(txtYourChatText.Text); }
-			set { txtYourChatText.Text = value.ToString(); }
+			get { return txtYourChatText.Text; }
+			set { txtYourChatText.Text = value; }
+		}
+
+		public string ChatHistoryText
+		{
+			get { return txtChatHistory.Text; }
+			set { txtChatHistory.Text = value; }
 		}
 
 		private void btnStartServer_Click(object sender, EventArgs e)
@@ -225,6 +229,27 @@ namespace Multimine
 			StartServerClick(sender, e);
 		}
 
-		public event EventHandler StartServerClick;
+		private void btnStartStopGame_Click(object sender, EventArgs e)
+		{
+			StartGameClick(sender, e);
+		}
+
+        public void AddPlayer(string name, System.Drawing.Color colour)
+        {
+            lstPlayers.Items.Add(name);
+        }
+
+        public void RemovePlayer(string name)
+        {
+            lstPlayers.Items.Remove(name);
+        }
+
+        public void RenamePlayer(string oldName, string newName)
+        {
+            int position = lstPlayers.Items.IndexOf(oldName);
+            lstPlayers.Items.RemoveAt(position);
+            lstPlayers.Items.Insert(position, newName);
+        }
+		
 	}
 }

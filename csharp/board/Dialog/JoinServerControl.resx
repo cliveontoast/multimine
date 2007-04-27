@@ -117,4 +117,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="label2.Text" xml:space="preserve">
+    <value>For example, in the combo box, type in "localhost:14988" to connect to a server on this computer on port 14988. If your server is on another computer, find their computer name (or IP) such as multimine.clive.id.au</value>
+  </data>
 </root>

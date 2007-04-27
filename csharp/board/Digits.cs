@@ -113,7 +113,7 @@ namespace Multimine
 			//        }
 			//    }
 			//}
-			DrawBitmap.DrawIcon(g, b, p.value, digitBright, dark, digitBright, player);
+			DrawBitmap.DrawIcon(g, b, p.value, digitDark, dark, digitBright, player);
 			//gui.g.DrawImage(b, p.value);
 
 			//delete b;

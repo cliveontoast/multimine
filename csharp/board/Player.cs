@@ -10,6 +10,13 @@ namespace Multimine
 	public class Player
 	{
 		public Color colour;
+        public static Color MixedColour(Color colour, Color BackgroundColour)
+        {
+            return Color.FromArgb(  BackgroundColour.R + (colour.R - BackgroundColour.R) / 6,
+                                    BackgroundColour.G + (colour.G - BackgroundColour.G) / 6,
+                                    BackgroundColour.B + (colour.B - BackgroundColour.B) / 6);
+            
+        }
 		public string name;
 		public int playerNo;
 		public int flags; /**< How many flags they have revealed */

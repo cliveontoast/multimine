@@ -7,8 +7,6 @@ namespace Multimine
 {
 	public class MMPSocket
 	{
-		private static readonly log4net.ILog _log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-
 		public enum sockErrors {
 			se_socket_not_created,
 			se_host_not_found,
@@ -31,8 +29,8 @@ namespace Multimine
 
 		public Network net;
 		public bool hasNetwork;
-
-		public TcpClient sock;
+        
+		public TcpClientMM sock;
 
 		public byte[] receivingMSGArray;
 		public Network.MMP receivingMSGType;
@@ -50,10 +48,10 @@ namespace Multimine
 
 		public MMPSocket(Network n, string ip, int port)
 		{
-			//_logDebug("Creating MM Socket");
+			Logger.Instance.Log(this, Logger.LogLevel.Debug, "Creating MM Socket");
 			try
 			{
-				sock = new TcpClient(AddressFamily.InterNetwork);
+				sock = new TcpClientMM(AddressFamily.InterNetwork);
 				Construct(n, 0);
 				Connect(ip, port);
 				ReceiveNextMmpMSG();
@@ -71,10 +69,12 @@ namespace Multimine
 			outQueue = new Queue<Network.mmpMSG>();
 		}
 
-		public void Attach(TcpClient sock)
+		public void Attach(TcpClientMM sock)
 		{
 			this.sock = sock;
-			ReceiveNextMmpMSG();
+            
+			if (!sock.ASyncReadTakingPlace)
+                ReceiveNextMmpMSG();
 		}
 
 		~MMPSocket() { }
@@ -89,7 +89,7 @@ namespace Multimine
 			{
 				constructErrorMessage("Colud not connect MM socket to IP " + ip + " port " + port.ToString(), ex, ip, port, true);
 			}
-			//_logDebug("Connected socket to IP " + ip + " port " + port.ToString()); 
+			Logger.Instance.Log(this, Logger.LogLevel.Debug, "Connected socket to IP " + ip + " port " + port.ToString(), null); 
 		}
 
 		public void Construct(Network n, int player)
@@ -115,12 +115,16 @@ namespace Multimine
 
 		public void ReceiveNextMmpMSG()
 		{
-			if (net == null)
+            if (net == null)
 				return;
-			receivingMSGArray = Serialize.StructureToByteArray(new Network.mmpMSG_Header());
+			if (System.Threading.Thread.CurrentThread.Name == null)
+				System.Threading.Thread.CurrentThread.Name = (net.isClient ? "Client " + net.gc.currentPlayer.ToString() : "Server " + playerNo);
+
+			receivingMSGArray = Serialize.DangerousStructureToByteArray(new Network.mmpMSG_Header());
+            Console.WriteLine(System.Threading.Thread.CurrentThread.Name + " Trying to receive bytes of length " + receivingMSGArray.Length);
 			try
 			{
-				sock.GetStream().BeginRead(receivingMSGArray, 0, receivingMSGArray.Length, new AsyncCallback(ReceiveNextMmpMSGEndWrite), sock.GetStream());
+				sock.BeginRead(receivingMSGArray, 0, receivingMSGArray.Length, new AsyncCallback(ReceiveNextMmpMSGEndRead));
 			}
 			catch (Exception ex)
 			{
@@ -128,20 +132,31 @@ namespace Multimine
 			}
 		}
 
-		private void ReceiveNextMmpMSGEndWrite(IAsyncResult result)
+		private void ReceiveNextMmpMSGEndRead(IAsyncResult result)
 		{
+			if (System.Threading.Thread.CurrentThread.Name == null)
+				System.Threading.Thread.CurrentThread.Name = (net.isClient ? "Client " + net.gc.currentPlayer.ToString() : "Server " + playerNo);
+
 			try
 			{
-				NetworkStream myNetworkStream = (NetworkStream)result.AsyncState;
-				myNetworkStream.EndWrite(result);
-
+                TcpClientMM myTcpClientMM = (TcpClientMM)result.AsyncState;
+                myTcpClientMM.EndRead(result);
+            }
+            catch (TcpClientMMException)
+            {
+                CloseMyConnection();
+                return;
+            }
+            try
+            {
 				object headerObj = new Network.mmpMSG_Header();
-				Serialize.ByteArrayToStructure(receivingMSGArray, ref headerObj);
+				Serialize.DangerousByteArrayToStructure(receivingMSGArray, ref headerObj);
 				Network.mmpMSG_Header header = (Network.mmpMSG_Header)headerObj;
 
-				receivingMSGType = header.mmp;
-				//_logDebug("Finished getting message from player " + this.playerNo + "'s socket. Of type " + receivingMSGType.ToString() + " constructing body array of length " + Network.messageSizes(receivingMSGType));
-				receivingINetworkMessageArray = new byte[Network.messageSizes(receivingMSGType)];
+				receivingMSGType = header.mmpTypeBeingSent;
+				Logger.Instance.Log(this, Logger.LogLevel.Debug, "Finished getting message from player " + this.playerNo + "'s socket. Of type " + receivingMSGType.ToString() + " constructing body array of length " + header.length, null);
+                Console.WriteLine(System.Threading.Thread.CurrentThread.Name + " Received mmp, set to now receive full message of length " + header.length);
+                receivingINetworkMessageArray = new byte[header.length];
 			}
 			catch (Exception ex)
 			{
@@ -149,7 +164,7 @@ namespace Multimine
 			}
 			try
 			{
-				sock.GetStream().BeginRead(receivingINetworkMessageArray, 0, receivingINetworkMessageArray.Length, new AsyncCallback(ReceiveNextINetworkMessageEndWrite), sock.GetStream());
+				sock.BeginRead(receivingINetworkMessageArray, 0, receivingINetworkMessageArray.Length, new AsyncCallback(ReceiveNextINetworkMessageEndRead));
 			}
 			catch (Exception ex)
 			{
@@ -158,14 +173,31 @@ namespace Multimine
 			
 		}
 
-		private void ReceiveNextINetworkMessageEndWrite(IAsyncResult result)
+        private void CloseMyConnection()
+        {
+            lock (net)
+            {
+                net.processPendingMessage(new Network.mmpMSG(Network.MMP.mmp_RemoteHostClosedConnection, 0, 0, null, this.playerNo));
+            }
+        }
+
+		private void ReceiveNextINetworkMessageEndRead(IAsyncResult result)
 		{
 			Network.mmpMSG completeMessage = new Network.mmpMSG();
 			try
+            {
+                TcpClientMM myNetworkStream = (TcpClientMM)result.AsyncState;
+				myNetworkStream.EndRead(result);
+            }
+            catch (TcpClientMMException)
+            {
+                CloseMyConnection();
+                return;
+            }
+            
+            try
 			{
-				NetworkStream myNetworkStream = (NetworkStream)result.AsyncState;
-				myNetworkStream.EndWrite(result);
-				//_logDebug("Finished receving body of INetworkMessage from player " + this.playerNo);
+				Logger.Instance.Log(this, Logger.LogLevel.Debug, "Finished receving body of INetworkMessage from player " + this.playerNo, null);
 				completeMessage.data = receivingINetworkMessageArray;
 				completeMessage.mmpHead = receivingMSGType;
 				completeMessage.playerNo = this.playerNo;
@@ -176,7 +208,6 @@ namespace Multimine
 			}
 			try
 			{
-				//net.gc.MyTopForm.NetworkProcessPendingMessage(net, completeMessage, playerNo);
 				lock (net)
 				{
 					net.processPendingMessage(completeMessage);
@@ -187,28 +218,29 @@ namespace Multimine
 				constructErrorMessage("Failed to process network message " + completeMessage.ToString(), ex, null, null, true );
 			}
 
-			ReceiveNextMmpMSG();
+            ReceiveNextMmpMSG();
 		}
 
 		public void queueMessage(Network.MMP head, INetworkMessage message)
 		{
-			//_logDebug("Locking outQueue");
+			Logger.Instance.Log(this, Logger.LogLevel.Debug,"Locking outQueue");
 			lock (outQueue)
 			{
 				try
 				{
-					byte[] headArray = Serialize.StructureToByteArray(new Network.mmpMSG_Header(head));
-					Network.mmpMSG msg = new Network.mmpMSG();
-					msg.mmpHead = head;
 
-					msg.length = headArray.Length;
-
-					byte[] messageArray = null;
+					byte[] messageArray = new byte[] { };
 					if (message != null)
 					{
 						messageArray = Serialize.StructureToByteArray(message);
-						msg.length += messageArray.Length;
 					}
+
+					byte[] headArray = Serialize.DangerousStructureToByteArray(new Network.mmpMSG_Header(head, messageArray.Length));
+					Network.mmpMSG msg = new Network.mmpMSG();
+					msg.mmpHead = head;
+                    Console.WriteLine(System.Threading.Thread.CurrentThread.Name + " Enqueueing packet of length " + messageArray.Length);
+					msg.length = headArray.Length + messageArray.Length;
+
 					msg.bytesTransfered = 0;
 					msg.data = new byte[msg.length];
 					Array.Copy(headArray, 0, msg.data, 0, headArray.Length);
@@ -227,21 +259,22 @@ namespace Multimine
 				if (outQueue.Count == 1)
 					SendData();
 			}
-			//_logDebug("Unlocking outQueue");
+			Logger.Instance.Log(this, Logger.LogLevel.Debug, "Unlocking outQueue");
 		}
 
 		public void SendData()
 		{
 			if (outQueue.Count == 0)
 			{
-				//_logDebug("No more data to send");
+				Logger.Instance.Log(this, Logger.LogLevel.Debug, "No more data to send");
 				return;
 			}
 			Network.mmpMSG msg = outQueue.Peek();
-			//_logDebug("Beginning writing data to MM Socket");
+            Console.WriteLine(System.Threading.Thread.CurrentThread.Name + " writing ... " + msg.length);
+			Logger.Instance.Log(this, Logger.LogLevel.Debug, "Beginning writing data to MM Socket");
 			try
 			{
-				sock.GetStream().BeginWrite(msg.data, 0, msg.length, new AsyncCallback(SendDataEndWrite), sock.GetStream());
+				sock.BeginWrite(msg.data, 0, msg.length, new AsyncCallback(SendDataEndWrite));
 			}
 			catch (Exception ex)
 			{
@@ -251,17 +284,17 @@ namespace Multimine
 
 		private void SendDataEndWrite(IAsyncResult result)
 		{
-			//_logDebug("Ending writing of message to socket");
+			Logger.Instance.Log(this, Logger.LogLevel.Debug,"Ending writing of message to socket");
 			try
 			{
-				NetworkStream myNetworkStream = (NetworkStream)result.AsyncState;
+                TcpClientMM myNetworkStream = (TcpClientMM)result.AsyncState;
 				myNetworkStream.EndWrite(result);
 			}
 			catch (Exception ex)
 			{
 				constructErrorMessage("Could not complete writing data to socket", ex, null, null, true);
 			}
-			//_logDebug("dequeueing message just sent");
+			Logger.Instance.Log(this, Logger.LogLevel.Debug, "dequeueing message just sent");
 			outQueue.Dequeue();
 			SendData();
 		}
@@ -276,7 +309,7 @@ namespace Multimine
 		}
 
 		// last variable should be NULL.
-		public static void constructErrorMessage(string DevelopmentMessage, Exception ex, string ip, int? port, bool throwException)
+		public void constructErrorMessage(string DevelopmentMessage, Exception ex, string ip, int? port, bool throwException)
 		{
 			string errorCodeText = string.Empty;
 
@@ -373,9 +406,10 @@ namespace Multimine
 						break;
 				}
 			}
-			Exception e = new Exception(errorCodeText, se);
-			//_logError("An Error occured in the MM Socket", e);
-			if (throwException) throw e;
+			Exception newEx = new Exception(errorCodeText, se);
+            Logger.Instance.Log(this, Logger.LogLevel.Error, "An Error occured in the MM Socket", newEx);
+			if (throwException)
+                throw newEx;
 		}
 	}
 }

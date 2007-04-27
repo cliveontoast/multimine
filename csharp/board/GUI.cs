@@ -10,7 +10,7 @@ namespace Multimine
 		/** All the mouse actions that a GUI accepts and passes along, they should be pretty self
 		*	explanatory.
 		*/
-		public enum Mouse_Action
+		public enum Mouse_Action : int
 		{
 			ma_mouse_move,
 			ma_left_down,
@@ -131,7 +131,7 @@ namespace Multimine
 			thinShadow = 1;
 			normShadow = 2;
 
-			pTopbar = new Container<Point>(new Point(9,9));
+			pTopbar = new Container<Point>(new Point(9,9 + topForm.MenuHeight));
 
 			spacing = new Container<Point>(new Point(5,7));
 
@@ -210,22 +210,27 @@ namespace Multimine
 
 		public int paint(Graphics g)
 		{
-			//http://msdn.microsoft.com/library/default.asp?url=/library/en-us/dngdi/html/msdn_flicker.asp
-			//
-			//flicker free display tutorial
+			object obj = new object();
+			//if (gcc != null && gcc.net != null && gcc.net.socketMessages != null)
+			//    obj = gcc.net.socketMessages;
+			lock (obj)
+			{
+				//http://msdn.microsoft.com/library/default.asp?url=/library/en-us/dngdi/html/msdn_flicker.asp
+				//
+				//flicker free display tutorial
 
-			//hdc = BeginPaint(hWnd, &ps);
+				//hdc = BeginPaint(hWnd, &ps);
 
-			//if (!adjusted)
-			//{
-			    if (!adjustClientArea(g))
-			    {
+				//if (!adjusted)
+				//{
+				if (!adjustClientArea(g))
+				{
 					gcc.unableToDisplayMinefield();
 					adjusted = true;
 					return 1;
 				}
 				tb.setDisplayCoordinates();
-				
+
 				g.FillRectangle(brush, 0, 0, clientArea.value.X, clientArea.value.Y);
 
 				pen.Width = 1;
@@ -248,10 +253,11 @@ namespace Multimine
 				pen.Width = 3;
 				pen.Color = cLight;
 				g.DrawLine(pen, 1, 0, 1, clientArea.value.Y);
-				g.DrawLine(pen, 0, 1, clientArea.value.X, 1);
+				g.DrawLine(pen, 0, 1 + topForm.MenuHeight, clientArea.value.X, 1 + topForm.MenuHeight);
 				pen.Width = 1;
-			//}
-			return 0;
+				//}
+				return 0;
+			}
 		}
 
 		//public int draw()
@@ -330,17 +336,13 @@ namespace Multimine
 			Graphics g = null;
 			try
 			{
-				g = topForm.GetGraphics();
+				g = Drawer.Instance.GetGraphics(topForm);
 				gcc.mouseEventSmilie(g, sgui.pointInSmilie(p), mouse_action, button_state);
 				gcc.mouseEventMinefield(g, 0, mfgui.getCellFromPoint(q), mouse_action, button_state);
 			}
 			finally
 			{
-				if (g != null)
-				{
-					g.Dispose();
-					g = null;
-				}
+				if (g != null) Drawer.Instance.ReleaseGraphics(topForm);
 			}
 			return true;
 		}
@@ -382,6 +384,7 @@ namespace Multimine
 
 		public bool adjustClientArea(Graphics g){
 			//get the right size of the client area	
+			tb.topLeft.value.Y = 9 + topForm.MenuHeight;
 			int tbmin = tb.getMinWidth();
 			int mfmin = mfgui.fieldSize_plusBorder.value.Width;
 			int minwidth = f<int>.MAX(tbmin, mfmin);
@@ -389,7 +392,7 @@ namespace Multimine
 			tb.size.value.Height = tb.getMinHeight(tb.size.value.Width);
 
 			mf_tl.value.X = pTopbar.value.X;
-			mf_tl.value.Y = pTopbar.value.Y + tb.size.value.Width + spacing.value.Y;
+			mf_tl.value.Y = pTopbar.value.Y + tb.size.value.Height + spacing.value.Y;
 
 			clientArea.value.X = pTopbar.value.X + tb.size.value.Width + spacing.value.X;
 			clientArea.value.Y = pTopbar.value.Y + tb.size.value.Height + spacing.value.Y + mfgui.fieldSize_plusBorder.value.Height + spacing.value.X; //please note that this last spacing.value.X is in fact correct.. and it SHOULD NOT be a Y

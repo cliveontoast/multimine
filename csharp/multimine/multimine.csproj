@@ -63,6 +63,8 @@
       <DesignTime>True</DesignTime>
     </Compile>
     <None Include="App.config" />
+    <None Include="binary\multimine.exe.config" />
+    <None Include="binary\multimine.vshost.exe.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -82,6 +84,18 @@
       <Project>{CC617B0D-497F-4730-BBC0-7EEBF1361C9A}</Project>
       <Name>PlatformSDKWrapper</Name>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="binary\board.dll" />
+    <Content Include="binary\board.pdb" />
+    <Content Include="binary\log4net.dll" />
+    <Content Include="binary\log4net.pdb" />
+    <Content Include="binary\log4net.xml" />
+    <Content Include="binary\multimine.exe" />
+    <Content Include="binary\multimine.pdb" />
+    <Content Include="binary\multimine.vshost.exe" />
+    <Content Include="binary\PlatformSDKWrapper.dll" />
+    <Content Include="binary\PlatformSDKWrapper.pdb" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

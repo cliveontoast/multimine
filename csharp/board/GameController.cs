@@ -343,7 +343,8 @@ namespace Multimine
 		//	return false;
 		//}
 		public abstract void variableChange(int variable, int value);
-
+        protected abstract void addNewPlayer(Color colour, string name, int playerNo);
+        
 		public void addPlayer(Color colour, string name, int playerNo)
 		{
 			players[playerNo].colour = colour;
@@ -352,7 +353,7 @@ namespace Multimine
 			players[playerNo].flags = 0;
 			players[playerNo].score = new Container<int>(0);
 
-			 //tell players about it.
+            addNewPlayer(colour, name, playerNo);
 		}
 
 		public void PlayerHasLeft(int player)

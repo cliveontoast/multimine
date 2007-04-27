@@ -6,7 +6,10 @@ namespace Multimine
 {
 	public interface IChat
 	{
-		double ClientChatText { get; set; }
+		string ClientChatText { get; set; }
+        void AddPlayer(string name, System.Drawing.Color colour);
+        void RemovePlayer(string name);
+        void RenamePlayer(string oldName, string newName);
 		bool ClientChatTextEnabled { get; set; }
 		int GameType { get; set; }
 		bool GameTypeEnabled { get; set; }
@@ -18,11 +21,10 @@ namespace Multimine
 		bool MinefieldMinesEnabled { get; set; }
 		int MinefieldWidth { get; set; }
 		bool MinefieldWidthEnabled { get; set; }
-		double MultiplierOr3BVLabel { get; set; }
-		bool MultiplierOr3BVLabelEnabled { get; set; }
+		string MultiplierOr3BVLabel { get; set; }
 		int PresetSize { get; set; }
 		bool PresetSizeEnabled { get; set; }
-		int ScoreCellMultiplier { get; set; }
+		double ScoreCellMultiplier { get; set; }
 		bool ScoreCellMultiplierEnabled { get; set; }
 		int ScoreEndGameIncorrectFlagPenalty { get; set; }
 		bool ScoreEndGameIncorrectFlagPenaltyEnabled { get; set; }
@@ -38,8 +40,10 @@ namespace Multimine
 		bool ServerPortEnabled { get; set; }
 		bool ServerStartEnabled { get; set; }
 		event EventHandler StartServerClick;
+		event EventHandler StartGameClick;
 		string ServerStartText { get; set; }
 		string StartGameText { get; set; }
 		bool StartGameEnabled { get; set; }
+		string ChatHistoryText { get; set; }
 	}
 }

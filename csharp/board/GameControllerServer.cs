@@ -126,7 +126,7 @@ namespace Multimine
 			{
 				Score.scoreSheet score = new Score.scoreSheet();
 				score.current_player = player;
-				Minefield.mfReturnMessage ret = mf.mouseEvent(player, p, mouse_action, button_state, score);
+				Minefield.mfReturnMessage ret = mf.mouseEvent(g, player, p, mouse_action, button_state, score);
 
 				players[score.current_player].score.value += score.cp_score;
 				players[score.previous_player].score.value += score.pp_score;
@@ -200,12 +200,11 @@ namespace Multimine
 	/** does client side stuff when adding the player
 	*	
 	*/
-		public void addPlayer(Color colour, string name, short playerNo)
+		protected override void addNewPlayer(Color colour, string name, int playerNo)
 		{
-			base.addPlayer(colour, name, playerNo);
 			Network.mmpMSG_client_details msg = new Network.mmpMSG_client_details();
 
-			msg.name = players[playerNo].name[0];
+			msg.name = players[playerNo].name;
 			msg.colour = players[playerNo].colour;
 			msg.playerNo = players[playerNo].playerNo;
 
@@ -218,7 +217,7 @@ namespace Multimine
 				if (players[i].playerNo == i && i != playerNo)
 				{
 					msg1.colour = players[i].colour;
-					msg1.name = players[i].name[0];
+					msg1.name = players[i].name;
 					msg1.playerNo = players[i].playerNo;
 					net.sendMessage(playerNo, Network.MMP.mmp_server_send_another_client, msg1);
 				}
@@ -228,7 +227,7 @@ namespace Multimine
 		public void sendServerDetails(int playerNo){
 			Network.mmpMSG_server_details msg1 = new Network.mmpMSG_server_details();
 			// todo fix me
-			msg1.serverTitle = serverTitle[0];
+			msg1.serverTitle = serverTitle;
 			msg1.port = net.listener.listeningPort;
 			msg1.combo_size = TopForm.PresetSize;
 			msg1.combo_game_type = TopForm.GameType;
@@ -251,7 +250,7 @@ namespace Multimine
 
 			Network.mmpMSG_server_broadcast_client_name msg = new Network.mmpMSG_server_broadcast_client_name();
 			msg.player = player;
-			msg.name = name[0];
+			msg.name = name;
 			net.broadcastMessage(Network.MMP.mmp_server_broadcast_client_name, msg);
 		}
 
@@ -294,8 +293,8 @@ namespace Multimine
 			Score.PreviousPlayerIncorrectlyFlaggedCellDeduction = TopForm.ScorePreviousPlayerFlagPenalty;
 			Score.RevealedBombCell = TopForm.ScoreRevealMine;
 
-			Score.PointsForNeighboursMultiplier = TopForm.ScoreCellMultiplier;
-			Score.ThreeBeeVee = (int)Score.PointsForNeighboursMultiplier;
+			Score.PointsForNeighboursMultiplier =(int)Score.PointsForNeighboursMultiplier;
+			Score.ThreeBeeVee =  (int)TopForm.ScoreCellMultiplier;
 			
 			bool begin = base.beginNewGame(msg.width, msg.height, msg.mines, msg.seed, msg.game_type);
 
