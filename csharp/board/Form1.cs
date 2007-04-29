@@ -33,7 +33,7 @@ namespace multimine
 
             // Double Buffering
             Application.ApplicationExit += new EventHandler(MemoryCleanup);
-            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint, true);
+            SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
 
             GraphicManager = BufferedGraphicsManager.Current;
             GraphicManager.MaximumBuffer = new Size(this.Width + 1, this.Height + 1);
@@ -57,6 +57,8 @@ namespace multimine
 			this.MouseDown += new MouseEventHandler(Form1_MouseDown);
 			this.MouseUp += new MouseEventHandler(Form1_MouseUp);
 			this.MouseMove += new MouseEventHandler(Form1_MouseMove);
+
+
 
         }
 
@@ -233,7 +235,7 @@ namespace multimine
 			}
 			finally
 			{
-				if (g != null) Drawer.Instance.UnSetGraphics(this, ManagedBackBuffer);
+				if (g != null) Drawer.Instance.UnSetGraphics(this, ManagedBackBuffer.Graphics);
 			}
 		}
 
@@ -333,29 +335,6 @@ namespace multimine
 		}
 		public void LeaveServer() { }
 
-		public void EndServer()
-		{
-			//Chat
-			chatForm.ChatControl.ServerStartText = "Start Server";
-			chatForm.ChatControl.ServerNameEnabled = true;
-			chatForm.ChatControl.ServerPortEnabled = true;
-			
-			chatForm.ChatControl.ClientChatTextEnabled = false;
-			chatForm.ChatControl.PresetSizeEnabled = false;
-			chatForm.ChatControl.GameTypeEnabled = false;
-			chatForm.ChatControl.StartGameEnabled = false;
-
-			chatForm.ChatControl.MinefieldMinesEnabled = false;
-			chatForm.ChatControl.MinefieldHeightEnabled = false;
-			chatForm.ChatControl.MinefieldWidthEnabled = false;
-
-			chatForm.ChatControl.ScoreEndGameIncorrectFlagPenaltyEnabled = false;
-			chatForm.ChatControl.ScoreFlaggedCellEnabled = false;
-			chatForm.ChatControl.ScorePreviousPlayerFlagPenaltyEnabled = false;
-			chatForm.ChatControl.ScoreRevealMineEnabled = false;
-			chatForm.ChatControl.ScoreCellMultiplierEnabled = false;
-			
-		}
 
 		public void ServerInitialiseChatDialog()
 		{
@@ -396,6 +375,14 @@ namespace multimine
 			chatForm.ChatControl.ScorePreviousPlayerFlagPenalty = MiningConstants.DEFAULT_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY;
 			chatForm.ChatControl.ScoreRevealMine = MiningConstants.DEFAULT_REVEAL_MINE;
 			chatForm.ChatControl.ScoreCellMultiplier = MiningConstants.DEFAULT_MULTIPLIER;
+
+			SetMenuItems(false);
+		}
+
+		public void SetMenuItems(bool enabled)
+		{
+			joinServerToolStripMenuItem.Enabled = enabled;
+			createServerToolStripMenuItem.Enabled = enabled;
 		}
 
 		public void ApplyComboGameTypeChange(bool disableScoringTextboxes)
@@ -419,7 +406,7 @@ namespace multimine
 			
 			chatForm.ChatControl.GameTypeEnabled = false;
 			chatForm.ChatControl.PresetSizeEnabled = false;
-			chatForm.ChatControl.StartGameEnabled = true;
+			chatForm.ChatControl.StartGameEnabled = false;
 			chatForm.ChatControl.MinefieldMinesEnabled = false;
 			chatForm.ChatControl.MinefieldHeightEnabled = false;
 			chatForm.ChatControl.MinefieldWidthEnabled = false;
@@ -479,9 +466,13 @@ namespace multimine
 			this.Enabled = true;
 		}
 
+		private delegate void InvokeGameOffClient();
 		public void GameOffClient()
 		{
-			chatForm.ChatControl.StartGameText = "Game Off";
+			if (this.InvokeRequired)
+				this.Invoke(new InvokeGameOffClient(GameOffClient));
+			else
+				chatForm.ChatControl.StartGameText = "Game Off";
 		}
 
 		public void ClientChatTextSent()
@@ -506,20 +497,48 @@ namespace multimine
 			    chatForm.ChatControl.ChatHistoryText += introduction;
 		}
 
-		public void VariableChange(int tabIndex, int newValue)
+		private delegate void InvokeVariableChange(GameVariable variable, int newValue);
+		public void VariableChange(GameVariable variable, int newValue)
 		{
-			System.Diagnostics.Debugger.Break();
-			// change "this" to the control that contains the controls
-			foreach (Control control in this.Controls)
+			if (this.InvokeRequired)
+				this.Invoke(new InvokeVariableChange(VariableChange), variable, newValue);
+			else
 			{
-				if (control.TabIndex == tabIndex)
+				switch (variable)
 				{
-					if (control.GetType() == typeof(TextBox))
-						control.Text = newValue.ToString();
-					else if (control.GetType() == typeof(ComboBox))
-						((ComboBox)control).SelectedIndex = newValue;
-					else
-						throw new Exception("Not handled control type " + control.GetType().FullName);
+					case GameVariable.GameType:
+						chatForm.ChatControl.GameType = newValue;
+						break;
+					case GameVariable.MinefieldHeight:
+						chatForm.ChatControl.MinefieldHeight = newValue;
+						break;
+					case GameVariable.MinefieldMines:
+						chatForm.ChatControl.MinefieldMines = newValue;
+						break;
+					case GameVariable.MinefieldSize:
+						chatForm.ChatControl.PresetSize = newValue;
+						break;
+					case GameVariable.MinefieldWidth:
+						chatForm.ChatControl.MinefieldWidth = newValue;
+						break;
+					case GameVariable.ScoreCellMultiplier:
+						chatForm.ChatControl.ScoreCellMultiplier = newValue;
+						break;
+					case GameVariable.ScoreEndGameIncorrectFlagPenalty:
+						chatForm.ChatControl.ScoreEndGameIncorrectFlagPenalty = newValue;
+						break;
+					case GameVariable.ScoreFlaggedCell:
+						chatForm.ChatControl.ScoreFlaggedCell = newValue;
+						break;
+					case GameVariable.ScorePreviousPlayerFlagPenalty:
+						chatForm.ChatControl.ScorePreviousPlayerFlagPenalty = newValue;
+						break;
+					case GameVariable.ScoreRevealMine:
+						chatForm.ChatControl.ScoreRevealMine = newValue;
+						break;
+
+					default:
+						throw new Exception("There was a variable " + variable.ToString() + " has not been catered for");
 				}
 			}
 		}
@@ -677,7 +696,31 @@ namespace multimine
 
 			chatForm.ChatControl.StartServerClick += new EventHandler(ChatControl_StartServerClick);
 			chatForm.ChatControl.StartGameClick += new EventHandler(ChatControl_StartGameClick);
+			
+			LoadComboBoxes();
+			
 			chatForm.Show();
+		}
+
+		private void LoadComboBoxes()
+		{
+			if (gcs != null)
+			{
+				chatForm.ChatControl.GameTypeChange += new EventHandler(ChatControl_GameTypeChange);
+				chatForm.ChatControl.MinefieldTypeChange += new EventHandler(ChatControl_MinefieldTypeChange);
+			}
+			chatForm.ChatControl.LoadGameTypes(GameController.gameTypes);
+			chatForm.ChatControl.LoadMinefieldSizeTypes(GameController.minefieldSize);
+		}
+
+		void ChatControl_MinefieldTypeChange(object sender, EventArgs e)
+		{
+			Server_MinefieldTypeChange();
+		}
+
+		void ChatControl_GameTypeChange(object sender, EventArgs e)
+		{
+			Server_GameTypeChange();
 		}
 
 		void ChatControl_StartGameClick(object sender, EventArgs e)
@@ -687,7 +730,20 @@ namespace multimine
 
 		private void ChatControl_StartServerClick(object sender, EventArgs e)
 		{
-			Server_StartServer();
+			if (gcs == null)
+				Server_StartServer();
+			else
+				Server_StopServer();
+		}
+
+		public void Server_MinefieldTypeChange()
+		{
+			gcs.comboSizeChange(chatForm.ChatControl.PresetSize);
+		}
+
+		public void Server_GameTypeChange()
+		{
+			gcs.comboGameTypeChange(chatForm.ChatControl.GameType);
 		}
 
 		public void Server_StartServer()
@@ -708,6 +764,14 @@ namespace multimine
 			}
 
 			gcs.postloadSettings();
+		}
+
+		public void Server_StopServer()
+		{
+			gcs.closeServer();
+
+			SetMenuItems(true);
+			gcs = null;
 		}
 
 		public void Server_StartGame()

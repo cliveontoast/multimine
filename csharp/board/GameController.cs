@@ -342,7 +342,7 @@ namespace Multimine
 		//{
 		//	return false;
 		//}
-		public abstract void variableChange(int variable, int value);
+		public abstract void variableChange(GameVariable variable, int value);
         protected abstract void addNewPlayer(Color colour, string name, int playerNo);
         
 		public void addPlayer(Color colour, string name, int playerNo)

@@ -19,13 +19,6 @@ namespace Multimine
 				ms.Read(output, 0, (int)ms.Length);
 				return output;
 			}
-
-			public static void ByteArrayToStructure(byte[] bytearray, ref object obj)
-			{
-				System.IO.MemoryStream ms = new System.IO.MemoryStream(bytearray);
-				Clifton.Tools.Data.RawDeserializer d = new Clifton.Tools.Data.RawDeserializer(ms);
-				obj = d.Deserialize(obj.GetType());
-			}
 		}
 
 		private class CF
@@ -39,13 +32,6 @@ namespace Multimine
 				ms.Position = 0;
 				ms.Read(output, 0, (int)ms.Length);
 				return output;
-			}
-
-			public static void ByteArrayToStructure(byte[] bytearray, ref object obj)
-			{
-				System.IO.MemoryStream ms = new System.IO.MemoryStream(bytearray);
-                CompactFormatter.CompactFormatter d = new CompactFormatter.CompactFormatter(CompactFormatter.CFormatterMode.EXACTASSEMBLY);
-				obj = d.Deserialize(ms);
 			}
 		}
 
@@ -72,52 +58,77 @@ namespace Multimine
 					throw;
 				}
 			}
-
-			public static void ByteArrayToStructure(byte[] bytearray, ref object obj)
-			{
-				try
-				{
-					obj = InnerSerialize.ByteArray2Structure(bytearray, obj.GetType());
-				}
-				catch (Exception ex)
-				{
-					string dum = ex.Message;
-					throw;
-				}
-			}
 		}
 
 		public static byte[] StructureToByteArray(object obj)
 		{
             return Raw.StructureToByteArray(obj);
 		}
-		public static void ByteArrayToStructure(byte[] bytearray, ref object obj)
-		{
-            Raw.ByteArrayToStructure(bytearray, ref obj);
-		}
-
+		
 		public static byte[] DangerousStructureToByteArray(object obj)
 		{
 			return Marshal.StructureToByteArray(obj);
 		}
-		public static void DangerousByteArrayToStructure(byte[] bytearray, ref object obj)
+	}
+	public class Deserialize<T>
+	{
+		private class Raw
 		{
-			Marshal.ByteArrayToStructure(bytearray, ref obj);
+			public static T ByteArrayToStructure(byte[] bytearray)
+			{
+				System.IO.MemoryStream ms = new System.IO.MemoryStream(bytearray);
+				Clifton.Tools.Data.RawDeserializer d = new Clifton.Tools.Data.RawDeserializer(ms);
+				return (T)d.Deserialize(typeof(T));
+			}
+		}
+
+		private class CF
+		{
+			public static void ByteArrayToStructure(byte[] bytearray, ref object obj)
+			{
+				System.IO.MemoryStream ms = new System.IO.MemoryStream(bytearray);
+				CompactFormatter.CompactFormatter d = new CompactFormatter.CompactFormatter(CompactFormatter.CFormatterMode.EXACTASSEMBLY);
+				obj = d.Deserialize(ms);
+			}
 		}
 		
+		private class MarshalBytes
+		{
+			public static T ByteArrayToStructure(byte[] bytearray)
+			{
+				T t = System.Activator.CreateInstance<T>();
+				int len = Marshal.SizeOf(t);
+				IntPtr i = Marshal.AllocHGlobal(len);
+				Marshal.Copy(bytearray, 0, i, len);
+				t = (T)Marshal.PtrToStructure(i, typeof(T));
+				Marshal.FreeHGlobal(i);
+				return t;
+			}
+
+			public static T ByteArray2Structure(byte[] byteArray)
+			{
+				GCHandle gch = GCHandle.Alloc(byteArray, GCHandleType.Pinned);
+				try
+				{
+					T obj = (T)Marshal.PtrToStructure(gch.AddrOfPinnedObject(), typeof(T));
+					return obj;
+				}
+				finally
+				{
+					gch.Free();
+				}
+			}
+		}
+
+		public static T ByteArrayToStructure(byte[] byteArray)
+		{
+			return Raw.ByteArrayToStructure(byteArray);
+		}
+
+		public static T DangerousByteArrayToStructure(byte[] byteArray)
+		{
+			return MarshalBytes.ByteArrayToStructure(byteArray);
+		}
 	}
-	//public class Serialize<T>
-	//{
-	//    public static T ByteArrayToStructure(byte[] bytearray)
-	//    {
-	//        T t = System.Activator.CreateInstance<T>();
-	//        int len = Marshal.SizeOf(t);
-	//        IntPtr i = Marshal.AllocHGlobal(len);
-	//        Marshal.Copy(bytearray, 0, i, len);
-	//        t = (T)Marshal.PtrToStructure(i, typeof(T));
-	//        Marshal.FreeHGlobal(i);
-	//        return t;
-	//    }
-	//}
 	
 }

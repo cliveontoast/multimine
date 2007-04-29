@@ -29,7 +29,10 @@ namespace Multimine
 
 		public void Destruct_ListeningSocket()
 		{
+			if (sock == null) return;
+
 			sock.Stop();
+			sock = null;
 		}
 
 		public void Bind(int port)
@@ -45,8 +48,10 @@ namespace Multimine
 		// Process the client connection.
 		public void DoAcceptTcpClientCallback(IAsyncResult ar)
 		{
+			if (n.listener != null) return; // the network is being closed down
+
 			TcpListener listener = (TcpListener)ar.AsyncState;
-			TcpClientMM client = new TcpClientMM(listener, ar);
+			TcpClientMMSync client = new TcpClientMMSync(listener, ar);
 			n.addMMPSocket(client);
 			Listen();
 		}

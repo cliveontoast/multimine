@@ -64,6 +64,7 @@
       <DependentUpon>ClientWaitingForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Drawer.cs" />
+    <Compile Include="GameVariable.cs" />
     <Compile Include="IChat.cs" />
     <Compile Include="Dialog\JoinServerControl.cs">
       <SubType>UserControl</SubType>
@@ -117,15 +118,16 @@
     <Compile Include="Smilie.cs" />
     <Compile Include="SmilieGUI.cs" />
     <Compile Include="SysCalls.cs" />
-    <Compile Include="TcpClientMM.cs" />
+    <Compile Include="TcpClientMMAsync.cs" />
+    <Compile Include="TcpClientMMSync.cs" />
     <Compile Include="TopBar.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\CompactFormatter-1.0.0\src\CompactFormatter.csproj">
+    <ProjectReference Include="..\CompactFormatter\CompactFormatter.csproj">
       <Project>{6F873B2F-21A4-4C98-A107-5C42227B892F}</Project>
       <Name>CompactFormatter</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\RawSerializer\Clifton.Tools.Data.csproj">
+    <ProjectReference Include="..\Clifton.Tools.Data.csproj">
       <Project>{D278589A-31A5-448B-9510-50DBC265DCB6}</Project>
       <Name>Clifton.Tools.Data</Name>
     </ProjectReference>

@@ -45,7 +45,7 @@ namespace Multimine
 				}
 				Graphics g = null;
 				if (form.InvokeRequired)
-					g = (Graphics)form.Invoke(new InvokeGetGraphics(GetGraphics));
+					g = (Graphics)form.Invoke(new InvokeGetGraphics(GetGraphics), form);
 				else
 					g = Graphics.FromHwnd(form.Handle);
 

@@ -13,10 +13,25 @@ namespace Multimine
 
 		public event EventHandler StartServerClick;
 		public event EventHandler StartGameClick;
+		public event EventHandler MinefieldTypeChange;
+		public event EventHandler GameTypeChange;
 
 		public ChatControl()
 		{
 			InitializeComponent();
+
+			cboGameStyle.SelectedIndexChanged += new EventHandler(cboGameStyle_SelectedIndexChanged);
+			cboMinefieldSize.SelectedIndexChanged += new EventHandler(cboMinefieldSize_SelectedIndexChanged);
+		}
+
+		void cboMinefieldSize_SelectedIndexChanged(object sender, EventArgs e)
+		{
+			MinefieldTypeChange(sender, e);
+		}
+
+		void cboGameStyle_SelectedIndexChanged(object sender, EventArgs e)
+		{
+			GameTypeChange(sender, e);
 		}
 
 		public bool ServerNameEnabled
@@ -250,6 +265,15 @@ namespace Multimine
             lstPlayers.Items.RemoveAt(position);
             lstPlayers.Items.Insert(position, newName);
         }
-		
+
+		public void LoadGameTypes(string[] gameTypes)
+		{
+			cboGameStyle.Items.AddRange(gameTypes);
+		}
+
+		public void LoadMinefieldSizeTypes(string[] minefieldTypes)
+		{
+			cboMinefieldSize.Items.AddRange(minefieldTypes);
+		}
 	}
 }
