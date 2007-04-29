@@ -52,9 +52,7 @@ namespace Multimine
 		}
 
 		~GameControllerServer(){
-			clientHashReplies = null;
-			net = null;
-			TopForm.EndServer();
+			closeServer();
 		}
 
 		public override void initChatDialog()
@@ -62,7 +60,7 @@ namespace Multimine
 			TopForm.ServerInitialiseChatDialog();
 		}
 
-		public override void variableChange(int variable, int value){
+		public override void variableChange(GameVariable variable, int value){
 			Network.mmpMSG_server_variable_change msg = new Network.mmpMSG_server_variable_change();
 			msg.variable = variable;
 			msg.value = value;
@@ -113,6 +111,7 @@ namespace Multimine
 						break;
 					}
 			}
+			variableChange(GameVariable.GameType, selectedGameType);
 
 			TopForm.ApplyComboGameTypeChange(disableScoringTextboxes);
 		}
@@ -276,7 +275,14 @@ namespace Multimine
 		public void closeServer(){
 			if (!endGame)
 				CARGameOff();
-			TopForm.CloseServer();	
+			
+			clientHashReplies = null;
+			if (net != null)
+			{
+				net.DestroyNetwork();
+				net = null;
+				TopForm.CloseServer();
+			}
 		}
 
 		public void beginNewGame(){

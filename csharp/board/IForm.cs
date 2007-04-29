@@ -34,7 +34,6 @@ namespace Multimine
 		int ScorePreviousPlayerFlagPenalty { get; set; }
 		int ScoreFlaggedCell { get; set; }
 		int ScoreRevealMine { get; set; }
-		void EndServer();
 		void ServerInitialiseChatDialog();
 		void PostLoadSettings();
 		string MultiplierOr3BVLabel { get; set; }
@@ -50,11 +49,11 @@ namespace Multimine
 		string ClientChatText { get; }
 		void ClientChatTextSent();
 		int ClientChatTextLength { get; }
-		void VariableChange(int tabNumber, int value);
+		void VariableChange(GameVariable variable, int value);
 		void AppendChatMessage(string textToAppend);
 		//void NetworkProcessPendingMessage(Network net, Network.mmpMSG head, int player);
 		int MenuHeight { get; }
-		object Invoke(Delegate method);
+		object Invoke(Delegate method, params object[] arguments);
 		IntPtr Handle { get; }
 		bool InvokeRequired { get; }
 	}

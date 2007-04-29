@@ -73,7 +73,7 @@ namespace Multimine
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
         public struct mmpMSG_server_variable_change : INetworkMessage
 		{
-			public int variable;
+			public GameVariable variable;
 			public int value;
 		}
 
@@ -222,7 +222,7 @@ namespace Multimine
 		public enum MMP : int
 		{
 			// multimine protocol _ server/client sends message _ message type
-
+			aNothing = 0,
 			// denys the client into the game
 			mmp_server_deny_new_client,
 			// server requests client information to add player

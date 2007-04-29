@@ -33,6 +33,7 @@ namespace Multimine.Dialog
 			// 
 			// chatControl1
 			// 
+			this.chatControl1.ChatHistoryText = "";
 			this.chatControl1.ClientChatText = "";
 			this.chatControl1.ClientChatTextEnabled = false;
 			this.chatControl1.Dock = System.Windows.Forms.DockStyle.Fill;

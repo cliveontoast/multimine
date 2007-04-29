@@ -705,7 +705,7 @@ namespace Multimine
 			}
 		}
 
-		public override void variableChange(int variable, int value)
+		public override void variableChange(GameVariable variable, int value)
 		{
 			gui.topForm.VariableChange(variable, value);
 		}

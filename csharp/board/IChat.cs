@@ -6,6 +6,12 @@ namespace Multimine
 {
 	public interface IChat
 	{
+
+		event EventHandler StartServerClick;
+		event EventHandler StartGameClick;
+		event EventHandler MinefieldTypeChange;
+		event EventHandler GameTypeChange;
+
 		string ClientChatText { get; set; }
         void AddPlayer(string name, System.Drawing.Color colour);
         void RemovePlayer(string name);
@@ -39,11 +45,12 @@ namespace Multimine
 		int ServerPort { get; set; }
 		bool ServerPortEnabled { get; set; }
 		bool ServerStartEnabled { get; set; }
-		event EventHandler StartServerClick;
-		event EventHandler StartGameClick;
+
 		string ServerStartText { get; set; }
 		string StartGameText { get; set; }
 		bool StartGameEnabled { get; set; }
 		string ChatHistoryText { get; set; }
+		void LoadGameTypes(string[] gameTypes);
+		void LoadMinefieldSizeTypes(string[] minefieldTypes);
 	}
 }

@@ -167,6 +167,12 @@ order, in `csharp/`. The C++ code stays in `src/` as version 27.
   class (`TcpClientMM.cs`), the network structs in their own
   `NetworkStructures` project, the C++/CLI `Structs` project back in the
   solution, and a client waiting dialog.
+- **29 Apr 2007** (`archives/csharp/multimine.ace`, dated 3 May 2007 but
+  its newest file is from 29 Apr): the TCP client is split into synchronous
+  and asynchronous versions (`TcpClientMMSync.cs`, `TcpClientMMAsync.cs`),
+  game variables are added (`GameVariable.cs`), and the Windows Forms
+  project moves to the top of the solution folder. Serialisation now uses
+  the third-party CompactFormatter and RawSerializer libraries.
 
 ## Copies from the 2003 websites
 

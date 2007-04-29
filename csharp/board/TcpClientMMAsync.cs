@@ -11,7 +11,7 @@ namespace Multimine
         : base(message, innerException){}
     }
 
-    public class TcpClientMM
+    public class TcpClientMMAsync
     {
         private object _ASyncReadTakingPlace = new object();
         private bool __ASyncReadTakingPlace;
@@ -39,13 +39,13 @@ namespace Multimine
             set { _TcpClient = value; }
         }
 
-        public TcpClientMM(AddressFamily family)
+        public TcpClientMMAsync(AddressFamily family)
         {
             RealTcpClient = new System.Net.Sockets.TcpClient(family);
         }
 
         
-        public TcpClientMM(TcpListener OnAcceptCallBack, IAsyncResult ar)
+        public TcpClientMMAsync(TcpListener OnAcceptCallBack, IAsyncResult ar)
         {
             RealTcpClient = OnAcceptCallBack.EndAcceptTcpClient(ar);
         }
@@ -86,6 +86,7 @@ namespace Multimine
                     Logger.Instance.Log(this, Logger.LogLevel.Warning, msg);
                     if (ex.Message == "Unable to read data from the transport connection: An existing connection was forcibly closed by the remote host.")
                         throw new TcpClientMMException(msg, ex);
+					throw;
                 }
                 ASyncReadTakingPlace = false;
             }
