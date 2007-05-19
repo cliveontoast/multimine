@@ -173,6 +173,9 @@ order, in `csharp/`. The C++ code stays in `src/` as version 27.
   game variables are added (`GameVariable.cs`), and the Windows Forms
   project moves to the top of the solution folder. Serialisation now uses
   the third-party CompactFormatter and RawSerializer libraries.
+- **20 May 2007** (folder `multimine.vs2005.15-dec-2007`, whose name is
+  the date it was copied): small changes to drawing (`Drawer.cs`),
+  `MMPSocket.cs` and the solution and project files.
 
 ## Copies from the 2003 websites
 
