@@ -127,13 +127,13 @@
       <Project>{6F873B2F-21A4-4C98-A107-5C42227B892F}</Project>
       <Name>CompactFormatter</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Clifton.Tools.Data.csproj">
-      <Project>{D278589A-31A5-448B-9510-50DBC265DCB6}</Project>
-      <Name>Clifton.Tools.Data</Name>
-    </ProjectReference>
     <ProjectReference Include="..\PlatformSDKWrapper\PlatformSDKWrapper.csproj">
       <Project>{CC617B0D-497F-4730-BBC0-7EEBF1361C9A}</Project>
       <Name>PlatformSDKWrapper</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\RawSerializer\Clifton.Tools.Data.csproj">
+      <Project>{D278589A-31A5-448B-9510-50DBC265DCB6}</Project>
+      <Name>Clifton.Tools.Data</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

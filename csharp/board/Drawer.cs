@@ -45,9 +45,19 @@ namespace Multimine
 				}
 				Graphics g = null;
 				if (form.InvokeRequired)
-					g = (Graphics)form.Invoke(new InvokeGetGraphics(GetGraphics), form);
+				{
+					InvokeGetGraphics invokeGetGraphics = new InvokeGetGraphics(GetGraphics);
+					if (invokeGetGraphics == null)
+						throw new Exception("couldn't get invoke graphics object");
+					object invokedG = form.Invoke(invokeGetGraphics, form);
+					if (invokedG == null)
+						throw new Exception("Invoked graphics didn't get the graphics");
+					g = (Graphics)invokedG;
+				}
 				else
+				{
 					g = Graphics.FromHwnd(form.Handle);
+				}
 
 				return SetGraphics(form, g);
 			}

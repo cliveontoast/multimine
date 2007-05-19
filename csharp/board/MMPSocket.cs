@@ -167,6 +167,7 @@ namespace Multimine
 				}
 				else
 				{
+					constructErrorMessage("Another Server Exception", ex, null, null, true);
 				}
 			}
 		}
