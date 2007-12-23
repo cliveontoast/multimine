@@ -7,22 +7,25 @@ namespace multimine
 {
     static class Program
     {
+		private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+
 		/// <summary>
         /// The main entry point for the application.
         /// </summary>
         [STAThread]
         static void Main()
         {
-			Logger.Instance.Log(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType, Logger.LogLevel.Info,"starting Multimine", null);
+			log.Info("Starting multimine");
 			try
 			{
+				Console.WriteLine("pants");
 				Application.EnableVisualStyles();
 				Application.SetCompatibleTextRenderingDefault(false);
 				Application.Run(new Form1());
 			}
 			catch (Exception ex)
 			{
-                Logger.Instance.Log(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType, Logger.LogLevel.Fatal, "Multimine crashed.", ex);
+                log.Fatal("Multimine crashed", ex);
 			}
 			
         }

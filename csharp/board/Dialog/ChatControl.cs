@@ -1,12 +1,8 @@
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Drawing;
-using System.Data;
-using System.Text;
 using System.Windows.Forms;
 
-namespace Multimine
+namespace Multimine.Dialog
 {
 	public partial class ChatControl : UserControl, Multimine.IChat
 	{
@@ -16,22 +12,87 @@ namespace Multimine
 		public event EventHandler MinefieldTypeChange;
 		public event EventHandler GameTypeChange;
 
+		public event EventHandler MinefieldHeightChanged;
+		public event EventHandler MinefieldMinesChanged;
+		public event EventHandler MinefieldWidthChanged;
+		
+		public event EventHandler ScoreCellMultiplierChanged;
+		public event EventHandler ScoreEndGameIncorrectFlagPenaltyChanged;
+		public event EventHandler ScoreFlaggedCellChanged;
+		public event EventHandler ScorePreviousPlayerFlagPenaltyChanged;
+		public event EventHandler ScoreRevealMineChanged;
+
 		public ChatControl()
 		{
 			InitializeComponent();
 
-			cboGameStyle.SelectedIndexChanged += new EventHandler(cboGameStyle_SelectedIndexChanged);
-			cboMinefieldSize.SelectedIndexChanged += new EventHandler(cboMinefieldSize_SelectedIndexChanged);
+			cboGameStyle.SelectedIndexChanged += cboGameStyle_SelectedIndexChanged;
+			cboMinefieldSize.SelectedIndexChanged += cboMinefieldSize_SelectedIndexChanged;
+
+			txtMinefieldHeight.TextChanged += txtMinefieldHeight_TextChanged;
+			txtMinefieldWidth.TextChanged += txtMinefieldWidth_TextChanged;
+			txtNumberOfMines.TextChanged += txtNumberOfMines_TextChanged;
+			txtScoreCellMultiplier.TextChanged += txtScoreCellMultiplier_TextChanged;
+			txtScoreEndGameIncorrectFlagPenalty.TextChanged += txtScoreEndGameIncorrectFlagPenalty_TextChanged;
+			txtScoreFlaggedCell.TextChanged += txtScoreFlaggedCell_TextChanged;
+			txtScorePreviousPlayerFlagPenalty.TextChanged += txtScorePreviousPlayerFlagPenalty_TextChanged;
+			txtScoreRevealMine.TextChanged += txtScoreRevealMine_TextChanged;
+		}
+
+		void txtScoreRevealMine_TextChanged(object sender, EventArgs e)
+		{
+			FireEvent(ScoreRevealMineChanged, e);
+		}
+
+		void txtScorePreviousPlayerFlagPenalty_TextChanged(object sender, EventArgs e)
+		{
+			FireEvent(ScorePreviousPlayerFlagPenaltyChanged, e);
+		}
+
+		void txtScoreFlaggedCell_TextChanged(object sender, EventArgs e)
+		{
+			FireEvent(ScoreFlaggedCellChanged, e);
+		}
+
+		void txtScoreEndGameIncorrectFlagPenalty_TextChanged(object sender, EventArgs e)
+		{
+			FireEvent(ScoreEndGameIncorrectFlagPenaltyChanged, e);
+		}
+
+		void txtScoreCellMultiplier_TextChanged(object sender, EventArgs e)
+		{
+			FireEvent(ScoreCellMultiplierChanged, e);
+		}
+
+		void txtNumberOfMines_TextChanged(object sender, EventArgs e)
+		{
+			FireEvent(MinefieldMinesChanged, e);
+		}
+
+		void txtMinefieldWidth_TextChanged(object sender, EventArgs e)
+		{
+			FireEvent(MinefieldWidthChanged, e);
+		}
+
+		void txtMinefieldHeight_TextChanged(object sender, EventArgs e)
+		{
+			FireEvent(MinefieldHeightChanged, e);
+		}
+
+		private void FireEvent(EventHandler handler, EventArgs args)
+		{
+			if (handler != null)
+				handler(this, args);
 		}
 
 		void cboMinefieldSize_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			MinefieldTypeChange(sender, e);
+			FireEvent(MinefieldTypeChange, e);
 		}
 
 		void cboGameStyle_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			GameTypeChange(sender, e);
+			FireEvent(GameTypeChange, e);
 		}
 
 		public bool ServerNameEnabled
@@ -128,9 +189,44 @@ namespace Multimine
 		public int MinefieldHeight
 		{
 			get { return txtMinefieldHeight.TextLength == 0 ? -1 : Convert.ToInt32(txtMinefieldHeight.Text); }
-			set { txtMinefieldHeight.Text = value.ToString(); }
+			set
+			{
+				ChangeTextboxValue(txtMinefieldHeight, value, MinefieldHeightChanged);
+			}
 		}
 
+		private void ChangeTextboxValue(TextBox box, int value, EventHandler fireOnChange)
+		{
+			int currentValue = -2;
+			try
+			{
+				currentValue = Convert.ToInt32(box.Text);	
+			}
+			catch (Exception ex)
+			{
+			}
+			if (currentValue != value)
+			{
+				box.Text = value.ToString();
+				FireEvent(fireOnChange, new EventArgs());
+			}	
+		}
+		private void ChangeTextboxValue(TextBox box, decimal value, EventHandler fireOnChange)
+		{
+			decimal currentValue = -2;
+			try
+			{
+				currentValue = Convert.ToDecimal(box.Text);
+			}
+			catch (Exception ex)
+			{
+			}
+			if (currentValue != value)
+			{
+				txtMinefieldHeight.Text = value.ToString();
+				FireEvent(fireOnChange, new EventArgs());
+			}
+		}
 		public bool MinefieldWidthEnabled
 		{
 			get { return txtMinefieldWidth.Enabled; }
@@ -140,7 +236,10 @@ namespace Multimine
 		public int MinefieldWidth
 		{
 			get { return txtMinefieldWidth.TextLength == 0 ? -1 : Convert.ToInt32(txtMinefieldWidth.Text); }
-			set { txtMinefieldWidth.Text = value.ToString(); }
+			set
+			{
+				ChangeTextboxValue(txtMinefieldWidth, value, MinefieldWidthChanged);
+			}
 		}
 
 		public bool MinefieldMinesEnabled
@@ -152,67 +251,91 @@ namespace Multimine
 		public int MinefieldMines
 		{
 			get { return txtNumberOfMines.TextLength == 0 ? -1 : Convert.ToInt32(txtNumberOfMines.Text); }
-			set { txtNumberOfMines.Text = value.ToString(); }
+			set
+			{
+				ChangeTextboxValue(txtNumberOfMines, value, MinefieldMinesChanged);
+			}
 		}
 
 		public bool ScoreCellMultiplierEnabled
 		{
-			get { return txtMultiplierMines.Enabled; }
-			set { txtMultiplierMines.Enabled = value; }
+			get { return txtScoreCellMultiplier.Enabled; }
+			set { txtScoreCellMultiplier.Enabled = value; }
 		}
 
-		public double ScoreCellMultiplier
+		public decimal ScoreCellMultiplier
 		{
-			get { return txtMultiplierMines.TextLength == 0 ? -1 : Convert.ToDouble(txtMultiplierMines.Text); }
-			set { txtMultiplierMines.Text = value.ToString(); }
+			get { return txtScoreCellMultiplier.TextLength == 0 ? -1 : Convert.ToDecimal(txtScoreCellMultiplier.Text); }
+			set
+			{
+				ChangeTextboxValue(txtScoreCellMultiplier, value, MinefieldMinesChanged);
+			}
+		}
+
+		public int ScoreCellMultiplier_Int
+		{
+			get { return Convert.ToInt32(ScoreCellMultiplier*10); }
+			set { ScoreCellMultiplier = value / 10; }
 		}
 
 		public bool ScoreEndGameIncorrectFlagPenaltyEnabled
 		{
-			get { return txtIncorrectlyFlaggedCellAtEndOfGame.Enabled; }
-			set { txtIncorrectlyFlaggedCellAtEndOfGame.Enabled = value; }
+			get { return txtScoreEndGameIncorrectFlagPenalty.Enabled; }
+			set { txtScoreEndGameIncorrectFlagPenalty.Enabled = value; }
 		}
 
 		public int ScoreEndGameIncorrectFlagPenalty
 		{
-			get { return txtIncorrectlyFlaggedCellAtEndOfGame.TextLength == 0 ? -1 : Convert.ToInt32(txtIncorrectlyFlaggedCellAtEndOfGame.Text); }
-			set { txtIncorrectlyFlaggedCellAtEndOfGame.Text = value.ToString(); }
+			get { return txtScoreEndGameIncorrectFlagPenalty.TextLength == 0 ? -1 : Convert.ToInt32(txtScoreEndGameIncorrectFlagPenalty.Text); }
+			set
+			{
+				ChangeTextboxValue(txtScoreEndGameIncorrectFlagPenalty, value, ScoreEndGameIncorrectFlagPenaltyChanged);
+			}
 		}
 
 		public bool ScorePreviousPlayerFlagPenaltyEnabled
 		{
-			get { return txtIncorrectlyFlaggedPenalty.Enabled; }
-			set { txtIncorrectlyFlaggedPenalty.Enabled = value; }
+			get { return txtScorePreviousPlayerFlagPenalty.Enabled; }
+			set { txtScorePreviousPlayerFlagPenalty.Enabled = value; }
 		}
 
 		public int ScorePreviousPlayerFlagPenalty
 		{
-			get { return txtIncorrectlyFlaggedPenalty.TextLength == 0 ? -1 : Convert.ToInt32(txtIncorrectlyFlaggedPenalty.Text); }
-			set { txtIncorrectlyFlaggedPenalty.Text = value.ToString(); }
+			get { return txtScorePreviousPlayerFlagPenalty.TextLength == 0 ? -1 : Convert.ToInt32(txtScorePreviousPlayerFlagPenalty.Text); }
+			set
+			{
+				ChangeTextboxValue(txtScorePreviousPlayerFlagPenalty, value, ScorePreviousPlayerFlagPenaltyChanged);
+			}
 		}
 
 		public bool ScoreFlaggedCellEnabled
 		{
-			get { return txtFlaggedCell.Enabled; }
-			set { txtFlaggedCell.Enabled = value; }
+			get { return txtScoreFlaggedCell.Enabled; }
+			set { txtScoreFlaggedCell.Enabled = value; }
 		}
 
 		public int ScoreFlaggedCell
 		{
-			get { return txtFlaggedCell.TextLength == 0 ? -1 : Convert.ToInt32(txtFlaggedCell.Text); }
-			set { txtFlaggedCell.Text = value.ToString(); }
+			get { return txtScoreFlaggedCell.TextLength == 0 ? -1 : Convert.ToInt32(txtScoreFlaggedCell.Text); }
+			set
+			{
+				ChangeTextboxValue(txtScoreFlaggedCell, value, ScoreFlaggedCellChanged);
+			}
 		}
 
 		public bool ScoreRevealMineEnabled
 		{
-			get { return txtRevealedMinePenalty.Enabled; }
-			set { txtRevealedMinePenalty.Enabled = value; }
+			get { return txtScoreRevealMine.Enabled; }
+			set { txtScoreRevealMine.Enabled = value; }
 		}
 
 		public int ScoreRevealMine
 		{
-			get { return txtRevealedMinePenalty.TextLength == 0 ? -1 : Convert.ToInt32(txtRevealedMinePenalty.Text); }
-			set { txtRevealedMinePenalty.Text = value.ToString(); }
+			get { return txtScoreRevealMine.TextLength == 0 ? -1 : Convert.ToInt32(txtScoreRevealMine.Text); }
+			set
+			{
+				ChangeTextboxValue(txtScoreRevealMine, value, ScoreRevealMineChanged);
+			}
 		}
 
 		public string MultiplierOr3BVLabel
@@ -241,30 +364,32 @@ namespace Multimine
 
 		private void btnStartServer_Click(object sender, EventArgs e)
 		{
-			StartServerClick(sender, e);
+			if (StartServerClick != null)
+				StartServerClick(sender, e);
 		}
 
 		private void btnStartStopGame_Click(object sender, EventArgs e)
 		{
-			StartGameClick(sender, e);
+			if (StartGameClick != null)
+				StartGameClick(sender, e);
 		}
 
-        public void AddPlayer(string name, System.Drawing.Color colour)
-        {
-            lstPlayers.Items.Add(name);
-        }
+		public void AddPlayer(string name, Color colour)
+		{
+			lstPlayers.Items.Add(name);
+		}
 
-        public void RemovePlayer(string name)
-        {
-            lstPlayers.Items.Remove(name);
-        }
+		public void RemovePlayer(string name)
+		{
+			lstPlayers.Items.Remove(name);
+		}
 
-        public void RenamePlayer(string oldName, string newName)
-        {
-            int position = lstPlayers.Items.IndexOf(oldName);
-            lstPlayers.Items.RemoveAt(position);
-            lstPlayers.Items.Insert(position, newName);
-        }
+		public void RenamePlayer(string oldName, string newName)
+		{
+			int position = lstPlayers.Items.IndexOf(oldName);
+			lstPlayers.Items.RemoveAt(position);
+			lstPlayers.Items.Insert(position, newName);
+		}
 
 		public void LoadGameTypes(string[] gameTypes)
 		{

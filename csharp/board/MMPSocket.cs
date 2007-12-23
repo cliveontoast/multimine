@@ -7,7 +7,10 @@ namespace Multimine
 {
 	public class MMPSocket
 	{
-		public enum sockErrors {
+		private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+
+		public enum sockErrors
+		{
 			se_socket_not_created,
 			se_host_not_found,
 			se_asyncselect,
@@ -46,7 +49,7 @@ namespace Multimine
 
 		public MMPSocket(Network n, string ip, int port)
 		{
-			Logger.Instance.Log(this, Logger.LogLevel.Debug, "Creating MM Socket");
+			log.Debug( "Creating MM Socket");
 			try
 			{
 				sock = new TcpClientMMSync(AddressFamily.InterNetwork);
@@ -83,12 +86,12 @@ namespace Multimine
 			try
 			{
 				sock.Connect(ip, port);
+				log.Debug("Connected socket to IP " + ip + " port " + port.ToString(), null); 
 			}
 			catch (Exception ex)
 			{
 				constructErrorMessage("Colud not connect MM socket to IP " + ip + " port " + port.ToString(), ex, ip, port, true);
 			}
-			Logger.Instance.Log(this, Logger.LogLevel.Debug, "Connected socket to IP " + ip + " port " + port.ToString(), null); 
 		}
 
 		public void Construct(Network n, int player)
@@ -99,9 +102,19 @@ namespace Multimine
 
 		public void Destruct()
 		{
+
 			if (receivingWorker.IsBusy)
 			{
-				receivingWorker.CancelAsync();
+				try
+				{
+					if (!receivingWorker.WorkerSupportsCancellation)
+						receivingWorker.WorkerSupportsCancellation = true;
+					receivingWorker.CancelAsync();
+				}
+				catch (Exception ex)
+				{
+					log.Error("Couldn't cancel async", ex);
+				}
 				int i=0;
 				while (i<200 && receivingWorker.IsBusy)
 				{
@@ -132,12 +145,26 @@ namespace Multimine
 			receivingWorker.RunWorkerAsync();
 		}
 
+		public bool TransferFromUnknownPlayerToKnownPlayer(MMPSocket knownPlayer)
+		{
+			receivingWorker.CancelAsync();
+			int i = 0;
+			while (receivingWorker.CancellationPending)
+			{
+				i++;
+				System.Threading.Thread.Sleep(1);
+				if (i > 500)
+					return false;
+			}
+			return true;
+		}
+
 		void receivingWorker_DoWork(object sender, System.ComponentModel.DoWorkEventArgs e)
 		{
 			try
 			{
 				if (System.Threading.Thread.CurrentThread.Name == null)
-					System.Threading.Thread.CurrentThread.Name = "Receiver" + (net.isClient ? "Client " + net.gc.currentPlayer.ToString() : "Server " + playerNo);
+					System.Threading.Thread.CurrentThread.Name = "Receiver" + (net.isClient ? "Client " + net.CurrentPlayer.ToString() : "Server " + playerNo);
 
 				receivingWorker.WorkerSupportsCancellation = true;
 				while (!receivingWorker.CancellationPending)
@@ -148,21 +175,25 @@ namespace Multimine
 			}
 			catch (TcpClientMMException ex)
 			{
+				log.Error("Receiving worker thread exception", ex);
 				if (net.isClient)
 				{
-					net.gcc.leaveServer();
+					net.LeaveServer();
 					System.Windows.Forms.MessageBox.Show("Server closed connection");
 				}
 				else
 				{
-					net.gc.PlayerHasLeft(playerNo);
+					net.PlayerHasLeft(playerNo);
 				}
 			}
 			catch (Exception ex)
 			{
-				if (net.isClient)
+				if (net.Destroying)
+					log.Debug("an exception occured while destroying the network", ex);
+				else if (net.isClient)
 				{
-					net.gcc.leaveServer();
+					net.LeaveServer();
+					log.Info(ex);
 					System.Windows.Forms.MessageBox.Show("An unknown exception occurred, left server");
 				}
 				else
@@ -170,6 +201,7 @@ namespace Multimine
 					constructErrorMessage("Another Server Exception", ex, null, null, true);
 				}
 			}
+			log.Debug("leaving receiving worker thread");
 		}
 
 		void ReceiveNextMmpMessage()
@@ -177,7 +209,7 @@ namespace Multimine
 			if (net == null)
 				return;
 			if (System.Threading.Thread.CurrentThread.Name == null)
-				System.Threading.Thread.CurrentThread.Name = (net.isClient ? "Client " + net.gc.currentPlayer.ToString() : "Server " + playerNo);
+				System.Threading.Thread.CurrentThread.Name = (net.isClient ? "Client " + net.CurrentPlayer.ToString() : "Server " + playerNo);
 
 			byte[] headArray;				// The first part of the message
 			Network.mmpMSG_Header head;		// the header object
@@ -187,21 +219,21 @@ namespace Multimine
 
 			headArray = Serialize.DangerousStructureToByteArray(new Network.mmpMSG_Header());
 			ConsoleWrite(Network.MMP.aNothing, "Trying to receive bytes of length " + headArray.Length);
-			sock.Read(headArray, 0, headArray.Length);
+			sock.Read(headArray);
 
 			head = Deserialize<Network.mmpMSG_Header>.DangerousByteArrayToStructure(headArray);
 				
 			bodyType = head.mmpTypeBeingSent;
-			Logger.Instance.Log(this, Logger.LogLevel.Debug, "Finished getting message from player " + this.playerNo + "'s socket. Of type " + bodyType.ToString() + " constructing body array of length " + head.length, null);
-            ConsoleWrite(bodyType, "Received mmp, set to now receive full message of length " + head.length);
+			log.Debug("Finished getting message from player " + this.playerNo + "'s socket. Of type " + bodyType.ToString() + " constructing body array of length " + head.length, null);
+            log.Debug("Received mmp " + bodyType + " set to now receive full message of length " + head.length);
 
 			bodyArray = new byte[head.length];
-			sock.Read(bodyArray, 0, bodyArray.Length);
+			sock.Read(bodyArray);
 
 			bodyContainer = new Network.mmpMSG();
-			ConsoleWrite(bodyType, "Fully Read Mine Message it was " + bodyArray.Length.ToString());
+			log.Debug("Fully Read Mine Message for type " + bodyType + " it was " + bodyArray.Length.ToString());
 			
-			Logger.Instance.Log(this, Logger.LogLevel.Debug, "Finished receving body of INetworkMessage from player " + this.playerNo, null);
+			log.Debug("Finished receving body of INetworkMessage from player " + this.playerNo, null);
 			bodyContainer.data = bodyArray;
 			bodyContainer.mmpHead = bodyType;
 			bodyContainer.playerNo = this.playerNo;
@@ -229,12 +261,12 @@ namespace Multimine
 
 		private void ConsoleWrite(Network.MMP mmp, string message)
 		{
-			Console.WriteLine(System.Threading.Thread.CurrentThread.ManagedThreadId + " " + System.Threading.Thread.CurrentThread.Name + " " + mmp.ToString() + " " + message);
+			log.Debug(System.Threading.Thread.CurrentThread.ManagedThreadId + " " + System.Threading.Thread.CurrentThread.Name + " " + mmp.ToString() + " " + message);
 		}
 
 		public void queueMessage(Network.MMP head, INetworkMessage message)
 		{
-			Logger.Instance.Log(this, Logger.LogLevel.Debug,"Locking outQueue");
+			log.Debug("Locking outQueue");
 			lock (outQueue)
 			{
 				try
@@ -270,19 +302,19 @@ namespace Multimine
 				if (outQueue.Count == 1)
 					SendData();
 			}
-			Logger.Instance.Log(this, Logger.LogLevel.Debug, "Unlocking outQueue");
+			log.Debug("Unlocking outQueue");
 		}
 
 		public void SendData()
 		{
 			if (outQueue.Count == 0)
 			{
-				Logger.Instance.Log(this, Logger.LogLevel.Debug, "No more data to send");
+				log.Debug("No more data to send");
 				return;
 			}
 			Network.mmpMSG msg = outQueue.Peek();
             ConsoleWrite(msg.mmpHead, "writing ... " + msg.length);
-			Logger.Instance.Log(this, Logger.LogLevel.Debug, "Beginning writing data to MM Socket");
+			log.Debug("Beginning writing data to MM Socket");
 			try
 			{
 				sock.BeginWrite(msg.data, 0, msg.length, new AsyncCallback(SendDataEndWrite));
@@ -295,9 +327,17 @@ namespace Multimine
 
 		private void SendDataEndWrite(IAsyncResult result)
 		{
-			Logger.Instance.Log(this, Logger.LogLevel.Debug,"Ending writing of message to socket");
+			log.Debug("Ending writing of message to socket");
 			outQueue.Dequeue();
-			SendData();
+			if (!sock.Connected)
+			{
+				while (outQueue.Count > 0)
+					outQueue.Dequeue();
+			}
+			else
+			{
+				SendData();
+			}
 		}
 
 		private static SocketException GetSocketException(Exception ex)
@@ -408,7 +448,7 @@ namespace Multimine
 				}
 			}
 			Exception newEx = new Exception(errorCodeText, se);
-            Logger.Instance.Log(this, Logger.LogLevel.Error, "An Error occured in the MM Socket", newEx);
+            log.Error("An Error occured in the MM Socket", newEx);
 			if (throwException)
                 throw newEx;
 		}

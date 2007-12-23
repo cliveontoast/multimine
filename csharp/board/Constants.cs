@@ -44,6 +44,7 @@ namespace Multimine
 		// hopefully this version number doesnt go over.. 5 characters wide.
 		// the about box proc has this limit on the text
 
+		public const string MULTIMINE_VERSION_STRING = "28";
 		public const int MULTI_MINE_VERSION = 28;
 		public const int MULTI_MINE_VERSION_MINIMUM_COMPATIBILITY = 28;
 

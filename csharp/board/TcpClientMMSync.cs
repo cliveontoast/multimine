@@ -7,6 +7,8 @@ namespace Multimine
 {
 	public class TcpClientMMSync
 	{
+		private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+		
 		private object _ASyncReadTakingPlace = new object();
         private bool __ASyncReadTakingPlace;
 
@@ -27,11 +29,16 @@ namespace Multimine
 
         private System.Net.Sockets.TcpClient _TcpClient;
 
-        public System.Net.Sockets.TcpClient RealTcpClient
+        private System.Net.Sockets.TcpClient RealTcpClient
         {
             get { return _TcpClient; }
             set { _TcpClient = value; }
         }
+
+		public bool Connected
+		{
+			get { return RealTcpClient.Connected; }
+		}
 
         public TcpClientMMSync(AddressFamily family)
         {
@@ -46,7 +53,12 @@ namespace Multimine
         
         public void Close()
         {
-            RealTcpClient.Close();
+			RealTcpClient.NoDelay = true;
+			//RealTcpClient.Connected = false;
+			RealTcpClient.Client.Close();
+			//RealTcpClient.GetStream().Close();
+			RealTcpClient.Close();
+			
         }
 
         public void Connect(string ip, int port)
@@ -54,18 +66,36 @@ namespace Multimine
             RealTcpClient.Connect(ip, port);
         }
 
+		internal void Read(byte[] bodyArray)
+		{
+			Read(bodyArray, 0, bodyArray.Length);
+		}
+
         public void Read(byte[] buffer, int offset, int size)
         {
             try
             {
-				RealTcpClient.GetStream().Read(buffer, offset, size);
+				if (size == 0)
+					return;
+            	int bytesRead = 0;
+				while (bytesRead < size)
+				{
+					int i = RealTcpClient.GetStream().Read(buffer, offset, size);
+					bytesRead += i;
+					offset += i;
+					System.Threading.Thread.Sleep(1);
+				}
             }
             catch (System.IO.IOException ex)
             {
                 string msg = "Remote Host closed connection";
-                Logger.Instance.Log(this, Logger.LogLevel.Warning, msg);
+                log.Warn( msg, ex);
                 if (ex.Message == "Unable to read data from the transport connection: An existing connection was forcibly closed by the remote host.")
                     throw new TcpClientMMException(msg, ex);
+				else if (ex.Message == "Unable to read data from the transport connection: A blocking operation was interrupted by a call to WSACancelBlockingCall.")
+					throw new TcpClientMMException(msg, ex);
+				else if (ex.Message == "Unable to read data from the transport connection: An existing connection was forcibly closed by the remote host.")
+					throw new TcpClientMMException(msg, ex);
 				throw;
             }
         }
@@ -86,12 +116,11 @@ namespace Multimine
         {
             lock (_ASyncReadTakingPlace)
             {
-                //try
-                //{
-                RealTcpClient.GetStream().EndWrite(ar);
+				if (RealTcpClient.Connected)
+					RealTcpClient.GetStream().EndWrite(ar);
 				AsyncCallback outerCallback = (AsyncCallback)ar.AsyncState;
-				outerCallback(ar);
                 ASyncWriteTakingPlace = false;
+				outerCallback(ar);
             }
         }
 	}

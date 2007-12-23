@@ -13,7 +13,9 @@ namespace Multimine
 
     public class TcpClientMMAsync
     {
-        private object _ASyncReadTakingPlace = new object();
+		private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+
+		private object _ASyncReadTakingPlace = new object();
         private bool __ASyncReadTakingPlace;
 
         public bool ASyncReadTakingPlace
@@ -83,7 +85,7 @@ namespace Multimine
                 catch (System.IO.IOException ex)
                 {
                     string msg = "Remote Host closed connection";
-                    Logger.Instance.Log(this, Logger.LogLevel.Warning, msg);
+                    log.Warn(msg);
                     if (ex.Message == "Unable to read data from the transport connection: An existing connection was forcibly closed by the remote host.")
                         throw new TcpClientMMException(msg, ex);
 					throw;

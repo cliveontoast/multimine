@@ -176,6 +176,15 @@ order, in `csharp/`. The C++ code stays in `src/` as version 27.
 - **20 May 2007** (folder `multimine.vs2005.15-dec-2007`, whose name is
   the date it was copied): small changes to drawing (`Drawer.cs`),
   `MMPSocket.cs` and the solution and project files.
+- **Dec 2007** (folder `multimine`, newest file 24 Dec 2007): the solution
+  is upgraded to Visual Studio 2008 (`UpgradeLog3.XML`, `ToolsVersion 3.5`),
+  a player settings dialog is added, and a `Version` project sets the
+  assembly version to 2.0.0. This is the last Multimine code found.
+
+## Still missing
+
+- The CVS repository from 2003 (`/home/clive/cvs` on Clive's Linux box).
+- Source for versions 23 to 26 (only builds survive).
 
 ## Copies from the 2003 websites
 

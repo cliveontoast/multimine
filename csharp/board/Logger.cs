@@ -1,99 +1,84 @@
-using System;
-using System.Collections.Generic;
-using log4net;
-namespace Multimine
-{
-    public sealed class Logger
-    {
-        public enum LogLevel
-        {
-            Debug,
-            Warning,
-            Error,
-            Fatal,
-            Info
-        }
-        #region "Singleton"
-        static readonly Logger instance = new Logger();
+//using System;
+//using System.Collections.Generic;
+//using log4net;
+//namespace Multimine
+//{
+//    public sealed class Logger
+//    {
+//        public enum LogLevel
+//        {
+//            Debug,
+//            Warning,
+//            Error,
+//            Fatal,
+//            Info
+//        }
+//        #region "Singleton"
+//        public static readonly Logger Instance = new Logger();
+//        #endregion
 
-        // Explicit static constructor to tell C# compiler
-        // not to mark type as beforefieldinit
-        static Logger()
-        {
-        }
+//        private Dictionary<Type, ILog> loggers;
 
-        public static Logger Instance
-        {
-            get
-            {
-                return instance;
-            }
-        }
+//        Logger()
+//        {
+//            loggers = new Dictionary<Type, ILog>();
+//        }
+//        public void Log(object instance, LogLevel level, string message)
+//        {
+//            Log(instance.GetType(), level, message, null);
+//        }
+//        public void Log(Type instance, LogLevel level, string message)
+//        {
+//            Log(instance.GetType(), level, message, null);
+//        }
+//        public void Log(object instance, LogLevel level, string message, Exception ex)
+//        {
+//            Log(instance.GetType(), level, message, ex);
+//        }
 
-        #endregion
+//        public void Log(Type type, LogLevel level, string message, Exception ex)
+//        {
+//            if (!loggers.ContainsKey(type))
+//            {
+//                lock (loggers)
+//                {
+//                    loggers.Add(type, log4net.LogManager.GetLogger(type));
+//                }
+//            }
+//            Log(loggers[type], level, message, ex);
+//        }
 
-        private Dictionary<Type, ILog> loggers;
+//        private void Log(ILog log, LogLevel level, string message, Exception ex)
+//        {
+//            lock (log)
+//            {
+//                switch (level)
+//                {
+//                    case LogLevel.Debug:
 
-        Logger()
-        {
-            loggers = new Dictionary<Type, ILog>();
-        }
-        public void Log(object instance, LogLevel level, string message)
-        {
-            Log(instance.GetType(), level, message, null);
-        }
-        public void Log(Type instance, LogLevel level, string message)
-        {
-            Log(instance.GetType(), level, message, null);
-        }
-        public void Log(object instance, LogLevel level, string message, Exception ex)
-        {
-            Log(instance.GetType(), level, message, ex);
-        }
+//                        log.Debug(message, ex);
+//                        break;
 
-        public void Log(Type type, LogLevel level, string message, Exception ex)
-        {
-            if (!loggers.ContainsKey(type))
-            {
-                lock (loggers)
-                {
-                    loggers.Add(type, log4net.LogManager.GetLogger(type));
-                }
-            }
-            Log(loggers[type], level, message, ex);
-        }
+//                    case LogLevel.Error:
 
-        private void Log(ILog log, LogLevel level, string message, Exception ex)
-        {
-            lock (log)
-            {
-                switch (level)
-                {
-                    case LogLevel.Debug:
+//                        log.Error(message, ex);
+//                        break;
 
-                        log.Debug(message, ex);
-                        break;
+//                    case LogLevel.Fatal:
 
-                    case LogLevel.Error:
+//                        log.Fatal(message, ex);
+//                        break;
 
-                        log.Error(message, ex);
-                        break;
+//                    case LogLevel.Warning:
 
-                    case LogLevel.Fatal:
+//                        log.Warn(message, ex);
+//                        break;
 
-                        log.Fatal(message, ex);
-                        break;
-
-                    case LogLevel.Warning:
-
-                        log.Warn(message, ex);
-                        break;
-
-                    case LogLevel.Info:
-                        log.Info(message, ex);
-                        break;
-                }
-            }
-        }
-    }
-}
+//                    case LogLevel.Info:
+//                        log.Info(message, ex);
+//                        break;
+//                }
+//            }
+//        }
+//    }
+//}

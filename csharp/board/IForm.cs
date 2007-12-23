@@ -5,6 +5,8 @@ using System.Drawing;
 
 namespace Multimine
 {
+	public delegate void InvokeGetGraphics(Graphics g);
+
 	public interface IForm
 	{
 		bool PostMessage(int msgID, int wParam, int lParam);
@@ -29,7 +31,6 @@ namespace Multimine
 		int MinefieldHeight { get; set; }
 		int MinefieldWidth { get; set; }
 		int MinefieldMines { get; set; }
-		double ScoreCellMultiplier { get; set; }
 		int ScoreEndGameIncorrectFlagPenalty { get; set; }
 		int ScorePreviousPlayerFlagPenalty { get; set; }
 		int ScoreFlaggedCell { get; set; }
@@ -56,5 +57,14 @@ namespace Multimine
 		object Invoke(Delegate method, params object[] arguments);
 		IntPtr Handle { get; }
 		bool InvokeRequired { get; }
+
+		int ScoreCellMultiplier_Int { get; set; }
+
+		void BeginInvokeNetworkMessage(Delegate method, Network.mmpMSG poppedMessage);
+		void BeginInvokeLeaveServer(Delegate method);
+		void BeginInvokeDrawGraphicsMethod(InvokeGetGraphics method);
+		void BeginInvokeServerBroadcastMinefieldClick(GameControllerClient.ServerBroadcastMinefieldClickDelegate method, Network.mmpMSG_server_broadcast_minefield_click msg);
+		void BeginInvokeUpdatePlayerScore(GameControllerClient.UpdatePlayerScoreDelegate score, Score.scoreSheet sheet);
+		void BeginInvokeMouseEvent(GUI.mouseEventDelegate eventDelegate, Point p, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state, Container<Point> q);
 	}
 }

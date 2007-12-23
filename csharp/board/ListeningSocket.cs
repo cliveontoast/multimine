@@ -7,6 +7,8 @@ namespace Multimine
 {
 	public class ListeningSocket
 	{
+		private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+
 		public Network n;
 		public TcpListener sock;
 		public int listeningPort;
@@ -48,12 +50,20 @@ namespace Multimine
 		// Process the client connection.
 		public void DoAcceptTcpClientCallback(IAsyncResult ar)
 		{
-			if (n.listener != null) return; // the network is being closed down
+			try
+			{
+				if (n.listener == null) return; // the network is being closed down
 
-			TcpListener listener = (TcpListener)ar.AsyncState;
-			TcpClientMMSync client = new TcpClientMMSync(listener, ar);
-			n.addMMPSocket(client);
-			Listen();
+				TcpListener listener = (TcpListener)ar.AsyncState;
+				TcpClientMMSync client = new TcpClientMMSync(listener, ar);
+				n.addMMPSocket(client);
+				Listen();
+			}
+			catch (Exception ex)
+			{
+				log.Error("listening error", ex);
+				//throw;
+			}
 		}
 	}
 }

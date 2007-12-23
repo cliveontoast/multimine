@@ -4,105 +4,37 @@ using System.Windows.Forms;
 using System.Drawing;
 namespace Multimine
 {
-	public sealed class Drawer
+	public class GraphicsCollection
 	{
-		#region "Singleton"
-		static readonly Drawer instance = new Drawer();
+		private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+		private readonly Dictionary<IForm, Graphics> d = new Dictionary<IForm, Graphics>();
 
-		// Explicit static constructor to tell C# compiler
-		// not to mark type as beforefieldinit
-		static Drawer()
+		public bool ContainsKey(IForm form, string whosAsking)
 		{
+
+			return d.ContainsKey(form);
 		}
 
-		public static Drawer Instance
+		public void Add(IForm form, Graphics g, string message)
 		{
-			get
+			log.Info("Adding " + d.Count + " form " + form.GetHashCode() + " graphics " + g.GetHashCode() + " " + message);
+			d.Add(form, g);
+			log.Info("Added  " + d.Count + " form " + form.GetHashCode() + " graphics " + g.GetHashCode() + " " + message);
+		}
+
+		public Graphics this[IForm key] { get { return d[key]; } set { d[key] = value; } }
+
+		public void Remove(IForm form, bool dispose, string message)
+		{
+			log.Info("Removing form " + d.Count + " form " + form.GetHashCode() + " graphics " + d[form].GetHashCode() + " " + message);
+			if (dispose)
 			{
-				return instance;
+				log.Info("Disposing " + d.Count + " form " + form.GetHashCode() + " graphics " + d[form].GetHashCode());
+				d[form].Dispose();
 			}
-		}
-
-		#endregion 
-
-		private Dictionary<IForm, Graphics> drawers;
-
-		Drawer()
-		{
-			drawers = new Dictionary<IForm, Graphics>();
-		}
-
-		private delegate Graphics InvokeGetGraphics(IForm form);
-		
-		public Graphics GetGraphics(IForm form)
-		{
-			lock (drawers)
-			{
-				if (drawers.ContainsKey(form))
-				{
-					//bool hi = true;
-					throw new Exception("Someone has checked out the graphics object for the form already. They may have forgotten to released it");
-				}
-				Graphics g = null;
-				if (form.InvokeRequired)
-				{
-					InvokeGetGraphics invokeGetGraphics = new InvokeGetGraphics(GetGraphics);
-					if (invokeGetGraphics == null)
-						throw new Exception("couldn't get invoke graphics object");
-					object invokedG = form.Invoke(invokeGetGraphics, form);
-					if (invokedG == null)
-						throw new Exception("Invoked graphics didn't get the graphics");
-					g = (Graphics)invokedG;
-				}
-				else
-				{
-					g = Graphics.FromHwnd(form.Handle);
-				}
-
-				return SetGraphics(form, g);
-			}
-		}
-
-        //public bool HasGraphics(IForm form)
-        //{
-        //    return drawers.ContainsKey(form);
-        //}
-
-		public Graphics SetGraphics(IForm form, Graphics g)
-		{
-			lock (drawers)
-			{
-                if (drawers.ContainsKey(form))
-                {
-                    throw new Exception("Somehow the drawers already have a Graphics, and Set is being called twice :/");
-                }
-				drawers.Add(form, g);
-				return g;
-			}
-		}
-
-        public void UnSetGraphics(IForm form, Graphics g)
-        {
-            lock (drawers)
-            {
-                if (!drawers.ContainsKey(form))
-                    throw new Exception("This form cannot be found in the list of drawers... Bummer");
-
-                drawers.Remove(form);
-            }
-        }
-
-		public void ReleaseGraphics(IForm form)
-		{
-			lock (drawers)
-			{
-				if (!drawers.ContainsKey(form))
-					throw new Exception("This form cannot be found in the list of drawers... Bummer");
-
-
-				drawers[form].Dispose();
-				drawers.Remove(form);
-			}
+			int hash = d[form].GetHashCode();
+			d.Remove(form);
+			log.Info("Removed  form " + d.Count + " form " + form.GetHashCode() + " graphics " + hash);
 		}
 	}
 }

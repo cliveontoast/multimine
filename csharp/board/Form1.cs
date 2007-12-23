@@ -1,18 +1,111 @@
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
 using Multimine;
 using Multimine.Dialog;
 
 namespace multimine
 {
-	public partial class Form1 : Form, Multimine.IForm
+	
+
+	public partial class Form1 : Form, IForm
     {
-        const BufferedGraphics NO_MANAGED_BACK_BUFFER = null;
+		private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+
+		#region Drawer
+
+		private sealed class Drawer
+		{
+			public static readonly Drawer Instance = new Drawer();
+
+			private readonly GraphicsCollection drawers;
+
+			Drawer()
+			{
+				drawers = new GraphicsCollection();
+			}
+
+			public Graphics GetGraphics(IForm form)
+			{
+				lock (drawers)
+				{
+					if (drawers.ContainsKey(form, "Get Graphics"))
+					{
+						//bool hi = true;
+						throw new Exception(
+							"Someone has checked out the graphics object for the form already. They may have forgotten to released it");
+					}
+
+					Graphics g;
+					if (form.InvokeRequired)
+					{
+						throw new ArgumentException("Use a BeginInvoke on IForm instead you fool");
+						//lock (drawers)
+						//{
+						//    InvokeGetGraphics invokeGetGraphics = new InvokeGetGraphics(GetGraphics);
+						//    if (invokeGetGraphics == null)
+						//        throw new Exception("couldn't get invoke graphics object");
+						//    object invokedG = form.Invoke(invokeGetGraphics, form);
+						//    if (invokedG == null)
+						//        throw new Exception("Invoked graphics didn't get the graphics");
+						//    g = (Graphics)invokedG;
+						//}	
+					}
+					else
+					{
+						log.Info("Getting graphics from hwnd");
+						g = Graphics.FromHwnd(form.Handle);
+					}
+
+					return SetGraphicsPrivate(form, g, "from hwnd");
+				}
+			}
+
+			public void ReleaseGraphics(IForm form)
+			{
+				lock (drawers)
+				{
+					if (!drawers.ContainsKey(form, "Release Graphics"))
+						throw new Exception("This form cannot be found in the list of drawers... Bummer");
+
+					drawers.Remove(form, true, "releasing");
+				}
+			}
+
+			public Graphics SetGraphics(IForm form, Graphics g, string fromWhere)
+			{
+			//	return SetGraphicsPrivate(form, g, fromWhere);
+				return g;
+			}
+			internal void UnSetGraphics(IForm form, Graphics g)
+			{
+				//lock (drawers)
+				//{
+				//    if (!drawers.ContainsKey(form, "Unset Graphics"))
+				//        throw new Exception("This form cannot be found in the list of drawers... Bummer");
+					
+				//    if (!drawers[form].Equals(g))
+				//        throw new Exception("This form is trying to unset the graphics " + g.GetHashCode() + " but the recorded graphics is " + drawers[form].GetHashCode());
+				//    drawers.Remove(form, false, "unsetting");
+				//}
+			}
+			private Graphics SetGraphicsPrivate(IForm form, Graphics g, string message)
+			{
+				lock (drawers)
+				{
+					if (drawers.ContainsKey(form, message))
+					{
+						throw new Exception("Somehow the drawers already have a Graphics, and Set is being called twice :/");
+					}
+					drawers.Add(form, g, message);
+					return g;
+				}
+			}
+		}
+
+#endregion
+		
+		const BufferedGraphics NO_MANAGED_BACK_BUFFER = null;
 
         BufferedGraphicsContext GraphicManager;
         BufferedGraphics ManagedBackBuffer;
@@ -26,27 +119,32 @@ namespace multimine
 
 		Timer t = new Timer();
 
+		private IChat ChatControl
+		{
+			get { return chatForm.ChatControl; }
+		}
+
         public Form1()
         {
-			Logger.Instance.Log(this, Logger.LogLevel.Debug, "Initialising Form", null);
+			log.Debug("Initialising Form", null);
             InitializeComponent();
 
             // Double Buffering
-            Application.ApplicationExit += new EventHandler(MemoryCleanup);
+            Application.ApplicationExit += MemoryCleanup;
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
 
             GraphicManager = BufferedGraphicsManager.Current;
-            GraphicManager.MaximumBuffer = new Size(this.Width + 1, this.Height + 1);
-            ManagedBackBuffer = GraphicManager.Allocate(this.CreateGraphics(), ClientRectangle);
+            GraphicManager.MaximumBuffer = new Size(Width + 1, Height + 1);
+            ManagedBackBuffer = GraphicManager.Allocate(CreateGraphics(), ClientRectangle);
 
-            this.Resize += new EventHandler(Form1_Resize);
+            Resize += Form1_Resize;
 
             ///////
 
        		gcc = new GameControllerClient(this, true);
 
-			this.Paint += new PaintEventHandler(Form1_Paint);
-			this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
+			Paint += Form1_Paint;
+			SetStyle(ControlStyles.AllPaintingInWmPaint, true);
 			t.Enabled = true;
 			t.Interval = 1000;
 
@@ -54,9 +152,9 @@ namespace multimine
 			Server_DisplayChatWindow();
 			//Server_StartServer();
 
-			this.MouseDown += new MouseEventHandler(Form1_MouseDown);
-			this.MouseUp += new MouseEventHandler(Form1_MouseUp);
-			this.MouseMove += new MouseEventHandler(Form1_MouseMove);
+			MouseDown += Form1_MouseDown;
+			MouseUp += Form1_MouseUp;
+			MouseMove += Form1_MouseMove;
 
 
 
@@ -65,17 +163,17 @@ namespace multimine
         // double buffering
         void Form1_Resize(object sender, EventArgs e)
         {
-            if (ManagedBackBuffer != NO_MANAGED_BACK_BUFFER)
+			if (ClientRectangle.Width < 1 || ClientRectangle.Height < 1)
+				return; 
+			
+			if (ManagedBackBuffer != NO_MANAGED_BACK_BUFFER)
                 ManagedBackBuffer.Dispose();
-
-            GraphicManager.MaximumBuffer =
-                  new Size(this.Width + 1, this.Height + 1);
-
-            ManagedBackBuffer =
-                GraphicManager.Allocate(this.CreateGraphics(),
-                                                ClientRectangle);
-
-            this.Refresh();
+        	GraphicManager.MaximumBuffer =
+        		new Size(Width + 1, Height + 1);
+        	ManagedBackBuffer =
+        		GraphicManager.Allocate(CreateGraphics(),
+        		                        ClientRectangle);
+        	Refresh();
         }
 
 
@@ -130,7 +228,7 @@ namespace multimine
 			{
 				//if other other mouse buttons are not down
 				if( PlatformConstants.MouseButtonState.Nothing == (mouseState & (PlatformConstants.MouseButtonState.MK_MBUTTON | PlatformConstants.MouseButtonState.MK_RBUTTON)) ){
-					this.Capture = false;
+					Capture = false;
 				}
 				// if the right button is already down send middle up
 				if ((mouseState & PlatformConstants.MouseButtonState.MK_RBUTTON) == PlatformConstants.MouseButtonState.MK_RBUTTON)
@@ -153,7 +251,7 @@ namespace multimine
 				//if no other buttons are down
 				if (PlatformConstants.MouseButtonState.Nothing == (mouseState & (PlatformConstants.MouseButtonState.MK_LBUTTON | PlatformConstants.MouseButtonState.MK_RBUTTON)))
 				{
-					this.Capture = false;
+					Capture = false;
 				}
 			}
 			else if (e.Button == MouseButtons.Right)
@@ -161,7 +259,7 @@ namespace multimine
 				//if no other buttons are down
 				if (PlatformConstants.MouseButtonState.Nothing == (mouseState & (PlatformConstants.MouseButtonState.MK_LBUTTON | PlatformConstants.MouseButtonState.MK_MBUTTON)))
 				{
-					this.Capture = false;
+					Capture = false;
 				}
 				//if left button is already down, send middle up
 				if ((mouseState & PlatformConstants.MouseButtonState.MK_LBUTTON) == PlatformConstants.MouseButtonState.MK_LBUTTON)
@@ -181,7 +279,7 @@ namespace multimine
 			{
 				//if no other mouse buttons are down
 				if (mouseState == PlatformConstants.MouseButtonState.MK_LBUTTON)
-					this.Capture = true;
+					Capture = true;
 
 				if ((mouseState & PlatformConstants.MouseButtonState.MK_RBUTTON) == PlatformConstants.MouseButtonState.MK_RBUTTON)
 					gcc.gui.mouseEvent(new Point(e.X, e.Y), GUI.Mouse_Action.ma_middle_down, mouseState & (PlatformConstants.MouseButtonState.MK_LBUTTON | PlatformConstants.MouseButtonState.MK_LBUTTON));
@@ -192,7 +290,7 @@ namespace multimine
 			{
 				//IF NO OTHER mouse buttons are down
 				if(PlatformConstants.MouseButtonState.Nothing == (mouseState & (PlatformConstants.MouseButtonState.MK_LBUTTON | PlatformConstants.MouseButtonState.MK_RBUTTON)) ){
-					this.Capture = true;
+					Capture = true;
 				}
 				//no matter what, send a left mouse down.
 				gcc.gui.mouseEvent(new Point(e.X, e.Y), GUI.Mouse_Action.ma_middle_down, mouseState & (PlatformConstants.MouseButtonState.MK_LBUTTON | PlatformConstants.MouseButtonState.MK_MBUTTON | PlatformConstants.MouseButtonState.MK_RBUTTON));
@@ -203,7 +301,7 @@ namespace multimine
 				//if no other buttons are down
 				if (PlatformConstants.MouseButtonState.Nothing == (mouseState & (PlatformConstants.MouseButtonState.MK_LBUTTON | PlatformConstants.MouseButtonState.MK_MBUTTON)))
 				{
-					this.Capture = true;
+					Capture = true;
 				}
 				//if left is already down, send middle down.
 				if ((mouseState & PlatformConstants.MouseButtonState.MK_LBUTTON) == PlatformConstants.MouseButtonState.MK_LBUTTON)
@@ -221,21 +319,26 @@ namespace multimine
 		//    gcc.gui.paint(Graphics.FromHwnd(this.Handle));
 		//}
 
-		private void Form1_Paint(object sender, System.Windows.Forms.PaintEventArgs pe)
+		private void Form1_Paint(object sender, PaintEventArgs pe)
 		{
 			// Declares the Graphics object and sets it to the Graphics object
 			// supplied in the PaintEventArgs.
 			Graphics g = null;
 			try
 			{
-                g = Drawer.Instance.SetGraphics(this, ManagedBackBuffer.Graphics);
+				log.Info("PAINTING GET" + ManagedBackBuffer.Graphics.GetHashCode());
+                g = Drawer.Instance.SetGraphics(this, ManagedBackBuffer.Graphics, "PAINT");
 	
 				gcc.gui.paint(g);
                 ManagedBackBuffer.Render(pe.Graphics);
 			}
 			finally
 			{
-				if (g != null) Drawer.Instance.UnSetGraphics(this, ManagedBackBuffer.Graphics);
+				if (g != null)
+				{
+					log.Info("PAINTING UN-GET " + ManagedBackBuffer.Graphics.GetHashCode());
+					Drawer.Instance.UnSetGraphics(this, ManagedBackBuffer.Graphics);
+				}
 			}
 		}
 
@@ -251,13 +354,13 @@ namespace multimine
 
 		private Message MessageBuilder(int msg, int wParam, int lParam)
 		{
-			if (this.InvokeRequired)
+			if (InvokeRequired)
 			{
-				return (Message)this.Invoke(new InvokeMessageBuilder(MessageBuilder), msg, wParam, lParam);
+				return (Message)Invoke(new InvokeMessageBuilder(MessageBuilder), msg, wParam, lParam);
 			}
 			else
 			{
-				return Message.Create(this.Handle, msg, new IntPtr(wParam), new IntPtr(lParam));
+				return Message.Create(Handle, msg, new IntPtr(wParam), new IntPtr(lParam));
 			}
 		}
 
@@ -274,26 +377,26 @@ namespace multimine
 		private delegate bool InvokeReflectMessage(ref Message msg);
 		public bool ReflectMessage(ref Message msg)
 		{
-			if (this.InvokeRequired)
-				return (bool)this.Invoke(new InvokeReflectMessage(ReflectMessage), msg);
+			if (InvokeRequired)
+				return (bool)Invoke(new InvokeReflectMessage(ReflectMessage), msg);
 			else
-				return Form.ReflectMessage(this.Handle, ref msg);
+				return ReflectMessage(Handle, ref msg);
 		}
 
-		public void SetForegroundWindow()
+		void IForm.SetForegroundWindow()
 		{
-			this.SetForegroundWindow();
+		
 		}
 
 		public void SetChatForegroundWindow()
 		{
-
+		
 		}
 
 		public Rectangle GetClientRectangle()
 		{
 			//return this.ClientRectangle.;
-			return new Rectangle(this.ClientRectangle.Location, this.ClientRectangle.Size);
+			return new Rectangle(ClientRectangle.Location, ClientRectangle.Size);
 		}
 
 		//protected override void OnPaintBackground(PaintEventArgs e)
@@ -308,18 +411,18 @@ namespace multimine
         public delegate void InvokePlayerList(Player player);
         public void AddPlayerToList(Player player) 
         {
-            if (this.InvokeRequired)
-                this.Invoke(new InvokePlayerList(AddPlayerToList), player);
+            if (InvokeRequired)
+                Invoke(new InvokePlayerList(AddPlayerToList), player);
             else
-                chatForm.ChatControl.AddPlayer(player.name, player.colour);
+                ChatControl.AddPlayer(player.name, player.colour);
         }
 
 		public void RemovePlayerFromList(Player player)
         {
-            if (this.InvokeRequired)
-                this.Invoke(new InvokePlayerList(RemovePlayerFromList), player);
+            if (InvokeRequired)
+                Invoke(new InvokePlayerList(RemovePlayerFromList), player);
             else
-                chatForm.ChatControl.RemovePlayer(player.name);
+                ChatControl.RemovePlayer(player.name);
         }
         
         public void InitialiseChatWindow() { }
@@ -331,50 +434,50 @@ namespace multimine
 		}
 		public void SetServerTitle(string name)
 		{
-			this.Text = "Multimine " + name;
+			Text = "Multimine " + name;
 		}
 		public void LeaveServer() { }
 
 
 		public void ServerInitialiseChatDialog()
 		{
-			chatForm.ChatControl.StartGameEnabled = true;
-			chatForm.ChatControl.MaxPlayers = MiningConstants.DEFAULT_PLAYERS;
-			chatForm.ChatControl.MaxPlayersEnabled = true;
-			chatForm.ChatControl.ServerNameEnabled = true;
-			chatForm.ChatControl.ServerPort = MiningConstants.DEFAULT_PORT;
-			chatForm.ChatControl.ServerPortEnabled = true;
-			chatForm.ChatControl.ServerName = "Anonymous Multiminers";
+			ChatControl.StartGameEnabled = true;
+			ChatControl.MaxPlayers = MiningConstants.DEFAULT_PLAYERS;
+			ChatControl.MaxPlayersEnabled = true;
+			ChatControl.ServerNameEnabled = true;
+			ChatControl.ServerPort = MiningConstants.DEFAULT_PORT;
+			ChatControl.ServerPortEnabled = true;
+			ChatControl.ServerName = "Anonymous Multiminers";
 		}
 
 		public void PostLoadSettings()
 		{
 			chatForm.Name = gcs.serverTitle;
 
-			chatForm.ChatControl.ServerNameEnabled = false;
-			chatForm.ChatControl.MaxPlayersEnabled = false;
-			chatForm.ChatControl.ServerStartText = "Stop Server";
-			chatForm.ChatControl.ServerPortEnabled = false;
-			chatForm.ChatControl.ClientChatTextEnabled = true;
+			ChatControl.ServerNameEnabled = false;
+			ChatControl.MaxPlayersEnabled = false;
+			ChatControl.ServerStartText = "Stop Server";
+			ChatControl.ServerPortEnabled = false;
+			ChatControl.ClientChatTextEnabled = true;
 
-			chatForm.ChatControl.PresetSizeEnabled = true;
-			chatForm.ChatControl.GameTypeEnabled = true;
-			chatForm.ChatControl.StartGameEnabled = true;
-			chatForm.ChatControl.MinefieldMinesEnabled = true;
-			chatForm.ChatControl.MinefieldHeightEnabled = true;
-			chatForm.ChatControl.MinefieldWidthEnabled = true;
+			ChatControl.PresetSizeEnabled = true;
+			ChatControl.GameTypeEnabled = true;
+			ChatControl.StartGameEnabled = true;
+			ChatControl.MinefieldMinesEnabled = true;
+			ChatControl.MinefieldHeightEnabled = true;
+			ChatControl.MinefieldWidthEnabled = true;
 
-			chatForm.ChatControl.ScoreEndGameIncorrectFlagPenaltyEnabled = true;
-			chatForm.ChatControl.ScoreFlaggedCellEnabled = true;
-			chatForm.ChatControl.ScorePreviousPlayerFlagPenaltyEnabled = true;
-			chatForm.ChatControl.ScoreRevealMineEnabled = true;
-			chatForm.ChatControl.ScoreCellMultiplierEnabled = true;
+			ChatControl.ScoreEndGameIncorrectFlagPenaltyEnabled = true;
+			ChatControl.ScoreFlaggedCellEnabled = true;
+			ChatControl.ScorePreviousPlayerFlagPenaltyEnabled = true;
+			ChatControl.ScoreRevealMineEnabled = true;
+			ChatControl.ScoreCellMultiplierEnabled = true;
 
-			chatForm.ChatControl.ScoreEndGameIncorrectFlagPenalty = MiningConstants.DEFAULT_END_GAME_INCORRECT_FLAG_PENALTY;
-			chatForm.ChatControl.ScoreFlaggedCell = MiningConstants.DEFAULT_FLAGGED_CELL;
-			chatForm.ChatControl.ScorePreviousPlayerFlagPenalty = MiningConstants.DEFAULT_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY;
-			chatForm.ChatControl.ScoreRevealMine = MiningConstants.DEFAULT_REVEAL_MINE;
-			chatForm.ChatControl.ScoreCellMultiplier = MiningConstants.DEFAULT_MULTIPLIER;
+			ChatControl.ScoreEndGameIncorrectFlagPenalty = MiningConstants.DEFAULT_END_GAME_INCORRECT_FLAG_PENALTY;
+			ChatControl.ScoreFlaggedCell = MiningConstants.DEFAULT_FLAGGED_CELL;
+			ChatControl.ScorePreviousPlayerFlagPenalty = MiningConstants.DEFAULT_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY;
+			ChatControl.ScoreRevealMine = MiningConstants.DEFAULT_REVEAL_MINE;
+			ChatControl.ScoreCellMultiplier = MiningConstants.DEFAULT_MULTIPLIER;
 
 			SetMenuItems(false);
 		}
@@ -387,68 +490,68 @@ namespace multimine
 
 		public void ApplyComboGameTypeChange(bool disableScoringTextboxes)
 		{
-			chatForm.ChatControl.ScoreCellMultiplierEnabled = !disableScoringTextboxes;
-			chatForm.ChatControl.ScoreEndGameIncorrectFlagPenaltyEnabled = !disableScoringTextboxes;
-			chatForm.ChatControl.ScoreFlaggedCellEnabled = !disableScoringTextboxes;
-			chatForm.ChatControl.ScorePreviousPlayerFlagPenaltyEnabled = !disableScoringTextboxes;
-			chatForm.ChatControl.ScoreRevealMineEnabled = !disableScoringTextboxes;
+			ChatControl.ScoreCellMultiplierEnabled = !disableScoringTextboxes;
+			ChatControl.ScoreEndGameIncorrectFlagPenaltyEnabled = !disableScoringTextboxes;
+			ChatControl.ScoreFlaggedCellEnabled = !disableScoringTextboxes;
+			ChatControl.ScorePreviousPlayerFlagPenaltyEnabled = !disableScoringTextboxes;
+			ChatControl.ScoreRevealMineEnabled = !disableScoringTextboxes;
 		}
 
 		public void CloseServer()
 		{
-			chatForm.ChatControl.StartGameEnabled = false;
+			ChatControl.StartGameEnabled = false;
 
-			chatForm.ChatControl.ServerNameEnabled = true;
-			chatForm.ChatControl.MaxPlayersEnabled = true;
-			chatForm.ChatControl.ServerStartText = "Start Server";
-			chatForm.ChatControl.ServerPortEnabled = true;
-			chatForm.ChatControl.ClientChatTextEnabled = false;
+			ChatControl.ServerNameEnabled = true;
+			ChatControl.MaxPlayersEnabled = true;
+			ChatControl.ServerStartText = "Start Server";
+			ChatControl.ServerPortEnabled = true;
+			ChatControl.ClientChatTextEnabled = false;
 			
-			chatForm.ChatControl.GameTypeEnabled = false;
-			chatForm.ChatControl.PresetSizeEnabled = false;
-			chatForm.ChatControl.StartGameEnabled = false;
-			chatForm.ChatControl.MinefieldMinesEnabled = false;
-			chatForm.ChatControl.MinefieldHeightEnabled = false;
-			chatForm.ChatControl.MinefieldWidthEnabled = false;
+			ChatControl.GameTypeEnabled = false;
+			ChatControl.PresetSizeEnabled = false;
+			ChatControl.StartGameEnabled = false;
+			ChatControl.MinefieldMinesEnabled = false;
+			ChatControl.MinefieldHeightEnabled = false;
+			ChatControl.MinefieldWidthEnabled = false;
 
-			chatForm.ChatControl.ScoreCellMultiplierEnabled = false;
-			chatForm.ChatControl.ScoreEndGameIncorrectFlagPenaltyEnabled = false;
-			chatForm.ChatControl.ScoreFlaggedCellEnabled = false;
-			chatForm.ChatControl.ScorePreviousPlayerFlagPenaltyEnabled = false;
-			chatForm.ChatControl.ScoreRevealMineEnabled = false;
+			ChatControl.ScoreCellMultiplierEnabled = false;
+			ChatControl.ScoreEndGameIncorrectFlagPenaltyEnabled = false;
+			ChatControl.ScoreFlaggedCellEnabled = false;
+			ChatControl.ScorePreviousPlayerFlagPenaltyEnabled = false;
+			ChatControl.ScoreRevealMineEnabled = false;
 		}
 
 		public void BeginServer()
 		{
-			chatForm.ChatControl.GameTypeEnabled = false;
-			chatForm.ChatControl.PresetSizeEnabled = false;
-			chatForm.ChatControl.StartGameText = "Stop Game";
-			chatForm.ChatControl.MinefieldMinesEnabled = false;
-			chatForm.ChatControl.MinefieldHeightEnabled = false;
-			chatForm.ChatControl.MinefieldWidthEnabled = false;
+			ChatControl.GameTypeEnabled = false;
+			ChatControl.PresetSizeEnabled = false;
+			ChatControl.StartGameText = "Stop Game";
+			ChatControl.MinefieldMinesEnabled = false;
+			ChatControl.MinefieldHeightEnabled = false;
+			ChatControl.MinefieldWidthEnabled = false;
 
-			chatForm.ChatControl.ScoreCellMultiplierEnabled = false;
-			chatForm.ChatControl.ScoreEndGameIncorrectFlagPenaltyEnabled = false;
-			chatForm.ChatControl.ScoreFlaggedCellEnabled = false;
-			chatForm.ChatControl.ScorePreviousPlayerFlagPenaltyEnabled = false;
-			chatForm.ChatControl.ScoreRevealMineEnabled = false;
+			ChatControl.ScoreCellMultiplierEnabled = false;
+			ChatControl.ScoreEndGameIncorrectFlagPenaltyEnabled = false;
+			ChatControl.ScoreFlaggedCellEnabled = false;
+			ChatControl.ScorePreviousPlayerFlagPenaltyEnabled = false;
+			ChatControl.ScoreRevealMineEnabled = false;
 		}
 
 		public void ServerGameOff()
 		{
-			chatForm.ChatControl.PresetSizeEnabled = true;
-			chatForm.ChatControl.GameTypeEnabled = true;
+			ChatControl.PresetSizeEnabled = true;
+			ChatControl.GameTypeEnabled = true;
 
-			chatForm.ChatControl.StartGameText = "Start Game";
-			chatForm.ChatControl.MinefieldMinesEnabled = true;
-			chatForm.ChatControl.MinefieldHeightEnabled = true;
-			chatForm.ChatControl.MinefieldWidthEnabled = true;
+			ChatControl.StartGameText = "Start Game";
+			ChatControl.MinefieldMinesEnabled = true;
+			ChatControl.MinefieldHeightEnabled = true;
+			ChatControl.MinefieldWidthEnabled = true;
 
-			chatForm.ChatControl.ScoreCellMultiplierEnabled = true;
-			chatForm.ChatControl.ScoreEndGameIncorrectFlagPenaltyEnabled = true;
-			chatForm.ChatControl.ScoreFlaggedCellEnabled = true;
-			chatForm.ChatControl.ScorePreviousPlayerFlagPenaltyEnabled = true;
-			chatForm.ChatControl.ScoreRevealMineEnabled = true;
+			ChatControl.ScoreCellMultiplierEnabled = true;
+			ChatControl.ScoreEndGameIncorrectFlagPenaltyEnabled = true;
+			ChatControl.ScoreFlaggedCellEnabled = true;
+			ChatControl.ScorePreviousPlayerFlagPenaltyEnabled = true;
+			ChatControl.ScoreRevealMineEnabled = true;
 		
 		}
 
@@ -456,96 +559,96 @@ namespace multimine
 		{
 			waitingForm = new ClientWaitingForm();
 			waitingForm.Show();
-			this.Enabled = false;
+			Enabled = false;
 		}
 
 		public void GameOnClient()
 		{
 			waitingForm.Close();
-			chatForm.ChatControl.StartGameText = "Game On!";
-			this.Enabled = true;
+			ChatControl.StartGameText = "Game On!";
+			Enabled = true;
 		}
 
 		private delegate void InvokeGameOffClient();
 		public void GameOffClient()
 		{
-			if (this.InvokeRequired)
-				this.Invoke(new InvokeGameOffClient(GameOffClient));
+			if (InvokeRequired)
+				Invoke(new InvokeGameOffClient(GameOffClient));
 			else
-				chatForm.ChatControl.StartGameText = "Game Off";
+				ChatControl.StartGameText = "Game Off";
 		}
 
 		public void ClientChatTextSent()
 		{
-			chatForm.ChatControl.ClientChatText = "";
+			ChatControl.ClientChatText = "";
 		}
 
 		public int ClientChatTextLength
 		{
 			get 
 			{ 
-				return chatForm.ChatControl.ClientChatText.Length;
+				return ChatControl.ClientChatText.Length;
 			}
 		}
 
         private delegate void InvokeSendIntroduction(string introduction);
 		public void SendIntroduction(string introduction)
 		{
-            if (this.InvokeRequired)
-                this.Invoke(new InvokeSendIntroduction(SendIntroduction), introduction);
+            if (InvokeRequired)
+                Invoke(new InvokeSendIntroduction(SendIntroduction), introduction);
             else
-			    chatForm.ChatControl.ChatHistoryText += introduction;
+			    ChatControl.ChatHistoryText += introduction;
 		}
 
 		private delegate void InvokeVariableChange(GameVariable variable, int newValue);
 		public void VariableChange(GameVariable variable, int newValue)
 		{
-			if (this.InvokeRequired)
-				this.Invoke(new InvokeVariableChange(VariableChange), variable, newValue);
+			if (InvokeRequired)
+				Invoke(new InvokeVariableChange(VariableChange), variable, newValue);
 			else
 			{
 				switch (variable)
 				{
 					case GameVariable.GameType:
-						chatForm.ChatControl.GameType = newValue;
+						ChatControl.GameType = newValue;
 						break;
 					case GameVariable.MinefieldHeight:
-						chatForm.ChatControl.MinefieldHeight = newValue;
+						ChatControl.MinefieldHeight = newValue;
 						break;
 					case GameVariable.MinefieldMines:
-						chatForm.ChatControl.MinefieldMines = newValue;
+						ChatControl.MinefieldMines = newValue;
 						break;
 					case GameVariable.MinefieldSize:
-						chatForm.ChatControl.PresetSize = newValue;
+						ChatControl.PresetSize = newValue;
 						break;
 					case GameVariable.MinefieldWidth:
-						chatForm.ChatControl.MinefieldWidth = newValue;
+						ChatControl.MinefieldWidth = newValue;
 						break;
 					case GameVariable.ScoreCellMultiplier:
-						chatForm.ChatControl.ScoreCellMultiplier = newValue;
+						ChatControl.ScoreCellMultiplier = newValue;
 						break;
 					case GameVariable.ScoreEndGameIncorrectFlagPenalty:
-						chatForm.ChatControl.ScoreEndGameIncorrectFlagPenalty = newValue;
+						ChatControl.ScoreEndGameIncorrectFlagPenalty = newValue;
 						break;
 					case GameVariable.ScoreFlaggedCell:
-						chatForm.ChatControl.ScoreFlaggedCell = newValue;
+						ChatControl.ScoreFlaggedCell = newValue;
 						break;
 					case GameVariable.ScorePreviousPlayerFlagPenalty:
-						chatForm.ChatControl.ScorePreviousPlayerFlagPenalty = newValue;
+						ChatControl.ScorePreviousPlayerFlagPenalty = newValue;
 						break;
 					case GameVariable.ScoreRevealMine:
-						chatForm.ChatControl.ScoreRevealMine = newValue;
+						ChatControl.ScoreRevealMine = newValue;
 						break;
 
 					default:
-						throw new Exception("There was a variable " + variable.ToString() + " has not been catered for");
+						throw new Exception(string.Format("There was a variable {0} has not been catered for", variable));
 				}
 			}
 		}
 
 		public void AppendChatMessage(string message)
 		{
-			chatForm.ChatControl.ClientChatText += message;
+			ChatControl.ClientChatText += message;
 		}
 
 		public void DisplayMessage(string title, string message)
@@ -555,92 +658,92 @@ namespace multimine
 				
 		public int ServerPort
 		{
-			get { return chatForm.ChatControl.ServerPort; }
-			set { chatForm.ChatControl.ServerPort = value; }
+			get { return ChatControl.ServerPort; }
+			set { ChatControl.ServerPort = value; }
 		}
 
 		public int MaxPlayers
 		{
-			get { return chatForm.ChatControl.MaxPlayers; }
-			set { chatForm.ChatControl.MaxPlayers = value; }
+			get { return ChatControl.MaxPlayers; }
+			set { ChatControl.MaxPlayers = value; }
 		}
 		
 		public int PresetSize
 		{
-			get { return chatForm.ChatControl.PresetSize; }
-			set { chatForm.ChatControl.PresetSize = value; }
+			get { return ChatControl.PresetSize; }
+			set { ChatControl.PresetSize = value; }
 		}
 		
 		public int GameType
 		{
-			get { return chatForm.ChatControl.GameType; }
-			set { chatForm.ChatControl.GameType = value; }
+			get { return ChatControl.GameType; }
+			set { ChatControl.GameType = value; }
 		}
 
 		public int MinefieldHeight
 		{
-			get { return chatForm.ChatControl.MinefieldHeight; }
-			set { chatForm.ChatControl.MinefieldHeight = value; }
+			get { return ChatControl.MinefieldHeight; }
+			set { ChatControl.MinefieldHeight = value; }
 		}
 
 		public int MinefieldWidth
 		{
-			get { return chatForm.ChatControl.MinefieldWidth; }
-			set { chatForm.ChatControl.MinefieldWidth = value; }
+			get { return ChatControl.MinefieldWidth; }
+			set { ChatControl.MinefieldWidth = value; }
 		}
 
 		public int MinefieldMines
 		{
-			get { return chatForm.ChatControl.MinefieldMines; }
-			set { chatForm.ChatControl.MinefieldMines = value; }
+			get { return ChatControl.MinefieldMines; }
+			set { ChatControl.MinefieldMines = value; }
 		}
 
-		public double ScoreCellMultiplier
+		public int ScoreCellMultiplier_Int
 		{
-			get { return chatForm.ChatControl.ScoreCellMultiplier; }
-			set { chatForm.ChatControl.ScoreCellMultiplier = value; }
+			get { return ChatControl.ScoreCellMultiplier_Int; }
+			set { ChatControl.ScoreCellMultiplier_Int = value; }
 		}
 
 		public int ScoreEndGameIncorrectFlagPenalty
 		{
-			get { return chatForm.ChatControl.ScoreEndGameIncorrectFlagPenalty; }
-			set { chatForm.ChatControl.ScoreEndGameIncorrectFlagPenalty = value; }
+			get { return ChatControl.ScoreEndGameIncorrectFlagPenalty; }
+			set { ChatControl.ScoreEndGameIncorrectFlagPenalty = value; }
 		}
 
 		public int ScorePreviousPlayerFlagPenalty
 		{
-			get { return chatForm.ChatControl.ScorePreviousPlayerFlagPenalty; }
-			set { chatForm.ChatControl.ScorePreviousPlayerFlagPenalty = value; }
+			get { return ChatControl.ScorePreviousPlayerFlagPenalty; }
+			set { ChatControl.ScorePreviousPlayerFlagPenalty = value; }
 		}
 
 		public int ScoreFlaggedCell
 		{
-			get { return chatForm.ChatControl.ScoreFlaggedCell; }
-			set { chatForm.ChatControl.ScoreFlaggedCell = value; }
+			get { return ChatControl.ScoreFlaggedCell; }
+			set { ChatControl.ScoreFlaggedCell = value; }
 		}
 
 		public int ScoreRevealMine
 		{
-			get { return chatForm.ChatControl.ScoreRevealMine; }
-			set { chatForm.ChatControl.ScoreRevealMine = value; }
+			get { return ChatControl.ScoreRevealMine; }
+			set { ChatControl.ScoreRevealMine = value; }
 		}
 
 		public string MultiplierOr3BVLabel
 		{
-			get { return chatForm.ChatControl.MultiplierOr3BVLabel; }
-			set { chatForm.ChatControl.MultiplierOr3BVLabel = value; }
+			get { return ChatControl.MultiplierOr3BVLabel; }
+			set { ChatControl.MultiplierOr3BVLabel = value; }
 		}
 
 		public bool IsPartOfServer
 		{
 			get { return (gcs != null); }
-			//set { chatForm.ChatControl.IsPartOfServer = value; }
+			//set { ChatControl.IsPartOfServer = value; }
 		}
 
 		public string ClientChatText
 		{
-			get { return chatForm.ChatControl.ClientChatText; }
-			set { chatForm.ChatControl.ClientChatText = value; }
+			get { return ChatControl.ClientChatText; }
+			set { ChatControl.ClientChatText = value; }
 		}
 
 		#endregion
@@ -666,7 +769,7 @@ namespace multimine
 				}
 				catch (Exception e)
 				{
-					MessageBox.Show("Couldn't figure out how to convert " + split[1] + " to an integer between 0 and 65536. " + e.Message);
+					MessageBox.Show(string.Format("Couldn't figure out how to convert {0} to an integer between 0 and 65536. {1}", split[1], e.Message));
 					return; 
 				}
 			}
@@ -685,17 +788,17 @@ namespace multimine
 		public void Server_DisplayChatWindow()
 		{
 			chatForm = new ChatForm();
-			chatForm.ChatControl.MaxPlayersEnabled = true;
-			chatForm.ChatControl.ServerPortEnabled = true;
-			chatForm.ChatControl.ServerNameEnabled = true;
-			chatForm.ChatControl.ServerStartEnabled = true;
+			ChatControl.MaxPlayersEnabled = true;
+			ChatControl.ServerPortEnabled = true;
+			ChatControl.ServerNameEnabled = true;
+			ChatControl.ServerStartEnabled = true;
 
-			chatForm.ChatControl.ServerPort = MiningConstants.DEFAULT_PORT;
-			chatForm.ChatControl.ServerName = MiningConstants.SERVER_DEFAULT_NAME;
-			chatForm.ChatControl.MaxPlayers = MiningConstants.SERVER_DEFAULT_MAX_PLAYERS;
+			ChatControl.ServerPort = MiningConstants.DEFAULT_PORT;
+			ChatControl.ServerName = MiningConstants.SERVER_DEFAULT_NAME;
+			ChatControl.MaxPlayers = MiningConstants.SERVER_DEFAULT_MAX_PLAYERS;
 
-			chatForm.ChatControl.StartServerClick += new EventHandler(ChatControl_StartServerClick);
-			chatForm.ChatControl.StartGameClick += new EventHandler(ChatControl_StartGameClick);
+			ChatControl.StartServerClick += ChatControl_StartServerClick;
+			ChatControl.StartGameClick += ChatControl_StartGameClick;
 			
 			LoadComboBoxes();
 			
@@ -704,13 +807,8 @@ namespace multimine
 
 		private void LoadComboBoxes()
 		{
-			if (gcs != null)
-			{
-				chatForm.ChatControl.GameTypeChange += new EventHandler(ChatControl_GameTypeChange);
-				chatForm.ChatControl.MinefieldTypeChange += new EventHandler(ChatControl_MinefieldTypeChange);
-			}
-			chatForm.ChatControl.LoadGameTypes(GameController.gameTypes);
-			chatForm.ChatControl.LoadMinefieldSizeTypes(GameController.minefieldSize);
+			ChatControl.LoadGameTypes(GameController.gameTypes);
+			ChatControl.LoadMinefieldSizeTypes(GameController.minefieldSize);
 		}
 
 		void ChatControl_MinefieldTypeChange(object sender, EventArgs e)
@@ -726,7 +824,7 @@ namespace multimine
 		void ChatControl_StartGameClick(object sender, EventArgs e)
 		{
 			Server_StartGame();
-		}
+		} 
 
 		private void ChatControl_StartServerClick(object sender, EventArgs e)
 		{
@@ -738,24 +836,24 @@ namespace multimine
 
 		public void Server_MinefieldTypeChange()
 		{
-			gcs.comboSizeChange(chatForm.ChatControl.PresetSize);
+			gcs.comboSizeChange(ChatControl.PresetSize);
 		}
 
 		public void Server_GameTypeChange()
 		{
-			gcs.comboGameTypeChange(chatForm.ChatControl.GameType);
+			gcs.comboGameTypeChange(ChatControl.GameType);
 		}
 
 		public void Server_StartServer()
 		{
 			string error = string.Empty;
-			if (!GameControllerServer.preloadChecks(chatForm.ChatControl.ServerPort, chatForm.ChatControl.MaxPlayers, ref error))
+			if (!GameControllerServer.preloadChecks(ChatControl.ServerPort, ChatControl.MaxPlayers, ref error))
 			{
 				MessageBox.Show("Server Config Error", error);
 				return;
 			}
 
-			gcs = new GameControllerServer(this, chatForm.ChatControl.MaxPlayers, chatForm.ChatControl.ServerPort);
+			gcs = new GameControllerServer(this, ChatControl.MaxPlayers, ChatControl.ServerPort);
 
 			if (!gcc.connectToServer("localhost", gcs.net.ListeningPort))
 			{
@@ -763,13 +861,76 @@ namespace multimine
 				return;
 			}
 
+			ChatControl.GameTypeChange += ChatControl_GameTypeChange;
+			ChatControl.MinefieldTypeChange += ChatControl_MinefieldTypeChange;
+			ChatControl.MinefieldHeightChanged += ChatControl_MinefieldHeightChanged;
+			ChatControl.MinefieldMinesChanged += ChatControl_MinefieldMinesChanged;
+			ChatControl.MinefieldWidthChanged += ChatControl_MinefieldWidthChanged;
+
+			ChatControl.ScoreCellMultiplierChanged += ChatControl_ScoreCellMultiplierChanged;
+			ChatControl.ScoreEndGameIncorrectFlagPenaltyChanged += ChatControl_ScoreEndGameIncorrectFlagPenaltyChanged;
+			ChatControl.ScoreFlaggedCellChanged += ChatControl_ScoreFlaggedCellChanged;
+			ChatControl.ScorePreviousPlayerFlagPenaltyChanged += ChatControl_ScorePreviousPlayerFlagPenaltyChanged;
+			ChatControl.ScoreRevealMineChanged += ChatControl_ScoreRevealMineChanged;
+			
 			gcs.postloadSettings();
+		}
+
+		void ChatControl_ScoreRevealMineChanged(object sender, EventArgs e)
+		{
+			gcs.variableChange(GameVariable.ScoreRevealMine, ChatControl.ScoreRevealMine);
+		}
+
+		void ChatControl_ScorePreviousPlayerFlagPenaltyChanged(object sender, EventArgs e)
+		{
+			gcs.variableChange(GameVariable.ScorePreviousPlayerFlagPenalty, ChatControl.ScorePreviousPlayerFlagPenalty);
+		}
+
+		void ChatControl_ScoreFlaggedCellChanged(object sender, EventArgs e)
+		{
+			gcs.variableChange(GameVariable.ScoreFlaggedCell, ChatControl.ScoreFlaggedCell);
+		}
+
+		void ChatControl_ScoreEndGameIncorrectFlagPenaltyChanged(object sender, EventArgs e)
+		{
+			gcs.variableChange(GameVariable.ScoreEndGameIncorrectFlagPenalty, ChatControl.ScoreEndGameIncorrectFlagPenalty);
+		}
+
+		void ChatControl_ScoreCellMultiplierChanged(object sender, EventArgs e)
+		{
+			gcs.variableChange(GameVariable.ScoreCellMultiplier, Convert.ToInt32(ChatControl.ScoreCellMultiplier*10));
+		}
+
+		void ChatControl_MinefieldWidthChanged(object sender, EventArgs e)
+		{
+			gcs.variableChange(GameVariable.MinefieldWidth, ChatControl.MinefieldWidth);
+		}
+
+		void ChatControl_MinefieldMinesChanged(object sender, EventArgs e)
+		{
+			gcs.variableChange(GameVariable.MinefieldMines, ChatControl.MinefieldMines);
+		}
+
+		void ChatControl_MinefieldHeightChanged(object sender, EventArgs e)
+		{
+			gcs.variableChange(GameVariable.MinefieldHeight, ChatControl.MinefieldHeight);
 		}
 
 		public void Server_StopServer()
 		{
 			gcs.closeServer();
+			ChatControl.GameTypeChange -= ChatControl_GameTypeChange;
+			ChatControl.MinefieldTypeChange -= ChatControl_MinefieldTypeChange;
+			ChatControl.MinefieldHeightChanged -= ChatControl_MinefieldHeightChanged;
+			ChatControl.MinefieldMinesChanged -= ChatControl_MinefieldMinesChanged;
+			ChatControl.MinefieldWidthChanged -= ChatControl_MinefieldWidthChanged;
 
+			ChatControl.ScoreCellMultiplierChanged -= ChatControl_ScoreCellMultiplierChanged;
+			ChatControl.ScoreEndGameIncorrectFlagPenaltyChanged -= ChatControl_ScoreEndGameIncorrectFlagPenaltyChanged;
+			ChatControl.ScoreFlaggedCellChanged -= ChatControl_ScoreFlaggedCellChanged;
+			ChatControl.ScorePreviousPlayerFlagPenaltyChanged -= ChatControl_ScorePreviousPlayerFlagPenaltyChanged;
+			ChatControl.ScoreRevealMineChanged -= ChatControl_ScoreRevealMineChanged;
+			
 			SetMenuItems(true);
 			gcs = null;
 		}
@@ -781,11 +942,11 @@ namespace multimine
 
         private void pressAllCellsToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            Graphics g;
-            try
+        	try
             {
-                g = Drawer.Instance.GetGraphics(this);
-                for (int i = 0; i < this.gcc.mf.getSizeX(); i++)
+				log.Info("TOOL STRIP MENU GET");
+            	Graphics g = Drawer.Instance.GetGraphics(this);
+            	for (int i = 0; i < this.gcc.mf.getSizeX(); i++)
                 {
                     for (int j = 0; j < this.gcc.mf.getSizeY(); j++)
                     {
@@ -795,8 +956,130 @@ namespace multimine
             }
             finally
             {
+				log.Info("draw graphics method RELEASE");
                 Drawer.Instance.ReleaseGraphics(this);
             }
         }
+
+		void IForm.BeginInvokeNetworkMessage(Delegate method, Network.mmpMSG poppedMessage)
+		{
+			BeginInvoke(method, new object[] { poppedMessage });
+		}
+
+		void IForm.BeginInvokeLeaveServer(Delegate method)
+		{
+			BeginInvoke(method);
+		}
+
+
+		private delegate void BeginInvokeDrawGraphicsMethodDelegate(InvokeGetGraphics method);
+		public void BeginInvokeDrawGraphicsMethod(InvokeGetGraphics method)
+		{
+			if (InvokeRequired)
+				BeginInvoke(new BeginInvokeDrawGraphicsMethodDelegate(BeginInvokeDrawGraphicsMethod), method);
+			else
+			{
+				try
+				{
+					log.Info("draw graphics method GET");
+					method(Drawer.Instance.GetGraphics(this));
+				}
+				finally
+				{
+					log.Info("draw graphics method RELEASE");
+					Drawer.Instance.ReleaseGraphics(this);
+				}
+			}
+		}
+
+		private delegate void ServerBroadcastMinefieldClickBeginInvokeDelegate(GameControllerClient.ServerBroadcastMinefieldClickDelegate method, Network.mmpMSG_server_broadcast_minefield_click msg);
+		public void BeginInvokeServerBroadcastMinefieldClick(GameControllerClient.ServerBroadcastMinefieldClickDelegate method, Network.mmpMSG_server_broadcast_minefield_click msg)
+		{
+			if (InvokeRequired)
+				BeginInvoke(new ServerBroadcastMinefieldClickBeginInvokeDelegate(BeginInvokeServerBroadcastMinefieldClick), method, msg);
+			else
+			{
+				try
+				{
+					log.Info("Broadcast minefield click RELEASE");
+					method(Drawer.Instance.GetGraphics(this), msg);
+				}
+				finally
+				{
+					log.Info("Broadcast minefield click RELEASE");
+					Drawer.Instance.ReleaseGraphics(this);
+				}
+			}
+		}
+
+		private delegate void BeginInvokeUpdatePlayerScoreDelegate(GameControllerClient.UpdatePlayerScoreDelegate score, Score.scoreSheet sheet);
+		public void BeginInvokeUpdatePlayerScore(GameControllerClient.UpdatePlayerScoreDelegate method, Score.scoreSheet sheet)
+		{
+			if (InvokeRequired)
+				BeginInvoke(new BeginInvokeUpdatePlayerScoreDelegate(BeginInvokeUpdatePlayerScore), method, sheet);
+			else
+			{
+				try
+				{
+					log.Info("Invoke Mouse Event GET");
+					method(Drawer.Instance.GetGraphics(this), sheet);
+				}
+				finally
+				{
+					log.Info("Invoke Mouse Event RELEASE");
+					Drawer.Instance.ReleaseGraphics(this);
+				}
+			}
+		}
+
+		private delegate void BeginInvokeMouseEventDelegate(GUI.mouseEventDelegate eventDelegate, Point p, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state, Container<Point> q);
+		public void BeginInvokeMouseEvent(GUI.mouseEventDelegate method, Point p, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state, Container<Point> q)
+		{
+			if (InvokeRequired)
+				BeginInvoke(new BeginInvokeMouseEventDelegate(BeginInvokeMouseEvent), method, p, gcc, mouse_action, button_state, q);
+			else
+			{
+				try
+				{
+					log.Info("Invoke Mouse Event GET");
+					method(p, Drawer.Instance.GetGraphics(this), mouse_action, button_state, q);
+				}
+				finally
+				{
+					Drawer.Instance.ReleaseGraphics(this);
+					log.Info("Invoke Mouse Event RELEASE");
+				}
+			}
+		}
+
+		private void playerSettingsToolStripMenuItem_Click(object sender, EventArgs e)
+		{
+			frmPlayerSettings ps = new frmPlayerSettings();
+			if (ps.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+			{
+				gcc.changeMyName(ps.PlayerName);
+				ChangeMyColour(ps.PlayerColour);
+			}
+		}
+
+		private delegate void BeginChangeMyColourDelegate(Color c);
+		private void ChangeMyColour(Color c)
+		{
+			if (InvokeRequired)
+				BeginInvoke(new BeginChangeMyColourDelegate(ChangeMyColour), c);
+			else
+			{
+				try
+				{
+					log.Info("Change My Colour GET");
+					gcc.changeMyColour(Drawer.Instance.GetGraphics(this), c);
+				}
+				finally
+				{
+					Drawer.Instance.ReleaseGraphics(this);
+					log.Info("Change My Colour RELEASE");
+				}
+			}
+		}
     }
 }

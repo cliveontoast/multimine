@@ -142,7 +142,7 @@ namespace Multimine
 		[StructLayout(LayoutKind.Sequential, Pack = 1, CharSet = CharSet.Ansi)]
         public struct mmpMSG_server_details : INetworkMessage
 		{
-			public double cellMultiplier;
+			public int cellMultiplier;
 			public int port;
 			public int combo_size;
 			public int combo_game_type;
