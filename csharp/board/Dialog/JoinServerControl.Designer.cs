@@ -52,6 +52,8 @@ namespace Multimine.Dialog
 			this.cboServer.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
 						| System.Windows.Forms.AnchorStyles.Right)));
 			this.cboServer.FormattingEnabled = true;
+			this.cboServer.Items.AddRange(new object[] {
+            "localhost"});
 			this.cboServer.Location = new System.Drawing.Point(91, 3);
 			this.cboServer.Name = "cboServer";
 			this.cboServer.Size = new System.Drawing.Size(107, 21);

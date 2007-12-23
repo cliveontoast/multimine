@@ -225,7 +225,7 @@ namespace Multimine
 				//{
 				if (!adjustClientArea(g))
 				{
-					gcc.unableToDisplayMinefield();
+					gcc.unableToDisplayMinefield(g);
 					adjusted = true;
 					return 1;
 				}
@@ -299,6 +299,11 @@ namespace Multimine
 			//ReleaseDC(hWnd, hdc);
 		}
 
+		public void redrawSmilie()
+		{
+			topForm.BeginInvokeDrawGraphicsMethod(redrawSmilie);
+		}
+		
 		public void redrawSmilie(Graphics g)
 		{
 
@@ -331,20 +336,17 @@ namespace Multimine
 
 		}
 
-		public bool mouseEvent(Point p, GUI.Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state){
+		public bool mouseEvent(Point p, Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state){
 			Container<Point> q = new Container<Point>(new Point(p.X, p.Y));
-			Graphics g = null;
-			try
-			{
-				g = Drawer.Instance.GetGraphics(topForm);
-				gcc.mouseEventSmilie(g, sgui.pointInSmilie(p), mouse_action, button_state);
-				gcc.mouseEventMinefield(g, 0, mfgui.getCellFromPoint(q), mouse_action, button_state);
-			}
-			finally
-			{
-				if (g != null) Drawer.Instance.ReleaseGraphics(topForm);
-			}
+			topForm.BeginInvokeMouseEvent(mouseEvent, p, mouse_action, button_state, q);
 			return true;
+		}
+
+		public delegate void mouseEventDelegate(Point p, Graphics g, Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state, Container<Point> q);
+		private void mouseEvent(Point p, Graphics g, Mouse_Action mouse_action, PlatformConstants.MouseButtonState button_state, Container<Point> q)
+		{
+			gcc.mouseEventSmilie(g, sgui.pointInSmilie(p), mouse_action, button_state);
+			gcc.mouseEventMinefield(g, 0, mfgui.getCellFromPoint(q), mouse_action, button_state);
 		}
 
 		public bool addSmilie(Smilie s){

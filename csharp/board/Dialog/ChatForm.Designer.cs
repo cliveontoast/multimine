@@ -28,7 +28,7 @@ namespace Multimine.Dialog
 		/// </summary>
 		private void InitializeComponent()
 		{
-			this.chatControl1 = new Multimine.ChatControl();
+			this.chatControl1 = new ChatControl();
 			this.SuspendLayout();
 			// 
 			// chatControl1

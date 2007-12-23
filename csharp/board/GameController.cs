@@ -378,6 +378,8 @@ namespace Multimine
 		/** Defines how a game controller processes error messages
 		*/
 		public abstract void processErrorMessage(Exception e);
+		protected abstract void GameOnOverride();
+
 
 		/** Sets the balls in motion to create a new game.
 		*/
@@ -385,6 +387,7 @@ namespace Multimine
 		{
 			endGame = false;
 			gameTimer.Start();
+			GameOnOverride();
 		}
 		/** Taken from Wayne's World :) Sets the balls in motien for the ending of a game.
 		*/
@@ -433,5 +436,18 @@ namespace Multimine
 			IForm myForm = this.isClient() ? ((GameControllerClient)this).gui.topForm : ((GameControllerServer)this).TopForm;
 			myForm.AppendChatMessage(full_text);
 		}
+
+
+
+		public void BeginInvokeNetworkMessage(Delegate method, Network.mmpMSG poppedMessage)
+		{
+			MyTopForm.BeginInvokeNetworkMessage(method, poppedMessage);
+		}
+
+		public void BeginInvokeLeaveServer(Delegate method)
+		{
+			MyTopForm.BeginInvokeLeaveServer(method);
+		}
+
 	}
 }

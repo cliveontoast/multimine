@@ -4,11 +4,14 @@ using System.Net.Sockets;
 using System.Collections.Generic;
 using System.Text;
 using System.ComponentModel;
+using System.Reflection;
 
 namespace Multimine
 {
 	public partial class Network
 	{
+		private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+		
 		public MMPSocket[] myConnections;
 		public MMPSocket[] newConnections;
 		
@@ -20,15 +23,45 @@ namespace Multimine
 		public int ListeningPort;
 		public ListeningSocket listener;
 		
-		public GameController gc;
-		public GameControllerClient gcc;
-		public GameControllerServer gcs;
+		private GameController gc;
+		private GameControllerClient gcc;
+		private GameControllerServer gcs;
 
 		private BackgroundWorker worker = new BackgroundWorker();
 
 		public Queue<mmpMSG> socketMessages = new Queue<mmpMSG>();
 
 		private List<System.Threading.Thread> myThreads = new List<System.Threading.Thread>();
+
+		private delegate void ProcessDequeuedSocketMessageDelegate(mmpMSG poppedMessage);
+		private delegate void LeaveServerDelegate();
+
+		private bool _destroying;
+		public bool Destroying
+		{
+			get { return _destroying; }
+			set { _destroying = value;}
+		}
+
+		#region removing mmpSocket knowing about GC!
+
+		public int CurrentPlayer
+		{
+			get { return gc.currentPlayer; }
+		}
+
+		public void PlayerHasLeft(int playerNo)
+		{
+		}
+
+		public void LeaveServer()
+		{
+			if (!isClient) return;
+
+			gc.BeginInvokeLeaveServer(new LeaveServerDelegate(gcc.leaveServer));
+		}
+
+		#endregion
 
 		public Network(GameController gc, bool client, string ip, int port)
 		{
@@ -66,6 +99,7 @@ namespace Multimine
 
 		public void DestroyNetwork()
 		{
+			Destroying = true;
 			if (isClient)
 			{
 				if (myConnections[0] == null) return;
@@ -75,7 +109,6 @@ namespace Multimine
 			}
 			else
 			{
-				
 				if (listener != null)
 				{
 					listener.Destruct_ListeningSocket();
@@ -148,10 +181,18 @@ namespace Multimine
 
 		private void worker_DoWork(object sender, DoWorkEventArgs e)
 		{
-			if (System.Threading.Thread.CurrentThread.Name == null)
-				System.Threading.Thread.CurrentThread.Name = "Network Processor" + (isClient ? "Client " + gc.currentPlayer.ToString() : "Server ");
-			
-			ProcessSocketMessages();
+			try
+			{
+				if (System.Threading.Thread.CurrentThread.Name == null)
+					System.Threading.Thread.CurrentThread.Name = "Network Processor" + (isClient ? "Client " + gc.currentPlayer.ToString() : "Server ");
+
+				ProcessSocketMessages();
+			}
+			catch (Exception ex)
+			{
+				log.Error("worker thread failed", ex);
+				throw;
+			}
 		}
 
 		public void processPendingMessage(mmpMSG head)
@@ -173,7 +214,8 @@ namespace Multimine
 					if (socketMessages.Count == 0) continue;
 
 					poppedMessage = socketMessages.Dequeue();
-					ProcessDequeuedSocketMessage(poppedMessage);
+					gc.BeginInvokeNetworkMessage(new ProcessDequeuedSocketMessageDelegate(ProcessDequeuedSocketMessage), poppedMessage);
+					//ProcessDequeuedSocketMessage(poppedMessage);
 				}
 			}
 		}
@@ -188,7 +230,7 @@ namespace Multimine
 
                 return;
             }
-
+			
 			try
 			{
 				if (isClient)
@@ -198,9 +240,27 @@ namespace Multimine
 			}
 			catch (Exception ex)
 			{
-				Logger.Instance.Log(this, Logger.LogLevel.Error,"Couldn't properly process message " + poppedMessage.ToString(), ex);
+				log.Error("Couldn't properly process message " + poppedMessage.ToString(), ex);
 				throw;
 			}
+		}
+
+		public void LogNetworkMessage(mmpMSG head, INetworkMessage msg, int player)
+		{
+			StringBuilder sb = new StringBuilder();
+			sb.AppendFormat("Received network message {2} from {0}{1}", isClient ? "server" : "client " + player, Environment.NewLine, head.mmpHead);
+			if (msg != null)
+			{
+				sb.AppendLine(msg.GetType().ToString());
+				foreach (FieldInfo fieldInfo in msg.GetType().GetFields())
+				{
+					sb.AppendFormat("field: {0}{1}value{2}{3}", fieldInfo.Name, "\t", fieldInfo.GetValue(msg), Environment.NewLine);
+				}
+			}
+			else
+			{
+			}
+			log.Info(sb.ToString());
 		}
 
 		public void ProcessPendingMessageForClient(mmpMSG head, int player)
@@ -212,12 +272,14 @@ namespace Multimine
 					case MMP.mmp_server_request_client_data:
 						{
 							mmpMSG_server_request_client_data msg = Deserialize<mmpMSG_server_request_client_data>.ByteArrayToStructure(head.data);
+							LogNetworkMessage(head, msg, player);
 							gcc.ServerAcceptedConnection(msg.server_hash, msg.maxPlayers);
 							break;
 						}
 					case MMP.mmp_server_accept_new_client:
 						{
 							mmpMSG_client_details msg = Deserialize<mmpMSG_client_details>.ByteArrayToStructure(head.data);
+							LogNetworkMessage(head, msg, player);
 							gcc.ServerAcceptedClient(msg.colour, msg.name.ToString(), msg.playerNo);
 							break;
 						}
@@ -225,6 +287,7 @@ namespace Multimine
 					case MMP.mmp_server_deny_new_client:
 						{
 							mmpMSG_server_deny_new_client msg = Deserialize<mmpMSG_server_deny_new_client>.ByteArrayToStructure(head.data);
+							LogNetworkMessage(head, msg, player);
 							string s = String.Empty;
 							switch (msg.deny_reason)
 							{
@@ -269,11 +332,13 @@ namespace Multimine
 						}
 					case MMP.mmp_server_full:
 
+						LogNetworkMessage(head, null, player);
 						break;
 
 					case MMP.mmp_server_variable_change:
 						{
 							mmpMSG_server_variable_change msg = Deserialize<mmpMSG_server_variable_change>.ByteArrayToStructure(head.data);
+							LogNetworkMessage(head, msg, player);
 							gcc.variableChange(msg.variable, msg.value);
 							break;
 						}
@@ -281,6 +346,7 @@ namespace Multimine
 					case MMP.mmp_server_broadcast_new_client:
 						{
 							mmpMSG_client_details msg = Deserialize<mmpMSG_client_details>.ByteArrayToStructure(head.data);
+							LogNetworkMessage(head, msg, player);
 							if (msg.playerNo != gcc.players[0].playerNo)
 								gcc.addPlayer(msg.colour, msg.name.ToString(), msg.playerNo);
 							break;
@@ -288,6 +354,7 @@ namespace Multimine
 					case MMP.mmp_server_details:
 						{
 							mmpMSG_server_details msg = Deserialize<mmpMSG_server_details>.ByteArrayToStructure(head.data);
+							LogNetworkMessage(head, msg, player);
 							gcc.ServerSendingDetails(msg.serverTitle.ToString(), msg.port, msg.combo_size,
 								msg.combo_game_type, msg.height, msg.width, msg.mines, msg.endGame,
 								msg.incorrectFlagPenalty, msg.flaggedCell, msg.previousPlayerFlagPenalty, msg.revealMine, msg.cellMultiplier);
@@ -296,81 +363,78 @@ namespace Multimine
 					case MMP.mmp_server_broadcast_client_name:
 						{
 							mmpMSG_server_broadcast_client_name msg = Deserialize<mmpMSG_server_broadcast_client_name>.ByteArrayToStructure(head.data);
+							LogNetworkMessage(head, msg, player);
 							gcc.changePlayerName(msg.player, msg.name.ToString());
 							break;
 						}
 					case MMP.mmp_server_broadcast_client_colour:
 						{
 							mmpMSG_server_broadcast_client_colour msg = Deserialize<mmpMSG_server_broadcast_client_colour>.ByteArrayToStructure(head.data);
+							LogNetworkMessage(head, msg, player);
 							gcc.changePlayerColour(msg.player, msg.colour);
 							break;
 						}
 					case MMP.mmp_server_broadcast_client_leaving:
 						{
 							mmpMSG_server_broadcast_client_leaving msg = Deserialize<mmpMSG_server_broadcast_client_leaving>.ByteArrayToStructure(head.data);
+							LogNetworkMessage(head, msg, player);
 							gcc.PlayerHasLeft(msg.player);
 							break;
 						}
 					case MMP.mmp_server_broadcast_begin_game:
 						{
 							mmpMSG_server_broadcast_begin_game msg = Deserialize<mmpMSG_server_broadcast_begin_game>.ByteArrayToStructure(head.data);
+							LogNetworkMessage(head, msg, player);
 							gcc.beginNewGame(msg.width, msg.height, msg.mines, msg.seed, msg.game_type);
 							break;
 						}
 					case MMP.mmp_server_hash_reply:
 						{
 							mmpMSG_server_hash_reply msg = Deserialize<mmpMSG_server_hash_reply>.ByteArrayToStructure(head.data);
+							LogNetworkMessage(head, msg, player);
 							gcc.ServerHashTest(msg.accepted);
 							break;
 						}
 					case MMP.mmp_server_broadcast_accepting_clicks:
+						LogNetworkMessage(head, null, player);
 						gcc.GameOn();
 						break;
 					case MMP.mmp_server_broadcast_minefield_click:
 						{
 							mmpMSG_server_broadcast_minefield_click msg = Deserialize<mmpMSG_server_broadcast_minefield_click>.ByteArrayToStructure(head.data);
-							Graphics g = null;
-							try
-							{
-								g = Drawer.Instance.GetGraphics(gcc.gui.topForm);
-								gcc.mouseEventMinefield(g, msg.score.current_player, new Container<Point>(msg.click.p), msg.click.ma, 0);
-								gcc.updatePlayerScore(g, msg.score);
-							}
-							finally
-							{
-								if (g != null) Drawer.Instance.ReleaseGraphics(gcc.gui.topForm);
-							}
+							LogNetworkMessage(head, msg, player);
 							
+							ServerBroadcastMinefieldClick(msg);
+
 							break;
 						}
 					case MMP.mmp_server_broadcast_end_game:
+						LogNetworkMessage(head, null, player);
 						gcc.CARGameOff();
 						break;
 					case MMP.mmp_server_broadcast_player_change_score:
 						{
 							mmpMSG_server_broadcast_player_change_score msg = Deserialize<mmpMSG_server_broadcast_player_change_score>.ByteArrayToStructure(head.data);
-							Graphics g = null;
-							try
-							{
-								g = Drawer.Instance.GetGraphics(gcc.gui.topForm);
-								gcc.updatePlayerScore(g, msg.score);
-							}
-							finally
-							{
-								if (g != null) Drawer.Instance.ReleaseGraphics(gcc.gui.topForm);
-							}
-
+							LogNetworkMessage(head, msg, player);
+							gcc.updatePlayerScore(msg.score);
 							break;
 						}
 					case MMP.mmp_server_broadcast_chat_message:
 						{
 							mmpMSG_chat_message msg = Deserialize<mmpMSG_chat_message>.ByteArrayToStructure(head.data);
+							LogNetworkMessage(head, msg, player);
 							gcc.incommingChatMessage(msg.player, msg.length_of_text, msg.text.ToString());
 							break;
 						}
 
 				}
 			}
+
+		private void ServerBroadcastMinefieldClick(mmpMSG_server_broadcast_minefield_click msg)
+		{
+			gcc.ServerBroadcastMinefieldClick(msg);
+		}
+
 		public void ProcessPendingMessageForServer(mmpMSG head, int player)
 		{
 			if (isClient) return;
@@ -390,36 +454,42 @@ namespace Multimine
 			switch (head.mmpHead)
 			{
 				case MMP.mmp_client_request_server_details:
+					LogNetworkMessage(head, null, player);
 					gcs.sendServerDetails(player);
 					break;
 
 				case MMP.mmp_client_change_name:
 					{
 						mmpMSG_client_change_name msg = Deserialize<mmpMSG_client_change_name>.ByteArrayToStructure(head.data);
+						LogNetworkMessage(head, msg, player);
 						gcs.changePlayerName(player, msg.name.ToString());
 						break;
 					}
 				case MMP.mmp_client_change_colour:
 					{
 						mmpMSG_client_change_colour msg = Deserialize<mmpMSG_client_change_colour>.ByteArrayToStructure(head.data);
+						LogNetworkMessage(head, msg, player);
 						gcs.changePlayerColour(player, msg.colour);
 						break;
 					}
 				case MMP.mmp_client_returns_minefield_hash:
 					{
 						mmpMSG_client_returns_minefield_hash msg = Deserialize<mmpMSG_client_returns_minefield_hash>.ByteArrayToStructure(head.data);
+						LogNetworkMessage(head, msg, player);
 						gcs.checkClientHash(player, msg.hash);
 						break;
 					}
 				case MMP.mmp_client_minefield_click:
 					{
 						mmpMSG_client_minefield_click msg = Deserialize<mmpMSG_client_minefield_click>.ByteArrayToStructure(head.data);
+						LogNetworkMessage(head, msg, player);
 						gcs.mouseEventMinefield(null, player, new Container<Point>(msg.p), msg.ma, 0);
 						break;
 					}
 				case MMP.mmp_client_chat_message:
 					{
 						mmpMSG_chat_message msg = Deserialize<mmpMSG_chat_message>.ByteArrayToStructure(head.data);
+						LogNetworkMessage(head, msg, player);
 						gcs.incommingChatMessage(player, msg);
 						break;
 					}
@@ -450,6 +520,7 @@ namespace Multimine
 				case MMP.mmp_client_reply_client_data:
 					{
 						mmpMSG_client_reply_client_data msg = Deserialize<mmpMSG_client_reply_client_data>.ByteArrayToStructure(head.data);
+						LogNetworkMessage(head, msg, player);
 						mmpMSG_server_deny_new_client reply = new mmpMSG_server_deny_new_client();
 
 						if (msg.server_hash != gc.server_hash)
@@ -480,12 +551,13 @@ namespace Multimine
 								if (myConnections[i].net == null)
 								{
 									// transfer connection to players
-									myConnections[i].Construct(this, i + 1);
-									myConnections[i].Attach(newConnections[-(player + 1)].sock); // false
+									myConnections[i] = newConnections[-(player + 1)];
+									myConnections[i].playerNo = i + 1;
+
 									mmpMSG_client_details myReply = new mmpMSG_client_details();
 									myReply.colour = msg.colour;
 									myReply.name = msg.name;
-									myReply.playerNo = i + 1;
+									myReply.playerNo = myConnections[i].playerNo;
 									myConnections[i].queueMessage(MMP.mmp_server_accept_new_client, myReply);
 									
 									// write to own data
@@ -536,11 +608,16 @@ namespace Multimine
 
 		private void sendMessage(MMPSocket mmps, MMP head, INetworkMessage data)
 		{
-			if (mmps.net != null)
+			if (isClient)
+			{
+				bool b = true;
+			}
+			
+			if (mmps != null && mmps.net != null)
 				mmps.queueMessage(head, data);
 			else
 			{
-				Logger.Instance.Log(this, Logger.LogLevel.Debug, "There was no network object for the MM Socket, so not sending the message");
+				log.Debug( "This is normally when a broadcast is taking place, but this socket isn't being used. There was no network object for the MM Socket, so not sending the message");
 			}
 		}
 		

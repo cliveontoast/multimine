@@ -9,6 +9,8 @@ namespace Multimine
 	public class GameControllerServer : GameController
 	{
 		bool[] clientHashReplies;
+		int gameCountDown;
+
 		private IForm _form;
 		public IForm TopForm
 		{
@@ -234,7 +236,7 @@ namespace Multimine
 			msg1.height = TopForm.MinefieldHeight;
 			msg1.width = TopForm.MinefieldWidth;
 			msg1.mines = TopForm.MinefieldMines;
-			msg1.cellMultiplier = TopForm.ScoreCellMultiplier;
+			msg1.cellMultiplier = TopForm.ScoreCellMultiplier_Int;
 
 			msg1.incorrectFlagPenalty = TopForm.ScoreEndGameIncorrectFlagPenalty;
 			msg1.previousPlayerFlagPenalty = TopForm.ScorePreviousPlayerFlagPenalty;
@@ -300,7 +302,7 @@ namespace Multimine
 			Score.RevealedBombCell = TopForm.ScoreRevealMine;
 
 			Score.PointsForNeighboursMultiplier =(int)Score.PointsForNeighboursMultiplier;
-			Score.ThreeBeeVee =  (int)TopForm.ScoreCellMultiplier;
+			Score.ThreeBeeVee = TopForm.ScoreCellMultiplier_Int;
 			
 			bool begin = base.beginNewGame(msg.width, msg.height, msg.mines, msg.seed, msg.game_type);
 
@@ -315,14 +317,25 @@ namespace Multimine
 
 				clientHashReplies = new bool[maxPlayers];
 				net.broadcastMessage(Network.MMP.mmp_server_broadcast_begin_game, msg);
+				gameCountDown = 5;
 
 				this.gameTimer.Start();
+				this.gameTimer.Elapsed += new System.Timers.ElapsedEventHandler(beginNewGame_TimerElapsed);
 			}
 		}
 
-		public new void GameOn(){
-			gameTimer.Stop();
+		void beginNewGame_TimerElapsed(object sender, System.Timers.ElapsedEventArgs e)
+		{
+			gameCountDown--;
+			if (gameCountDown <= 0)
+			{
+				this.gameTimer.Elapsed -= new System.Timers.ElapsedEventHandler(beginNewGame_TimerElapsed);
+				GameOn();
+			}
+		}
 
+		protected override void GameOnOverride()
+		{
 			for (int i = 0; i < maxPlayers; i++)
 			{
 				if (!clientHashReplies[i])
@@ -334,7 +347,6 @@ namespace Multimine
 					}
 				}
 			}
-			base.GameOn();
 			net.broadcastMessage(Network.MMP.mmp_server_broadcast_accepting_clicks, null);
 		}
 
@@ -373,7 +385,16 @@ namespace Multimine
 
 		public override void populateComboBoxes(){}
 
-		public override void comboSizeChange(int selected){}
+		public override void comboSizeChange(int selected)
+		{
+			variableChange(GameVariable.MinefieldSize, selected);
+			
+			Container<int> height = new Container<int>(), width = new Container<int>(), bombs = new Container<int>();
+			getGameSizeInformation(selected, height, width, bombs);
+			TopForm.MinefieldHeight = height.value;
+			TopForm.MinefieldWidth = width.value;
+			TopForm.MinefieldMines = bombs.value;
+		}
 
 		public override void revealCells(Graphics g, List<Point> cells)
 		{

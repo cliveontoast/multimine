@@ -1,4 +1,4 @@
-namespace Multimine
+namespace Multimine.Dialog
 {
 	partial class ChatControl
 	{
@@ -58,11 +58,11 @@ namespace Multimine
 			this.lblMultiplierOr3bv = new System.Windows.Forms.Label();
 			this.label7 = new System.Windows.Forms.Label();
 			this.label13 = new System.Windows.Forms.Label();
-			this.txtIncorrectlyFlaggedCellAtEndOfGame = new System.Windows.Forms.TextBox();
-			this.txtFlaggedCell = new System.Windows.Forms.TextBox();
-			this.txtMultiplierMines = new System.Windows.Forms.TextBox();
-			this.txtRevealedMinePenalty = new System.Windows.Forms.TextBox();
-			this.txtIncorrectlyFlaggedPenalty = new System.Windows.Forms.TextBox();
+			this.txtScoreEndGameIncorrectFlagPenalty = new System.Windows.Forms.TextBox();
+			this.txtScoreFlaggedCell = new System.Windows.Forms.TextBox();
+			this.txtScoreCellMultiplier = new System.Windows.Forms.TextBox();
+			this.txtScoreRevealMine = new System.Windows.Forms.TextBox();
+			this.txtScorePreviousPlayerFlagPenalty = new System.Windows.Forms.TextBox();
 			this.txtChatHistory = new System.Windows.Forms.TextBox();
 			this.txtYourChatText = new System.Windows.Forms.TextBox();
 			this.lstPlayers = new System.Windows.Forms.ListBox();
@@ -195,7 +195,7 @@ namespace Multimine
 			// groupBox1
 			// 
 			this.groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-						| System.Windows.Forms.AnchorStyles.Left)));
+			                                                              | System.Windows.Forms.AnchorStyles.Left)));
 			this.groupBox1.Controls.Add(this.splitContainer2);
 			this.groupBox1.Location = new System.Drawing.Point(3, 119);
 			this.groupBox1.MinimumSize = new System.Drawing.Size(212, 144);
@@ -343,7 +343,7 @@ namespace Multimine
 			// groupBox2
 			// 
 			this.groupBox2.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
+			                                                              | System.Windows.Forms.AnchorStyles.Right)));
 			this.groupBox2.Controls.Add(this.splitContainer3);
 			this.groupBox2.Location = new System.Drawing.Point(221, 3);
 			this.groupBox2.MinimumSize = new System.Drawing.Size(361, 110);
@@ -370,11 +370,11 @@ namespace Multimine
 			// 
 			// splitContainer3.Panel2
 			// 
-			this.splitContainer3.Panel2.Controls.Add(this.txtIncorrectlyFlaggedCellAtEndOfGame);
-			this.splitContainer3.Panel2.Controls.Add(this.txtFlaggedCell);
-			this.splitContainer3.Panel2.Controls.Add(this.txtMultiplierMines);
-			this.splitContainer3.Panel2.Controls.Add(this.txtRevealedMinePenalty);
-			this.splitContainer3.Panel2.Controls.Add(this.txtIncorrectlyFlaggedPenalty);
+			this.splitContainer3.Panel2.Controls.Add(this.txtScoreEndGameIncorrectFlagPenalty);
+			this.splitContainer3.Panel2.Controls.Add(this.txtScoreFlaggedCell);
+			this.splitContainer3.Panel2.Controls.Add(this.txtScoreCellMultiplier);
+			this.splitContainer3.Panel2.Controls.Add(this.txtScoreRevealMine);
+			this.splitContainer3.Panel2.Controls.Add(this.txtScorePreviousPlayerFlagPenalty);
 			this.splitContainer3.Size = new System.Drawing.Size(355, 91);
 			this.splitContainer3.SplitterDistance = 247;
 			this.splitContainer3.TabIndex = 0;
@@ -429,61 +429,61 @@ namespace Multimine
 			this.label13.TabIndex = 0;
 			this.label13.Text = "Previous Player Incorrectly Flagged Cell Penalty";
 			// 
-			// txtIncorrectlyFlaggedCellAtEndOfGame
+			// txtScoreEndGameIncorrectFlagPenalty
 			// 
-			this.txtIncorrectlyFlaggedCellAtEndOfGame.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.txtIncorrectlyFlaggedCellAtEndOfGame.Enabled = false;
-			this.txtIncorrectlyFlaggedCellAtEndOfGame.Location = new System.Drawing.Point(-1, 69);
-			this.txtIncorrectlyFlaggedCellAtEndOfGame.Name = "txtIncorrectlyFlaggedCellAtEndOfGame";
-			this.txtIncorrectlyFlaggedCellAtEndOfGame.Size = new System.Drawing.Size(100, 20);
-			this.txtIncorrectlyFlaggedCellAtEndOfGame.TabIndex = 1;
+			this.txtScoreEndGameIncorrectFlagPenalty.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+			                                                                                        | System.Windows.Forms.AnchorStyles.Right)));
+			this.txtScoreEndGameIncorrectFlagPenalty.Enabled = false;
+			this.txtScoreEndGameIncorrectFlagPenalty.Location = new System.Drawing.Point(-1, 69);
+			this.txtScoreEndGameIncorrectFlagPenalty.Name = "txtScoreEndGameIncorrectFlagPenalty";
+			this.txtScoreEndGameIncorrectFlagPenalty.Size = new System.Drawing.Size(100, 20);
+			this.txtScoreEndGameIncorrectFlagPenalty.TabIndex = 1;
 			// 
-			// txtFlaggedCell
+			// txtScoreFlaggedCell
 			// 
-			this.txtFlaggedCell.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.txtFlaggedCell.Enabled = false;
-			this.txtFlaggedCell.Location = new System.Drawing.Point(0, 52);
-			this.txtFlaggedCell.Name = "txtFlaggedCell";
-			this.txtFlaggedCell.Size = new System.Drawing.Size(100, 20);
-			this.txtFlaggedCell.TabIndex = 1;
+			this.txtScoreFlaggedCell.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+			                                                                        | System.Windows.Forms.AnchorStyles.Right)));
+			this.txtScoreFlaggedCell.Enabled = false;
+			this.txtScoreFlaggedCell.Location = new System.Drawing.Point(0, 52);
+			this.txtScoreFlaggedCell.Name = "txtScoreFlaggedCell";
+			this.txtScoreFlaggedCell.Size = new System.Drawing.Size(100, 20);
+			this.txtScoreFlaggedCell.TabIndex = 1;
 			// 
-			// txtMultiplierMines
+			// txtScoreCellMultiplier
 			// 
-			this.txtMultiplierMines.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.txtMultiplierMines.Enabled = false;
-			this.txtMultiplierMines.Location = new System.Drawing.Point(0, 36);
-			this.txtMultiplierMines.Name = "txtMultiplierMines";
-			this.txtMultiplierMines.Size = new System.Drawing.Size(100, 20);
-			this.txtMultiplierMines.TabIndex = 1;
+			this.txtScoreCellMultiplier.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+			                                                                           | System.Windows.Forms.AnchorStyles.Right)));
+			this.txtScoreCellMultiplier.Enabled = false;
+			this.txtScoreCellMultiplier.Location = new System.Drawing.Point(0, 36);
+			this.txtScoreCellMultiplier.Name = "txtScoreCellMultiplier";
+			this.txtScoreCellMultiplier.Size = new System.Drawing.Size(100, 20);
+			this.txtScoreCellMultiplier.TabIndex = 1;
 			// 
-			// txtRevealedMinePenalty
+			// txtScoreRevealMine
 			// 
-			this.txtRevealedMinePenalty.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.txtRevealedMinePenalty.Enabled = false;
-			this.txtRevealedMinePenalty.Location = new System.Drawing.Point(0, 19);
-			this.txtRevealedMinePenalty.Name = "txtRevealedMinePenalty";
-			this.txtRevealedMinePenalty.Size = new System.Drawing.Size(100, 20);
-			this.txtRevealedMinePenalty.TabIndex = 2;
+			this.txtScoreRevealMine.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+			                                                                       | System.Windows.Forms.AnchorStyles.Right)));
+			this.txtScoreRevealMine.Enabled = false;
+			this.txtScoreRevealMine.Location = new System.Drawing.Point(0, 19);
+			this.txtScoreRevealMine.Name = "txtScoreRevealMine";
+			this.txtScoreRevealMine.Size = new System.Drawing.Size(100, 20);
+			this.txtScoreRevealMine.TabIndex = 2;
 			// 
-			// txtIncorrectlyFlaggedPenalty
+			// txtScorePreviousPlayerFlagPenalty
 			// 
-			this.txtIncorrectlyFlaggedPenalty.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
-			this.txtIncorrectlyFlaggedPenalty.Enabled = false;
-			this.txtIncorrectlyFlaggedPenalty.Location = new System.Drawing.Point(0, 0);
-			this.txtIncorrectlyFlaggedPenalty.Name = "txtIncorrectlyFlaggedPenalty";
-			this.txtIncorrectlyFlaggedPenalty.Size = new System.Drawing.Size(100, 20);
-			this.txtIncorrectlyFlaggedPenalty.TabIndex = 0;
+			this.txtScorePreviousPlayerFlagPenalty.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
+			                                                                                      | System.Windows.Forms.AnchorStyles.Right)));
+			this.txtScorePreviousPlayerFlagPenalty.Enabled = false;
+			this.txtScorePreviousPlayerFlagPenalty.Location = new System.Drawing.Point(0, 0);
+			this.txtScorePreviousPlayerFlagPenalty.Name = "txtScorePreviousPlayerFlagPenalty";
+			this.txtScorePreviousPlayerFlagPenalty.Size = new System.Drawing.Size(100, 20);
+			this.txtScorePreviousPlayerFlagPenalty.TabIndex = 0;
 			// 
 			// txtChatHistory
 			// 
 			this.txtChatHistory.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-						| System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
+			                                                                    | System.Windows.Forms.AnchorStyles.Left)
+			                                                                   | System.Windows.Forms.AnchorStyles.Right)));
 			this.txtChatHistory.Enabled = false;
 			this.txtChatHistory.Location = new System.Drawing.Point(6, 16);
 			this.txtChatHistory.Multiline = true;
@@ -494,7 +494,7 @@ namespace Multimine
 			// txtYourChatText
 			// 
 			this.txtYourChatText.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
+			                                                                    | System.Windows.Forms.AnchorStyles.Right)));
 			this.txtYourChatText.Enabled = false;
 			this.txtYourChatText.Location = new System.Drawing.Point(6, 100);
 			this.txtYourChatText.Multiline = true;
@@ -505,7 +505,7 @@ namespace Multimine
 			// lstPlayers
 			// 
 			this.lstPlayers.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-						| System.Windows.Forms.AnchorStyles.Right)));
+			                                                               | System.Windows.Forms.AnchorStyles.Right)));
 			this.lstPlayers.Enabled = false;
 			this.lstPlayers.FormattingEnabled = true;
 			this.lstPlayers.Location = new System.Drawing.Point(264, 16);
@@ -516,8 +516,8 @@ namespace Multimine
 			// groupBox3
 			// 
 			this.groupBox3.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-						| System.Windows.Forms.AnchorStyles.Left)
-						| System.Windows.Forms.AnchorStyles.Right)));
+			                                                               | System.Windows.Forms.AnchorStyles.Left)
+			                                                              | System.Windows.Forms.AnchorStyles.Right)));
 			this.groupBox3.Controls.Add(this.txtChatHistory);
 			this.groupBox3.Controls.Add(this.txtYourChatText);
 			this.groupBox3.Controls.Add(this.lstPlayers);
@@ -593,11 +593,11 @@ namespace Multimine
 		private System.Windows.Forms.Label lblMultiplierOr3bv;
 		private System.Windows.Forms.Label label7;
 		private System.Windows.Forms.Label label13;
-		private System.Windows.Forms.TextBox txtIncorrectlyFlaggedCellAtEndOfGame;
-		private System.Windows.Forms.TextBox txtFlaggedCell;
-		private System.Windows.Forms.TextBox txtMultiplierMines;
-		private System.Windows.Forms.TextBox txtRevealedMinePenalty;
-		private System.Windows.Forms.TextBox txtIncorrectlyFlaggedPenalty;
+		private System.Windows.Forms.TextBox txtScoreEndGameIncorrectFlagPenalty;
+		private System.Windows.Forms.TextBox txtScoreFlaggedCell;
+		private System.Windows.Forms.TextBox txtScoreCellMultiplier;
+		private System.Windows.Forms.TextBox txtScoreRevealMine;
+		private System.Windows.Forms.TextBox txtScorePreviousPlayerFlagPenalty;
 		private System.Windows.Forms.Button btnStartStopGame;
 		private System.Windows.Forms.TextBox txtChatHistory;
 		private System.Windows.Forms.TextBox txtYourChatText;

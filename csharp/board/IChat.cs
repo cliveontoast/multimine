@@ -11,6 +11,15 @@ namespace Multimine
 		event EventHandler StartGameClick;
 		event EventHandler MinefieldTypeChange;
 		event EventHandler GameTypeChange;
+		event EventHandler MinefieldHeightChanged;
+		event EventHandler MinefieldMinesChanged;
+		event EventHandler MinefieldWidthChanged;
+		event EventHandler ScoreCellMultiplierChanged;
+		event EventHandler ScoreEndGameIncorrectFlagPenaltyChanged;
+		event EventHandler ScoreFlaggedCellChanged;
+		event EventHandler ScorePreviousPlayerFlagPenaltyChanged;
+		event EventHandler ScoreRevealMineChanged;
+
 
 		string ClientChatText { get; set; }
         void AddPlayer(string name, System.Drawing.Color colour);
@@ -30,7 +39,8 @@ namespace Multimine
 		string MultiplierOr3BVLabel { get; set; }
 		int PresetSize { get; set; }
 		bool PresetSizeEnabled { get; set; }
-		double ScoreCellMultiplier { get; set; }
+		decimal ScoreCellMultiplier { get; set; }
+		int ScoreCellMultiplier_Int { get; set; }
 		bool ScoreCellMultiplierEnabled { get; set; }
 		int ScoreEndGameIncorrectFlagPenalty { get; set; }
 		bool ScoreEndGameIncorrectFlagPenaltyEnabled { get; set; }
