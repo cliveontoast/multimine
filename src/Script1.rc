@@ -1,0 +1,396 @@
+//Microsoft Developer Studio generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_PLAYERSETTINGS DIALOGEX 0, 0, 181, 54
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOOLWINDOW
+CAPTION "Player Settings"
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "Name",IDC_STATIC_NAME,7,7,21,12,SS_CENTERIMAGE
+    LTEXT           "Colour",IDC_STATIC_COLOUR,7,25,24,11,SS_CENTERIMAGE
+    EDITTEXT        IDC_NAME,34,7,84,12,ES_AUTOHSCROLL
+    COMBOBOX        IDC_COLOUR,35,24,85,101,CBS_DROPDOWNLIST | 
+                    CBS_OWNERDRAWFIXED | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "&OK",IDOK,130,7,44,13
+    PUSHBUTTON      "&Cancel",IDCANCEL,130,24,44,13
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    IDD_PLAYERSETTINGS, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 174
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 47
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+/////////////////////////////////////////////////////////////////////////////
+// English (Australia) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENA)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_AUS
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_SERVER DIALOG DISCARDABLE  0, 0, 328, 183
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Chatty Window"
+FONT 8, "MS Sans Serif"
+BEGIN
+    PUSHBUTTON      "&Start Server",IDB_START_STOP_SERVER,85,60,50,14,
+                    WS_DISABLED | NOT WS_TABSTOP
+    PUSHBUTTON      "&Start game",IDB_START_STOP_GAME,271,10,50,14,
+                    WS_DISABLED | NOT WS_TABSTOP
+    RTEXT           "Maximum Players",IDC_STATIC,10,15,55,8
+    GROUPBOX        "Minefield Options",IDC_STATIC,145,5,120,75
+    EDITTEXT        IDC_EDIT_MAX_PLAYERS,70,15,25,12,ES_READONLY | ES_NUMBER
+    RTEXT           "Height",IDC_STATIC,151,50,20,8
+    RTEXT           "Width",IDC_STATIC,150,65,20,8
+    EDITTEXT        IDC_EDIT_HEIGHT,180,50,20,12,ES_AUTOHSCROLL | 
+                    ES_READONLY | ES_NUMBER
+    COMBOBOX        IDC_COMBO_SIZE,190,15,70,85,CBS_DROPDOWNLIST | 
+                    CBS_AUTOHSCROLL | WS_DISABLED | WS_VSCROLL | WS_TABSTOP
+    RTEXT           "Preset Size",IDC_STATIC,150,15,35,8
+    RTEXT           "Mines",IDC_STATIC,210,50,20,8
+    EDITTEXT        IDC_EDIT_MINES,235,50,20,12,ES_AUTOHSCROLL | ES_READONLY | 
+                    ES_NUMBER
+    EDITTEXT        IDC_EDIT_WIDTH,180,65,20,12,ES_AUTOHSCROLL | ES_READONLY | 
+                    ES_NUMBER
+    COMBOBOX        IDC_COMBO_GAME_TYPE,190,30,70,96,CBS_DROPDOWNLIST | 
+                    CBS_AUTOHSCROLL | WS_DISABLED | WS_VSCROLL | WS_TABSTOP
+    RTEXT           "Game Type",IDC_STATIC,147,30,38,8
+    GROUPBOX        "Game Options",IDC_STATIC,5,5,135,75
+    LISTBOX         IDC_LIST_PLAYERS,266,85,55,75,LBS_SORT | 
+                    LBS_OWNERDRAWFIXED | LBS_NOINTEGRALHEIGHT | WS_VSCROLL
+    EDITTEXT        IDC_EDIT_CHAT,5,160,316,15,ES_AUTOHSCROLL | ES_READONLY | 
+                    ES_WANTRETURN
+    EDITTEXT        IDC_EDIT_CHAT_HISTORY,5,85,260,75,ES_MULTILINE | 
+                    ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL | NOT 
+                    WS_TABSTOP
+    RTEXT           "Port",IDC_STATIC_PORT,50,30,14,8
+    EDITTEXT        IDC_EDIT_PORT,70,30,40,12,ES_AUTOHSCROLL | ES_READONLY | 
+                    ES_NUMBER
+    RTEXT           "Name",IDC_STATIC_NAME,45,46,20,8
+    EDITTEXT        IDC_EDIT_NAME,70,46,65,12,ES_READONLY
+    LTEXT           "",IDC_STATIC_GAME_ON,277,26,36,10
+END
+
+IDD_CLIENT DIALOGEX 0, 0, 202, 74
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOOLWINDOW
+CAPTION "Client Settings"
+FONT 8, "MS Sans Serif"
+BEGIN
+    RTEXT           "&Location",IDC_STATIC,5,5,30,8
+    LISTBOX         IDC_LIST1,10,30,180,35,LBS_SORT | LBS_NOINTEGRALHEIGHT | 
+                    WS_VSCROLL | WS_TABSTOP
+    GROUPBOX        "Lan Games",IDC_STATIC,5,20,190,50
+    DEFPUSHBUTTON   "&Join",ID_JOIN,145,5,50,15
+    COMBOBOX        IDC_COMBO_SERVER_LOCATION,41,5,90,65,CBS_DROPDOWN | 
+                    WS_VSCROLL | WS_TABSTOP
+END
+
+IDD_CLIENT_WAITING DIALOG DISCARDABLE  0, 0, 186, 66
+STYLE DS_MODALFRAME | WS_POPUP
+FONT 8, "MS Sans Serif"
+BEGIN
+    CTEXT           "The server will begin in a few moments.\n\nGet ready...",
+                    IDC_STATIC,24,7,138,28
+    DEFPUSHBUTTON   "Cancel",IDC_CANCEL,67,40,50,14
+END
+
+IDD_ABOUT_DIALOG DIALOG DISCARDABLE  0, 0, 275, 140
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "About Multimine"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "OK",IDOK,218,119,50,14
+    ICON            IDI_MINESWEEPER,IDC_STATIC,20,7,20,20
+    LTEXT           "Clivesoft (R) Multimine",IDC_STATIC,70,10,73,8
+    LTEXT           "Version -0.0 (Build 0000: Service Pack -0)",IDC_STATIC,
+                    70,20,135,8
+    LTEXT           "Copyright (C) 1981-2003 Clivesoft Corp.",IDC_STATIC,70,
+                    30,125,8
+    LTEXT           "by Clive Gout - Boy genius",IDC_STATIC,70,40,84,8
+    LTEXT           "This product is licensed to:",IDC_STATIC,70,60,85,8
+    LTEXT           "No one",IDC_STATIC,70,70,24,8
+    LTEXT           "Mental recollection to porthole: Obscene amount of Terabytes",
+                    IDC_STATIC,70,100,195,8
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    IDD_SERVER, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 321
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 176
+    END
+
+    IDD_CLIENT, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 195
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 67
+    END
+
+    IDD_CLIENT_WAITING, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 179
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 59
+    END
+
+    IDD_ABOUT_DIALOG, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 268
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 133
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#include ""afxres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Bitmap
+//
+
+IDB_DIGIT_ZERO          BITMAP  DISCARDABLE     "bitmaps\\zero.bmp"
+IDB_DIGIT_EIGHT         BITMAP  DISCARDABLE     "bitmaps\\eight.bmp"
+IDB_DIGIT_FIVE          BITMAP  DISCARDABLE     "bitmaps\\five.bmp"
+IDB_DIGIT_FOUR          BITMAP  DISCARDABLE     "bitmaps\\four.bmp"
+IDB_DIGIT_NINE          BITMAP  DISCARDABLE     "bitmaps\\nine.bmp"
+IDB_DIGIT_NOTHING       BITMAP  DISCARDABLE     "bitmaps\\nothing.bmp"
+IDB_DIGIT_ONE           BITMAP  DISCARDABLE     "bitmaps\\one.bmp"
+IDB_DIGIT_SEVEN         BITMAP  DISCARDABLE     "bitmaps\\seven.bmp"
+IDB_DIGIT_SIX           BITMAP  DISCARDABLE     "bitmaps\\six.bmp"
+IDB_DIGIT_THREE         BITMAP  DISCARDABLE     "bitmaps\\three.bmp"
+IDB_DIGIT_TWO           BITMAP  DISCARDABLE     "bitmaps\\two.bmp"
+IDB_DIGIT_DASH          BITMAP  DISCARDABLE     "bitmaps\\dash.bmp"
+IDB_SMILIE_SMILE        BITMAP  DISCARDABLE     "bitmaps\\smile.bmp"
+IDB_SMILIE_SCARED       BITMAP  DISCARDABLE     "bitmaps\\scared.bmp"
+IDB_SMILIE_SHADES       BITMAP  DISCARDABLE     "bitmaps\\shades.bmp"
+IDB_SMILIE_DEAD         BITMAP  DISCARDABLE     "bitmaps\\dead.bmp"
+IDB_CELL_BOMB           BITMAP  DISCARDABLE     "bitmaps\\cell_bomb.bmp"
+IDB_CELL_FALSE_BOMB     BITMAP  DISCARDABLE     "bitmaps\\cell_wrong_bomb.bmp"
+IDB_CELL_FIVE           BITMAP  DISCARDABLE     "bitmaps\\cell_five.bmp"
+IDB_CELL_FLAG           BITMAP  DISCARDABLE     "bitmaps\\cell_flagged.bmp"
+IDB_CELL_FOUR           BITMAP  DISCARDABLE     "bitmaps\\cell_four.bmp"
+IDB_CELL_ONE            BITMAP  DISCARDABLE     "bitmaps\\cell_one.bmp"
+IDB_CELL_SEVEN          BITMAP  DISCARDABLE     "bitmaps\\cell_seven.bmp"
+IDB_CELL_SIX            BITMAP  DISCARDABLE     "bitmaps\\cell_six.bmp"
+IDB_CELL_THREE          BITMAP  DISCARDABLE     "bitmaps\\cell_three.bmp"
+IDB_CELL_TWO            BITMAP  DISCARDABLE     "bitmaps\\cell_two.bmp"
+IDB_CELL_EIGHT          BITMAP  DISCARDABLE     "bitmaps\\cell_eight.bmp"
+IDB_MINI_ME             BITMAP  DISCARDABLE     "bitmaps\\year1.bmp"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDI_MINESWEEPER         ICON    DISCARDABLE     "icon1.ico"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+IDR_MENU1 MENU DISCARDABLE 
+BEGIN
+    POPUP "&Game"
+    BEGIN
+        MENUITEM "&New",                        IDM_GAME_NEW, GRAYED
+        MENUITEM SEPARATOR
+        MENUITEM "&Beginner",                   IDM_GAME_BEGINNER, GRAYED
+        MENUITEM "&Intermediate",               IDM_GAME_INTERMEDIATE
+        , GRAYED
+        MENUITEM "&Expert",                     IDM_GAME_EXPERT, GRAYED
+        MENUITEM "&Custom",                     IDM_GAME_CUSTOM, GRAYED
+        MENUITEM SEPARATOR
+        MENUITEM "&Exit",                       IDM_GAME_EXIT
+    END
+    POPUP "&Client"
+    BEGIN
+        MENUITEM "&Join Server...",             IDM_CLIENT_JOINSERVER
+        MENUITEM "&Leave Server",               IDM_CLIENT_LEAVESERVER
+        , GRAYED
+        MENUITEM SEPARATOR
+        MENUITEM "Player Settings...",          IDM_CLIENT_PLAYERSETTINGS
+        MENUITEM SEPARATOR
+    END
+    POPUP "&Server"
+    BEGIN
+        MENUITEM "&Create Server...",           IDM_SERVER_CREATE
+        MENUITEM "&Shutdown Server",            IDM_SERVER_SHUTDOWN, GRAYED
+        MENUITEM SEPARATOR
+        MENUITEM "Server &Properties",          IDM_SERVER_SETTINGS, GRAYED
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "&Help topics...",             IDM_HELP_HELP
+        MENUITEM SEPARATOR
+        MENUITEM "&About Multi-mine",           IDM_HELP_ABOUT
+    END
+END
+
+
+#ifndef _MAC
+/////////////////////////////////////////////////////////////////////////////
+//
+// Version
+//
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,1
+ PRODUCTVERSION 1,0,0,1
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "0c0904b0"
+        BEGIN
+            VALUE "Comments", "Multimine - Best game ever\0"
+            VALUE "CompanyName", "Clive's house\0"
+            VALUE "FileDescription", "multimine\0"
+            VALUE "FileVersion", "1, 0, 0, 1\0"
+            VALUE "InternalName", "multimine\0"
+            VALUE "LegalCopyright", "Copyright © 2003\0"
+            VALUE "LegalTrademarks", "\0"
+            VALUE "OriginalFilename", "multimine.exe\0"
+            VALUE "PrivateBuild", "\0"
+            VALUE "ProductName", "  multimine\0"
+            VALUE "ProductVersion", "1, 0, 0, 1\0"
+            VALUE "SpecialBuild", "\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0xc09, 1200
+    END
+END
+
+#endif    // !_MAC
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog Info
+//
+
+IDD_CLIENT DLGINIT
+BEGIN
+    IDC_COMBO_SERVER_LOCATION, 0x403, 10, 0
+0x6f6c, 0x6163, 0x686c, 0x736f, 0x0074, 
+    0
+END
+
+#endif    // English (Australia) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+
