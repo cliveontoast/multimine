@@ -38,7 +38,7 @@
 param(
     [switch]$Delete,
     [switch]$RemoveEmptyFolders,
-    [string[]]$Branches = @('history/src-evolution', 'history/csharp', 'website/2003', 'website/2006'),
+    [string[]]$Branches = @('history/src-evolution'),
     [string]$OneDriveRoot = $env:OneDrive
 )
 
