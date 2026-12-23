@@ -1,0 +1,61 @@
+MODES flag/unflag/mine/number3/openWrongFlag(numbered)/endWrongFlag
+ type0 flag 5 afterUnflag 0 mine -20 over=0 n3 3 wrongflag flagger 5->-25 opener 3 end over=1 flagger 5->-35 client sees -35/-35
+ type1 flag 7 afterUnflag 0 mine -21 over=0 n3 6 wrongflag flagger 7->-24 opener 6 end over=1 flagger 7->-34 client sees -34/-34
+ type2 flag 7 afterUnflag 0 mine -21 over=0 n3 2 wrongflag flagger 7->-24 opener 2 end over=1 flagger 7->-34 client sees -34/-34
+WRONG FLAG ON ZERO, neighbours closed: flagger 5 opener 0 player0 -30 over=1
+WRONG FLAG ON ZERO, neighbours already open: over=1 flagger -35 (closed by end penalty: 5-40)
+  same, game still on before=1 flagger -35
+CASCADE click(0,0) got 0 ring sum 0 own number 0
+CASCADE click(0,6) got 0 ring sum 0 own number 0
+CASCADE click(3,0) got 0 ring sum 0 own number 0
+CASCADE click(3,3) got 0 ring sum 0 own number 0
+CASCADE click(3,6) got 0 ring sum 0 own number 0
+CASCADE click(6,0) got 0 ring sum 0 own number 0
+CASCADE click(6,3) got 0 ring sum 0 own number 0
+CASCADE click(6,6) got 0 ring sum 0 own number 0
+CASCADE random intermediate boards: zero clicks 4895, scored less than the 8 neighbours' sum in 3546, largest shortfall 9
+CHORD 1 of 2 flags: no change 1; 2 flags (one wrong, other player's) -> score 2->-17 flagger -30 wrong flag cell flagged mine cell revealed
+CHORD opened mine counts as flag: -13->-11 over=1
+TOURNAMENT x0.5: 1=0 2=1 3=1 4=2 5=2 6=3 7=3 8=4
+TOURNAMENT x1.5: 1=1 2=3 3=4 4=6 5=7 6=9 7=10 8=12
+TOURNAMENT x1.9: 1=1 2=3 3=5 4=7 5=9 6=11 7=13 8=15
+TOURNAMENT x1.5 chord into mines, delta -111; each product truncated alone would be: -34
+3BV: 400 boards cleared by random left clicks, awarded=true 3BV in 301, less in 99, more in 0 (totals 25658 vs 25779)
+3BV number beside an opening first: 1, then the opening: 1 over=1
+FAST flag/unflag/flag before the server answers: server flagged, own screen untouched, other screen flagged, own counter 1
+FLAG RACE: owner on server 1 on loser's screen 1 loser counter 1 score 0
+OPEN RACE: server owner 1, scores 1/0, loser's own screen shows owner 0 (0=me)
+UNFLAG other's flag: flagged; open own flag: flagged
+LEAVER: flag owner now -1 still flagged; opened by 2: +1, players[-1].score -30
+OFFLINE right click: cell untouched counter -1; left click: revealed score 0
+NEW GAME, 2 max players, old scores 11/22 -> 0/22
+SENT left_down over the wire: client sends nothing, server cell untouched; forged: after 9 forged presses over=1
+PRESET 0 9x9/10 failed starts 0/20000
+PRESET 1 16x16/40 failed starts 0/20000
+PRESET 2 30x16/99 failed starts 0/20000
+PRESET 3 30x30/200 failed starts 0/20000
+16x16 40% mines: failed 0.125%
+16x16 50% mines: failed 0.475%
+16x16 60% mines: failed 4.325%
+16x16 70% mines: failed 26.275%
+16x16 80% mines: failed 74.325%
+16x16 90% mines: failed 99.975%
+16x16 100% mines: failed 100%
+0 mines ok=1 0 wide ok=0 1x1/1 ok=1
+SEED 12345 beginner hash 102 mines (3,0) (6,1) (1,3) (6,3) (0,4) (1,4) (2,4) (5,5) (4,6) (2,7)
+SIZES deny 8 request 8 reply 44 client_details 40 name 32 colour 4 bcname 36 bccolour 8 click 12 bcclick 28 begin 20 score 16 leaving 4 hash 4 hashreply 1 chat 108 variable 8 details 80
+details offsets mult 32 port 36 endGame 60 incorrect 64
+---- EXTRA
+WRONG FLAG ON ZERO, neighbours open, game on (over=0): flagger 5->-25
+WRONG FLAG ON ZERO, neighbours closed, game on (over=0): flagger 5->5 player0 -30
+CASCADE example numbers:
+ 0 0 0 2 *
+ 0 0 0 2 *
+ 1 1 0 1 1
+ * 1 0 0 0
+ 1 1 0 0 0
+ click(0,0) got 0 of 0; click(1,0) got 0 of 0; click(2,0) got 0 of 4; click(0,1) got 0 of 2; click(1,1) got 0 of 2; click(2,1) got 0 of 6; click(2,2) got 1 of 5; click(2,3) got 3 of 4; click(3,3) got 0 of 2; click(4,3) got 1 of 2; click(2,4) got 2 of 2; click(3,4) got 0 of 0; click(4,4) got 0 of 0;
+3BV number touching two openings: 1 then both openings, total 1; openings clicked first total 2
+CHORD v UNFLAG race: server cell(0,1) untouched, chorder's screen revealed, other screen untouched, chorder points 1->1; chorder clicks it again: server untouched
+ENDS on a wrong flag over last safe cell: over=1 score -34
+ENDS with mine untouched: over=1; click after the end changes nothing: 1
