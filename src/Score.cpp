@@ -14,10 +14,6 @@ void Score::getPointsFromRevealing(Minefield* mf, int howToScore, Point* point, 
 	{
 		case DEATHMATCH:
 		{
-			if(mf->cells(point)->pState == Cell::flagged && !mf->cells(point)->isBomb){
-				score->pp_score += -30;
-			}
-
 			if(mf->cells(point)->isBomb){
 				score->cp_score += -20;
 				return; 
@@ -36,10 +32,6 @@ void Score::getPointsFromRevealing(Minefield* mf, int howToScore, Point* point, 
 		}
 		case TOURNAMENT:
 		{
-			if(mf->cells(point)->pState == Cell::flagged && !mf->cells(point)->isBomb){
-				score->pp_score += -Score::PreviousPlayerIncorrectlyFlaggedCellDeduction;
-			}
-
 			if(mf->cells(point)->isBomb){
 				score->cp_score += -Score::RevealedBombCell;
 				return;
@@ -58,10 +50,6 @@ void Score::getPointsFromRevealing(Minefield* mf, int howToScore, Point* point, 
 		}
 		case THREE_BEE_VEE:
 		{
-			if(mf->cells(point)->pState == Cell::flagged && !mf->cells(point)->isBomb){
-				score->pp_score += -Score::PreviousPlayerIncorrectlyFlaggedCellDeduction;
-			}
-
 			if(mf->cells(point)->isBomb){
 				score->cp_score += -Score::RevealedBombCell;
 				return;
@@ -82,6 +70,13 @@ void Score::getPointsFromRevealing(Minefield* mf, int howToScore, Point* point, 
 			}
 		}
 	}
+}
+
+int Score::getWrongFlagPenalty(int howToScore)
+{
+	if(howToScore == DEATHMATCH)
+		return -30;
+	return -Score::PreviousPlayerIncorrectlyFlaggedCellDeduction;
 }
 
 void Score::getPointsFromFlaging(Minefield* mf, int howToScore, Point* point,
