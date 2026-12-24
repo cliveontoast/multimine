@@ -1,0 +1,69 @@
+export const VERSION = 27;
+export const OLDEST_VERSION = 26;
+export const DEFAULT_PORT = 14988;
+export const START_DELAY = 5000;
+
+export const PRESETS = [
+  { name: "Beginner", width: 9, height: 9, mines: 10 },
+  { name: "Intermediate", width: 16, height: 16, mines: 40 },
+  { name: "Expert", width: 30, height: 16, mines: 99 },
+  { name: "Super Duper", width: 30, height: 30, mines: 200 },
+];
+export const MODES = ["Death match", "Tournament", "3BV"];
+
+type Message = [title: string, text: string];
+
+/** Texts keep the original wording and spelling. */
+export const MESSAGES = {
+  emptyName: ["Small name no?", "Your chosen name... is so small!"],
+  playerFile: [
+    "Average Error",
+    "Could not write player settings to the file.\n\nThis just your player settings will not be remembered next time you load Multimine.",
+  ],
+  serversFile: [
+    "Mini Error",
+    "The server could not be written to its storage location. Do not worry too much, it just means more typing for you.",
+  ],
+  playing: ["Server is currently playing a game.. give it a few minutes", "Try again soon"],
+  gameInProgress: ["Game in progress", "Wait a bit.. maybe the game will end."],
+  checksumRefused: ["boob tube", "Hash not accepted, expect to leave soon"],
+  serverClosed: ["server closed", "Server closed"],
+  serverBroke: ["Server stopped", "Server closed connection"],
+  badLimit: ["Please enter a valid number", "bad input"],
+  badPort: ["Please enter a valid port (0 - 65535)", "bad input"],
+  failedChecks: ["Could not start server", "Failed pre-system checks."],
+  failedListen: ["Could not start server", "Failed to Start Server"],
+  badBoard: ["Game creation error", "Please choose a larger arena, or fewer mines"],
+} satisfies Record<string, Message>;
+
+export const beforeConnecting = (place: string): Message => [
+  place,
+  "This client successfully connected to server (above).\nFor testing, load a new multimine and connect to the\nserver text on the title of this window.",
+];
+export const networkError = (what: string): Message => ["Network Error", `Socket Error: ${what}`];
+
+export function refusal(reason: number, extra: number): Message {
+  switch (reason) {
+    case 0:
+      return ["Server full", `The server now has ${extra} and is full. Please try again later`];
+    case 1:
+      return [
+        "Server uses different version",
+        `The server is multimine version ${extra}. You are using version ${VERSION} Please get the ${extra > VERSION ? "newer" : "older"} version or find another server.`,
+      ];
+    case 2:
+      return [
+        "Server rejects hash",
+        `The server has a different hash to ${extra}. The most likely cause is bad transmittion. If you are paranoid, perhaps someone is packet sniffing or something.`,
+      ];
+    default:
+      return MESSAGES.playing as Message;
+  }
+}
+
+export const SCORING_TEXT = `5 pts for flagging a square
+-40 at the end of the game for an incorrect flag
+-30 if someone clicks on your flag at it turns out the cell does not contain a mine
+-20 for clicking on a mine
++x if you reveal a cell with x neighbouring mines.
+0 pts for revealing a nothing square and any squares it reveals.`;
