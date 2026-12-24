@@ -22,7 +22,6 @@ public:
 	vector<MMPSocket*> shuffle;
 
 	bool isClient;
-	int client_count;
 	
 	ListeningSocket* listener;
 	
