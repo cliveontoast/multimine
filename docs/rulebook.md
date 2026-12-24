@@ -128,7 +128,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | START-1 † | Only the host can start. One player is enough. Nobody has to say they are ready: the "Ready" button on a joiner's window does nothing. | multimine.cpp:706, 529-535, GameControllerClient.cpp:181 | Read |
 | START-2 † | The server builds the board, then sends seed, height, width, mines and mode. Each player builds the same board and sends back its checksum. | GameControllerServer.cpp:327-380 | Read |
 | START-3 † | Players whose checksum matches see "The server will begin in a few moments. Get ready...". Its Cancel button leaves the server. | GameControllerClient.cpp:480, multimine.cpp:361 | Read |
-| START-4 † | The wait is always 5 seconds, even if everyone has answered. Then anyone without a matching checksum is dropped and clicks start to count. | multimine.h:35, GameControllerServer.cpp:382, 397 | Read |
+| START-4 † | The wait is always 5 seconds, even if everyone has answered. Then anyone without a matching checksum is dropped and clicks start to count. "Stop game" or "Stop Server" during the wait cancels the start. | multimine.h:35, GameControllerServer.cpp:382, 397 | Read |
 | START-5 † | At the start, scores show 0, the smiley smiles, "Game On!" appears and the game window comes to the front. | GameControllerClient.cpp:491 | Read |
 | END-1 | The game ends when no safe cell is still closed and unflagged. Mines need not be flagged. | Minefield.cpp:181 | Run |
 | END-2 | A wrong flag on the last safe cell ends the game. Its owner then pays the end penalty. | Minefield.cpp:183 | Run |
@@ -193,7 +193,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-4 | If you chord just as another player removes a flag, your screen opens cells that stay closed for everyone else. The same happens if your spread runs just as another player places a flag in that area: your screen shows the cell open, while everyone else sees the flag. | Minefield.cpp:255, Cell.cpp:56 | Run, Run (new) | The server's answer wins. |
 | BUG-5 | A player who joins during a game is told to wait, but their clicks count on the real board while they see a different one. | GameControllerClient.cpp:280 | Read | They wait for the next game. |
 | BUG-6 | A full server never tells the player it is full. | Network.cpp:568, 423 | Read | Tell them. |
-| BUG-10 | Pressing "Stop game" during the 5 second wait starts another new game. | multimine.cpp:707 | Read | Cancel the start. |
 | BUG-14 † | If you are holding left (or a chord) on a cell when another player flags it, your screen never shows the flag. | Cell.cpp:23-49 | Run (new) | Show the flag. |
 | BUG-15 † | Once you have joined a server, the practice board stops responding, and it stays dead after you leave. | GameControllerClient.cpp:280, 441-453 | Read | Give a working practice board. |
 | BUG-16 † | Each player refused or turned away as full holds one waiting place while their program stays open. When none are left, the next connection crashes the host. | Network.cpp:290-325, 568, 626, MMPSocket.cpp:204 | Likely | Close refused connections. |
