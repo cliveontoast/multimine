@@ -52,7 +52,7 @@ Several players share one minefield over the network and all click at the same t
 | CLICK-13 † | With left and right, the order matters. Pressing **right first** also flags or unflags the cell, because the flag happens before left is pressed. Pressing left first does not. | multimine.cpp:889, 939-943 | Read |
 | CLICK-14 † | After a two-button chord, the second release is an ordinary release. If left is released last, it opens the cell under the pointer. | multimine.cpp:912, 956 | Read |
 | CLICK-15 † | Holding left shows the cell pressed, and holding a chord shows the closed cells around it pressed. Dragging moves this along. None of it is sent to anyone. | Minefield.cpp:238, 251, 292, GameControllerClient.cpp:305 | Read |
-| CLICK-16 † | Releasing outside the field does nothing, except in the strip described in BUG-11. The mouse is captured, so the game sees the release even outside its window. | GameControllerClient.cpp:300, multimine.cpp:886 | Read |
+| CLICK-16 † | Releasing outside the field does nothing. The mouse is captured, so the game sees the release even outside its window. | GameControllerClient.cpp:300, multimine.cpp:886 | Read |
 
 ### What a click does
 
@@ -195,7 +195,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-6 | A full server never tells the player it is full. | Network.cpp:568, 423 | Read | Tell them. |
 | BUG-8 | On the practice board a right click lowers the counter below zero and places no flag. | Cell.cpp:24 | Run | Nothing happens. |
 | BUG-10 | Pressing "Stop game" during the 5 second wait starts another new game. | multimine.cpp:707 | Read | Cancel the start. |
-| BUG-11 | Clicks up to 15 pixels left of or above the field count as the first column or row. | MinefieldGUI.cpp:179 | Read | Ignore them. |
 | BUG-12 | Changing the multiplier to a whole number sends a number where other players' games expect text, which probably crashes them. | GameControllerServer.cpp:69, GameControllerClient.cpp:426 | Likely | Send text. |
 | BUG-14 † | If you are holding left (or a chord) on a cell when another player flags it, your screen never shows the flag. | Cell.cpp:23-49 | Run (new) | Show the flag. |
 | BUG-15 † | Once you have joined a server, the practice board stops responding, and it stays dead after you leave. | GameControllerClient.cpp:280, 441-453 | Read | Give a working practice board. |

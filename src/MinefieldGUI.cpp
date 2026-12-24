@@ -177,6 +177,12 @@ int MinefieldGUI::drawRevealed(DBlockGUI* cellgui, Cell* c){
 }
 
 Point* MinefieldGUI::getCellFromPoint(Point* ml){
-	return new Point(	(ml->X - (topLeft->X + border) )/cellsBorderGUI->size->X,
-						(ml->Y - (topLeft->Y + border) )/cellsBorderGUI->size->Y);
+	int x = ml->X - (topLeft->X + border);
+	int y = ml->Y - (topLeft->Y + border);
+	// dividing rounds towards 0, so -15 to -1 would become cell 0
+	if(x < 0)
+		x -= cellsBorderGUI->size->X - 1;
+	if(y < 0)
+		y -= cellsBorderGUI->size->Y - 1;
+	return new Point(x/cellsBorderGUI->size->X, y/cellsBorderGUI->size->Y);
 }
