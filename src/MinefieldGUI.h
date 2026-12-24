@@ -36,28 +36,28 @@ public:
 	*/
 	~MinefieldGUI();
 
-	mfChange(); 
+	void mfChange(); 
 
 	/** Draws all the cells from scratch to the gui. 
 	*	It assumes that the cellspace has been cleared previously.
 	*/
-	drawCells();
+	void drawCells();
 
 	/**	Draws all the cells listed
 	*	@param cells Draws the cells held by this Linked List
 	*/
-	drawCells(SLList* cells);
+	void drawCells(SLList* cells);
 
 	/** Draws a cell from scratch to the gui. 
 	*	It assumes that the cell has been cleared previously.
 	*	@param cell The cell to draw.
 	*/
-	drawCell(Point* cell);
+	void drawCell(Point* cell);
 
 	/** Draws a cell's changes after it's state has changed.
 	*	@param cell	The cell to draw.
 	*/
-	redrawCell(Point* cell);
+	void redrawCell(Point* cell);
 
 	/** This draws the revealed bit of a cell, in all states of the game...
 	*	Well that's the plan, it's not quite there just yet.

@@ -15,9 +15,7 @@ bool editHasFocus = false;
 char lastButtonPress = NULL;
 
 const char g_szClassName[] = "myWindowClass";
-#define IDC_MAIN_EDIT	101
 HBITMAP g_hbmBall = NULL;
-char *poo = "pooooooooo";
 Bitmap* mini_me; 
 
 
@@ -25,12 +23,14 @@ HBRUSH g_hbrBackground = CreateSolidBrush((COLORREF)GetSysColor(COLOR_WINDOW));
 
 DWORD dwStyle = WS_OVERLAPPEDWINDOW & ~WS_MAXIMIZEBOX & ~WS_THICKFRAME;
 DWORD dwExStyle = WS_EX_WINDOWEDGE;
-BOOL bMenu = TRUE;
+BOOL bMenu = TRUE; 
 
 GUI* gui;
 GameControllerClient* gcc = NULL;
 GameControllerServer* gcs = NULL;
 GameController* gc;
+
+MMPSocket* luigiEasterEgg = NULL;
 
 Point* mousePosition;
 
@@ -333,6 +333,7 @@ BOOL CALLBACK LuigiProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
 
 	switch(msg)
 	{
+
 		case WM_CLOSE:
 			//DestroyWindow(hWnd);
 			EndDialog(hWnd, LOWORD(wParam));
@@ -341,12 +342,12 @@ BOOL CALLBACK LuigiProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
 		case WM_COMMAND:
 			if (LOWORD(wParam) == IDC_YES_LUIGI_CREATED_MULTIMINE) 
 			{
-				//connect to toast.hopto.org
+				LONG r = (LONG)ShellExecute(NULL, "open", "http://www.csse.uwa.edu.au/~luigi/multimine/luigiEasterEgg.php?vote=yes", NULL, NULL, SW_SHOWNORMAL);
 				PostMessage(hWnd, WM_CLOSE, NULL, NULL);
 			}
 			if (LOWORD(wParam) == IDC_NO_OUTRAGOUS_CLAIMS)  
 			{
-				//connect to toast.hopto.org
+				LONG r = (LONG)ShellExecute(NULL, "open", "http://www.csse.uwa.edu.au/~luigi/multimine/luigiEasterEgg.php?vote=no", NULL, NULL, SW_SHOWNORMAL);
 				PostMessage(hWnd, WM_CLOSE, NULL, NULL);
 			}
 			break;
@@ -417,6 +418,46 @@ BOOL CALLBACK AboutProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
 			EndPaint(hWnd, &ps);
 			break;
 		}
+		case WM_CLOSE:
+			EndDialog(hWnd, LOWORD(wParam));
+		break;
+		default:
+			return FALSE;//DefWindowProc(hWnd, msg, wParam, lParam);
+	}
+	return TRUE;
+}
+
+BOOL CALLBACK ContactProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
+
+	switch(msg)
+	{
+#if 0
+		case WM_INITDIALOG:
+		{
+			break;
+		}
+		case WM_COMMAND:
+			switch(LOWORD(wParam))
+			{
+				case IDOK:
+					EndDialog(hWnd, LOWORD(wParam));
+				break;
+			}
+		break;
+
+		case WM_PAINT:
+		{
+
+			PAINTSTRUCT  ps;
+			HDC hdc = BeginPaint(hWnd, &ps);
+			Graphics g(hdc);
+			
+			g.DrawImage(mini_me, 25, 50);
+			
+			EndPaint(hWnd, &ps);
+			break;
+		}
+#endif
 		case WM_CLOSE:
 			EndDialog(hWnd, LOWORD(wParam));
 		break;
@@ -563,6 +604,9 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 						case IDC_COMBO_SIZE:
 							gcs->comboSizeChange(selected);
 							break;
+						case IDC_COMBO_GAME_TYPE:
+							gcs->comboGameTypeChange(selected);
+							break;
 					}
 
 					gcs->variableChange(LOWORD(wParam), selected);
@@ -574,6 +618,11 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 						case IDC_EDIT_HEIGHT:
 						case IDC_EDIT_WIDTH:
 						case IDC_EDIT_MINES:
+						case IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY:
+						case IDC_EDIT_SCORE_FLAGGED_CELL:
+						case IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY:
+						case IDC_EDIT_SCORE_REVEAL_MINE:
+						case IDC_EDIT_SCORE_MULTIPLIER:
 							BOOL b;
 							int value = GetDlgItemInt(hWnd, LOWORD(wParam), &b, FALSE);
 							if(b == TRUE && gcs != NULL){
@@ -623,9 +672,11 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 								gcs = new GameControllerServer(hWnd, maxPlayers, port);
 								gcs->hWndChat = hWnd;	
 								gcs->postloadSettings(hWndMain);
-								gcc->connectToServer("localhost", port);
-								gcc->hWndChat = hWnd;
-								gcc->requestServerInformation();
+								if (gcc->connectToServer("localhost", port))
+								{
+									gcc->hWndChat = hWnd;
+									gcc->requestServerInformation();
+								}
 							}
 							catch (Exception){
 								delete gcs;
@@ -667,8 +718,11 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 		case SERVER_MMPSOCKET_EVENT: // fall through
 		case SERVER_TEMPSOCK_EVENT:
 		case SERVER_LISTENING_SOCKET_EVENT:
-			gcs->networkEvent(lParam, (SOCKET)wParam, msg);
-			break;
+			if (gcs != NULL)
+			{
+				gcs->networkEvent(lParam, (SOCKET)wParam, msg);
+				break;
+			}
 
 		case WM_TIMER:
 			switch(wParam){
@@ -785,12 +839,16 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 				}
 				//gcs = new GameControllerServer(hWnd, maxPlayers);
 				SetDlgItemInt(hWndServer, IDC_EDIT_SERVER_PORT, DEFAULT_PORT, FALSE);
+				
 				break;
 
 			case IDM_HELP_ABOUT:
 				DialogBox(g_hInstance, (LPCTSTR)IDD_ABOUT_DIALOG, hWnd, (DLGPROC) AboutProc);
 				break;
-
+			
+			case IDM_HELP_CONTACT:
+				DialogBox(g_hInstance, (LPCTSTR)IDD_CONTACT, hWnd, (DLGPROC)ContactProc);
+				break;
 
 			default:
 			   return DefWindowProc(hWnd, msg, wParam, lParam);
@@ -943,9 +1001,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			else if(wParam == VkKeyScan('i') && lastButtonPress == 'g'){
 				DialogBox(g_hInstance, (LPCTSTR)IDD_LUIGI, hWnd, LuigiProc);
 			}
-
-
-
+			
 			break;
 
 		default:
@@ -992,7 +1048,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	hWndMain = CreateWindowEx(
 		dwExStyle,
 		g_szClassName,
-		"Multi-Mine",
+		"Multimine",
 		dwStyle,
 		CW_USEDEFAULT, CW_USEDEFAULT, 300 , 300 ,
 		NULL, NULL, hInstance, NULL);

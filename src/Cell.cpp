@@ -6,14 +6,15 @@ DBlock(){
 	clear();
 }
 
-Cell::clear(){
+void Cell::clear(){
 	depressed = false;
 	isBomb = false;
 	neighbourBombs = 0;
 	player = 0;
 	cState = untouched;
 	pState = untouched;
-}
+	scoreAvailable = true;
+} 
 
 Cell::~Cell(){
 
@@ -21,7 +22,7 @@ Cell::~Cell(){
 
 bool Cell::flag(int _player, int player_zero_No, bool* flagged_now){
 	if(cState == untouched && _player == player_zero_No){
-		return false;
+		return true;
 	}
 	else if(cState == untouched){
 		pState = cState;

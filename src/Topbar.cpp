@@ -20,7 +20,7 @@ Topbar::~Topbar(){
 /** Adds a player to the top bar, finds where to put it, and changes its size if required.
 *	@param player The player number of the new player. 
 */
-Topbar::addPlayer(Player* player){
+void Topbar::addPlayer(Player* player){
 	players->AddANode();
 	players->Tail->Data = (long)player;
 	player->dd = new DigitalDisplay(4, &(player->score));
@@ -30,7 +30,7 @@ Topbar::addPlayer(Player* player){
 	requestRedraw();
 }
 
-Topbar::deleteAllPlayers(){
+void Topbar::deleteAllPlayers(){
 	players->CurrentPtr = players->Head;
 	Player* cplayer;
 	while(players->Advance()){
@@ -66,7 +66,7 @@ bool Topbar::delPlayer(Player* player){
 	requestRedraw();
 	return true;
 }
-Topbar::requestRedraw(){
+void Topbar::requestRedraw(){
 	gui->adjusted = false;
 	PostMessage(gui->gcc->hWnd, WM_PAINT, 0, 0);
 }
@@ -123,7 +123,7 @@ int Topbar::getMinHeight(int width){
 	return (heightcount*(cplayer->ddgui->size->Y + spacing->Y) + spacing->Y + border*2);
 }
 
-Topbar::drawBorder(){
+void Topbar::drawBorder(){
 	BlockGUI::drawBorder();
 }
 
@@ -131,7 +131,7 @@ Topbar::drawBorder(){
 *	of all the top bar's children, the timer, smilie etc...
 *	assumes the topLeft spot has been set!
 */
-Topbar::setDisplayCoordinates(){
+void Topbar::setDisplayCoordinates(){
 	players->CurrentPtr = players->Head;
 	players->Advance();
 	Player* cplayer = (Player*)players->CurrentPtr->Data;

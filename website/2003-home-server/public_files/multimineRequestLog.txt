@@ -1,0 +1,193 @@
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063610020¯2003-09-15 15:13:40¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063612899¯2003-09-15 16:01:39¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063613430¯2003-09-15 16:10:30¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063613628¯2003-09-15 16:13:48¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063613656¯2003-09-15 16:14:16¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063613684¯2003-09-15 16:14:44¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063613729¯2003-09-15 16:15:29¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/index.php¯lovejoy.w3.org.¯18.29.1.x¯1063613916¯2003-09-15 16:18:36¯W3C_Validator/1.305.2.12 libwww-perl/5.64
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063614211¯2003-09-15 16:23:31¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063614307¯2003-09-15 16:25:07¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063614321¯2003-09-15 16:25:21¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063614366¯2003-09-15 16:26:06¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063614795¯2003-09-15 16:33:15¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063614963¯2003-09-15 16:36:03¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063614976¯2003-09-15 16:36:16¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063615420¯2003-09-15 16:43:40¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/index.php¯adsl-202-72-176-x.prem.westnet.com.au.¯202.72.176.x¯1063615581¯2003-09-15 16:46:21¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; .NET CLR 1.0.3705)
+/~clive/multimine/public_html/index.php¯pc-x.csse.uwa.edu.au.¯130.95.1.x¯1063615590¯2003-09-15 16:46:30¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; .NET CLR 1.0.3705; .NET CLR 1.1.4322)
+/~clive/multimine/public_html/index.php¯activecall-activecall.upnaway.com.¯203.30.19.x¯1063615592¯2003-09-15 16:46:32¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)
+/~clive/multimine/public_html/index.php¯adsl-202-72-176-x.prem.westnet.com.au.¯202.72.176.x¯1063615618¯2003-09-15 16:46:58¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; .NET CLR 1.0.3705)
+/~clive/multimine/public_html/index.php¯activecall-activecall.upnaway.com.¯203.30.19.x¯1063615648¯2003-09-15 16:47:28¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)
+/~clive/multimine/public_html/index.php¯pc-x.csse.uwa.edu.au.¯130.95.1.x¯1063617883¯2003-09-15 17:24:43¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; .NET CLR 1.0.3705; .NET CLR 1.1.4322)
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063618858¯2003-09-15 17:40:58¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯lovejoy.w3.org.¯18.29.1.x¯1063618875¯2003-09-15 17:41:15¯W3C_Validator/1.305.2.12 libwww-perl/5.64
+/~clive/multimine/public_html/index.php¯lovejoy.w3.org.¯18.29.1.x¯1063618939¯2003-09-15 17:42:19¯W3C_Validator/1.305.2.12 libwww-perl/5.64
+/~clive/multimine/public_html/index.php¯w3cx.inria.fr.¯138.96.249.x¯1063619016¯2003-09-15 17:43:36¯Jigsaw/2.2.0 W3C_CSS_Validator_JFouffa/2.0
+/~clive/multimine/public_html/index.php¯w3cx.inria.fr.¯138.96.249.x¯1063619017¯2003-09-15 17:43:37¯Jigsaw/2.2.0 W3C_CSS_Validator_JFouffa/2.0
+/~clive/multimine/public_html/TMP4cegfl91t3.php¯clive.house.lan.¯192.168.0.x¯1063619118¯2003-09-15 17:45:18¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/TMP4cegfl91t3.php¯clive.house.lan.¯192.168.0.x¯1063619285¯2003-09-15 17:48:05¯Mozilla/5.0 (Windows; U; Windows NT 5.0; en-US; rv:1.2.1) Gecko/20021130
+/~clive/multimine/public_html/index.php¯pc-x.csse.uwa.edu.au.¯130.95.1.x¯1063619445¯2003-09-15 17:50:45¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; .NET CLR 1.0.3705; .NET CLR 1.1.4322)
+/~clive/multimine/public_html/index.php¯dyn-202-89-160-x.arach.net.au.¯202.89.160.x¯1063619757¯2003-09-15 17:55:57¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)
+/~clive/multimine/public_html/index.php¯¯192.168.20.x, 203.117.181.x¯1063620352¯2003-09-15 18:05:52¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)
+/~clive/multimine/public_html/index.php¯¯192.168.20.x, 203.117.181.x¯1063620377¯2003-09-15 18:06:17¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)
+/~clive/multimine/public_html/index.php¯CPE-144-136-227-x.wa.bigpond.net.au.¯144.136.227.x¯1063620389¯2003-09-15 18:06:29¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)
+/~clive/multimine/public_html/index.php¯i175-x.nv.iinet.net.au.¯203.59.175.x¯1063620471¯2003-09-15 18:07:51¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1; .NET CLR 1.1.4322)
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063622470¯2003-09-15 18:41:10¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063622865¯2003-09-15 18:47:45¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063622868¯2003-09-15 18:47:48¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063623298¯2003-09-15 18:54:58¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063623750¯2003-09-15 19:02:30¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063623796¯2003-09-15 19:03:16¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063625191¯2003-09-15 19:26:31¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063625509¯2003-09-15 19:31:49¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063625976¯2003-09-15 19:39:36¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063626051¯2003-09-15 19:40:51¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063626536¯2003-09-15 19:48:56¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/features.php¯clive.house.lan.¯192.168.0.x¯1063626538¯2003-09-15 19:48:58¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063626540¯2003-09-15 19:49:00¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/features.php¯clive.house.lan.¯192.168.0.x¯1063626546¯2003-09-15 19:49:06¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063626549¯2003-09-15 19:49:09¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063626552¯2003-09-15 19:49:12¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063626564¯2003-09-15 19:49:24¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/screenshots.php¯clive.house.lan.¯192.168.0.x¯1063626568¯2003-09-15 19:49:28¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063626570¯2003-09-15 19:49:30¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063630010¯2003-09-15 20:46:50¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063630071¯2003-09-15 20:47:51¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063630081¯2003-09-15 20:48:01¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯adsl-202-72-182-x.prem.westnet.com.au.¯202.72.182.x¯1063630158¯2003-09-15 20:49:18¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)
+/~clive/multimine/public_html/history.php¯adsl-202-72-182-x.prem.westnet.com.au.¯202.72.182.x¯1063630181¯2003-09-15 20:49:41¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063630200¯2003-09-15 20:50:00¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯binky.it.net.au.¯203.8.117.x¯1063630233¯2003-09-15 20:50:33¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)
+/~clive/multimine/public_html/development.php¯adsl-202-72-182-x.prem.westnet.com.au.¯202.72.182.x¯1063630510¯2003-09-15 20:55:10¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063630519¯2003-09-15 20:55:19¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/faq.php¯adsl-202-72-182-x.prem.westnet.com.au.¯202.72.182.x¯1063630523¯2003-09-15 20:55:23¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)
+/~clive/multimine/public_html/screenshots.php¯adsl-202-72-182-x.prem.westnet.com.au.¯202.72.182.x¯1063630549¯2003-09-15 20:55:49¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)
+/~clive/multimine/public_html/download.php¯adsl-202-72-182-x.prem.westnet.com.au.¯202.72.182.x¯1063630554¯2003-09-15 20:55:54¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)
+/~clive/multimine/public_html/index.php¯binky.it.net.au.¯203.8.117.x¯1063630573¯2003-09-15 20:56:13¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)
+/~clive/multimine/public_html/howtoplay.php¯adsl-202-72-182-x.prem.westnet.com.au.¯202.72.182.x¯1063630589¯2003-09-15 20:56:29¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; .NET CLR 1.1.4322)
+/~clive/multimine/public_html/features.php¯binky.it.net.au.¯203.8.117.x¯1063630625¯2003-09-15 20:57:05¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)
+/~clive/multimine/public_html/howtoplay.php¯binky.it.net.au.¯203.8.117.x¯1063630722¯2003-09-15 20:58:42¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)
+/~clive/multimine/public_html/download.php¯binky.it.net.au.¯203.8.117.x¯1063630948¯2003-09-15 21:02:28¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)
+/~clive/multimine/public_html/screenshots.php¯binky.it.net.au.¯203.8.117.x¯1063630966¯2003-09-15 21:02:46¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063630989¯2003-09-15 21:03:09¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/development.php¯clive.house.lan.¯192.168.0.x¯1063630996¯2003-09-15 21:03:16¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063631000¯2003-09-15 21:03:20¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063631160¯2003-09-15 21:06:00¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯binky.it.net.au.¯203.8.117.x¯1063631383¯2003-09-15 21:09:43¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063634423¯2003-09-15 22:00:23¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/faq.php¯clive.house.lan.¯192.168.0.x¯1063634445¯2003-09-15 22:00:45¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/development.php¯clive.house.lan.¯192.168.0.x¯1063634448¯2003-09-15 22:00:48¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063634452¯2003-09-15 22:00:52¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063634460¯2003-09-15 22:01:00¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063634463¯2003-09-15 22:01:03¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063634508¯2003-09-15 22:01:48¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063635619¯2003-09-15 22:20:19¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/features.php¯clive.house.lan.¯192.168.0.x¯1063635621¯2003-09-15 22:20:21¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/features.php¯clive.house.lan.¯192.168.0.x¯1063635711¯2003-09-15 22:21:51¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063635739¯2003-09-15 22:22:19¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063635780¯2003-09-15 22:23:00¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/features.php¯clive.house.lan.¯192.168.0.x¯1063635783¯2003-09-15 22:23:03¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063635937¯2003-09-15 22:25:37¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063636536¯2003-09-15 22:35:36¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063636541¯2003-09-15 22:35:41¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063636550¯2003-09-15 22:35:50¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/faq.php¯clive.house.lan.¯192.168.0.x¯1063636615¯2003-09-15 22:36:55¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/development.php¯clive.house.lan.¯192.168.0.x¯1063636631¯2003-09-15 22:37:11¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/screenshots.php¯clive.house.lan.¯192.168.0.x¯1063636649¯2003-09-15 22:37:29¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/screenshots.php¯clive.house.lan.¯192.168.0.x¯1063636824¯2003-09-15 22:40:24¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/screenshots.php¯clive.house.lan.¯192.168.0.x¯1063637028¯2003-09-15 22:43:48¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/screenshots.php¯clive.house.lan.¯192.168.0.x¯1063637036¯2003-09-15 22:43:56¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063637040¯2003-09-15 22:44:00¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063637042¯2003-09-15 22:44:02¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063637068¯2003-09-15 22:44:28¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063637176¯2003-09-15 22:46:16¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063637178¯2003-09-15 22:46:18¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063637180¯2003-09-15 22:46:20¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063637228¯2003-09-15 22:47:08¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063637231¯2003-09-15 22:47:11¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637240¯2003-09-15 22:47:20¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637295¯2003-09-15 22:48:15¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637359¯2003-09-15 22:49:19¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637393¯2003-09-15 22:49:53¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637401¯2003-09-15 22:50:01¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637422¯2003-09-15 22:50:22¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637425¯2003-09-15 22:50:25¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637441¯2003-09-15 22:50:41¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637444¯2003-09-15 22:50:44¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637463¯2003-09-15 22:51:03¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637466¯2003-09-15 22:51:06¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637475¯2003-09-15 22:51:15¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637518¯2003-09-15 22:51:58¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637581¯2003-09-15 22:53:01¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637812¯2003-09-15 22:56:52¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637888¯2003-09-15 22:58:08¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063637890¯2003-09-15 22:58:10¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063637947¯2003-09-15 22:59:07¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/features.php¯clive.house.lan.¯192.168.0.x¯1063637965¯2003-09-15 22:59:25¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/features.php¯clive.house.lan.¯192.168.0.x¯1063637969¯2003-09-15 22:59:29¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063637970¯2003-09-15 22:59:30¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063637975¯2003-09-15 22:59:35¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/screenshots.php¯clive.house.lan.¯192.168.0.x¯1063637976¯2003-09-15 22:59:36¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063637977¯2003-09-15 22:59:37¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/development.php¯clive.house.lan.¯192.168.0.x¯1063637978¯2003-09-15 22:59:38¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/faq.php¯clive.house.lan.¯192.168.0.x¯1063637980¯2003-09-15 22:59:40¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/faq.php¯clive.house.lan.¯192.168.0.x¯1063638260¯2003-09-15 23:04:20¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/screenshots.php¯clive.house.lan.¯192.168.0.x¯1063638269¯2003-09-15 23:04:29¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063638272¯2003-09-15 23:04:32¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063638351¯2003-09-15 23:05:51¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063638392¯2003-09-15 23:06:32¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063638439¯2003-09-15 23:07:19¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063638450¯2003-09-15 23:07:30¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063638465¯2003-09-15 23:07:45¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063638545¯2003-09-15 23:09:05¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063638593¯2003-09-15 23:09:53¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063638852¯2003-09-15 23:14:12¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/features.php¯clive.house.lan.¯192.168.0.x¯1063638869¯2003-09-15 23:14:29¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/features.php¯clive.house.lan.¯192.168.0.x¯1063638907¯2003-09-15 23:15:07¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063638911¯2003-09-15 23:15:11¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063638913¯2003-09-15 23:15:13¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/screenshots.php¯clive.house.lan.¯192.168.0.x¯1063638915¯2003-09-15 23:15:15¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063638916¯2003-09-15 23:15:16¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/development.php¯clive.house.lan.¯192.168.0.x¯1063638918¯2003-09-15 23:15:18¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063638922¯2003-09-15 23:15:22¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063638969¯2003-09-15 23:16:09¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/development.php¯clive.house.lan.¯192.168.0.x¯1063638974¯2003-09-15 23:16:14¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063638981¯2003-09-15 23:16:21¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/features.php¯clive.house.lan.¯192.168.0.x¯1063638984¯2003-09-15 23:16:24¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063638985¯2003-09-15 23:16:25¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063638986¯2003-09-15 23:16:26¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/screenshots.php¯clive.house.lan.¯192.168.0.x¯1063638988¯2003-09-15 23:16:28¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063638989¯2003-09-15 23:16:29¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/development.php¯clive.house.lan.¯192.168.0.x¯1063638990¯2003-09-15 23:16:30¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/faq.php¯clive.house.lan.¯192.168.0.x¯1063638993¯2003-09-15 23:16:33¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063638998¯2003-09-15 23:16:38¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063639049¯2003-09-15 23:17:29¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/development.php¯clive.house.lan.¯192.168.0.x¯1063639053¯2003-09-15 23:17:33¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063639057¯2003-09-15 23:17:37¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/features.php¯clive.house.lan.¯192.168.0.x¯1063639058¯2003-09-15 23:17:38¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063639059¯2003-09-15 23:17:39¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063639060¯2003-09-15 23:17:40¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/screenshots.php¯clive.house.lan.¯192.168.0.x¯1063639062¯2003-09-15 23:17:42¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063639065¯2003-09-15 23:17:45¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/development.php¯clive.house.lan.¯192.168.0.x¯1063639067¯2003-09-15 23:17:47¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/faq.php¯clive.house.lan.¯192.168.0.x¯1063639069¯2003-09-15 23:17:49¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063639073¯2003-09-15 23:17:53¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063639076¯2003-09-15 23:17:56¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/features.php¯clive.house.lan.¯192.168.0.x¯1063639077¯2003-09-15 23:17:57¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063639079¯2003-09-15 23:17:59¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063639079¯2003-09-15 23:17:59¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/screenshots.php¯clive.house.lan.¯192.168.0.x¯1063639081¯2003-09-15 23:18:01¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063639082¯2003-09-15 23:18:02¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/development.php¯clive.house.lan.¯192.168.0.x¯1063639083¯2003-09-15 23:18:03¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/faq.php¯clive.house.lan.¯192.168.0.x¯1063639084¯2003-09-15 23:18:04¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/faq.php¯clive.house.lan.¯192.168.0.x¯1063639125¯2003-09-15 23:18:45¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/faq.php¯clive.house.lan.¯192.168.0.x¯1063645788¯2003-09-16 01:09:48¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)
+/~clive/multimine/public_html/index.php¯clive.house.lan.¯192.168.0.x¯1063688053¯2003-09-16 12:54:13¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/features.php¯clive.house.lan.¯192.168.0.x¯1063688092¯2003-09-16 12:54:52¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063688101¯2003-09-16 12:55:01¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/download.php¯clive.house.lan.¯192.168.0.x¯1063688149¯2003-09-16 12:55:49¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/howtoplay.php¯clive.house.lan.¯192.168.0.x¯1063688153¯2003-09-16 12:55:53¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/history.php¯clive.house.lan.¯192.168.0.x¯1063688273¯2003-09-16 12:57:53¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/development.php¯clive.house.lan.¯192.168.0.x¯1063688284¯2003-09-16 12:58:04¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]
+/~clive/multimine/public_html/faq.php¯clive.house.lan.¯192.168.0.x¯1063688290¯2003-09-16 12:58:10¯Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0) Opera 7.10  [en]

@@ -20,7 +20,7 @@
 *
 */
 
-class Minefield {
+class Minefield { 
 public:
 
 
@@ -140,8 +140,13 @@ public:
 	int getHash();
 	bool isEndOfGame();
 	void getEndScoreForPlayer(Score::scoreSheet* score);
+	
+	/** New for 3BV
+	*/
+	void changeScoreAvailability(Point* p);
+	void setScoreToUnavailableToNeighbours(int x, int y);
 
-	removePlayer(int player);
+	void removePlayer(int player);
 
 	/** depresses or undepresses a set of points sourounding point p
 	*/

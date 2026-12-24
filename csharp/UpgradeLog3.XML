@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type='text/xsl' href='_UpgradeReport_Files/UpgradeReport.xslt'?><UpgradeLog>
+<Properties><Property Name="Solution" Value="multimine">
+</Property><Property Name="Solution File" Value="D:\F 250\multimine\multimine.sln">
+</Property><Property Name="User Options File" Value="D:\F 250\multimine\multimine.suo">
+</Property><Property Name="Date" Value="Saturday, 15 December 2007">
+</Property><Property Name="Time" Value="10:46 AM">
+</Property><Property Name="Log Number" Value="3">
+</Property></Properties><Event ErrorLevel="0" Project="" Source="multimine.sln" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine.sln">
+</Event><Event ErrorLevel="0" Project="" Source="multimine.suo" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine.suo">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\multimine.csproj" Description="Project file successfully backed up as D:\F 250\multimine\Backup2\multimine\multimine.csproj">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\ChatWindow.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\ChatWindow.cs">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\ChatWindow.Designer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\ChatWindow.Designer.cs">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\Program.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\Program.cs">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\Properties\AssemblyInfo.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\Properties\AssemblyInfo.cs">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\Properties\Resources.Designer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\Properties\Resources.Designer.cs">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\Properties\Settings.Designer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\Properties\Settings.Designer.cs">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\App.config" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\App.config">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\binary\multimine.exe.config" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\binary\multimine.exe.config">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\binary\multimine.vshost.exe.config" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\binary\multimine.vshost.exe.config">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\Properties\Settings.settings" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\Properties\Settings.settings">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\binary\board.dll" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\binary\board.dll">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\binary\board.pdb" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\binary\board.pdb">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\binary\log4net.dll" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\binary\log4net.dll">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\binary\log4net.pdb" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\binary\log4net.pdb">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\binary\log4net.xml" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\binary\log4net.xml">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\binary\multimine.exe" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\binary\multimine.exe">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\binary\multimine.pdb" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\binary\multimine.pdb">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\binary\multimine.vshost.exe" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\binary\multimine.vshost.exe">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\binary\PlatformSDKWrapper.dll" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\binary\PlatformSDKWrapper.dll">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\binary\PlatformSDKWrapper.pdb" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\binary\PlatformSDKWrapper.pdb">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\Properties\Resources.resx" Description="File successfully backed up as D:\F 250\multimine\Backup2\multimine\Properties\Resources.resx">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\multimine.csproj" Description="Project converted successfully">
+</Event><Event ErrorLevel="3" Project="multimine" Source="multimine\multimine.csproj" Description="Converted">
+</Event><Event ErrorLevel="0" Project="board" Source="board\board.csproj" Description="Project file successfully backed up as D:\F 250\multimine\Backup2\board\board.csproj">
+</Event><Event ErrorLevel="0" Project="board" Source="board\board.csproj.user" Description="Project user file successfully backed up as D:\F 250\multimine\Backup2\board\board.csproj.user">
+</Event><Event ErrorLevel="0" Project="board" Source="board\BlockGUI.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\BlockGUI.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Cell.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Cell.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\CellGUI.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\CellGUI.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Container.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Container.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\ChatForm.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\ChatForm.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\ChatForm.Designer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\ChatForm.Designer.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\ClientWaitingControl.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\ClientWaitingControl.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\ClientWaitingControl.Designer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\ClientWaitingControl.Designer.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\ClientWaitingForm.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\ClientWaitingForm.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\ClientWaitingForm.Designer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\ClientWaitingForm.Designer.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Drawer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Drawer.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\GameVariable.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\GameVariable.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\IChat.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\IChat.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\JoinServerControl.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\JoinServerControl.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\JoinServerControl.Designer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\JoinServerControl.Designer.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\JoinServerForm.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\JoinServerForm.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\JoinServerForm.Designer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\JoinServerForm.Designer.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Form1.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Form1.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Form1.Designer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Form1.Designer.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Logger.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Logger.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\NetworkConverter.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\NetworkConverter.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\ChatControl.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\ChatControl.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\ChatControl.Designer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\ChatControl.Designer.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Constants.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Constants.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\DBlock.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\DBlock.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\DBlockGUI.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\DBlockGUI.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\DigitalDisplay.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\DigitalDisplay.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\DigitalDisplayGUI.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\DigitalDisplayGUI.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Digits.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Digits.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\DrawBitmap.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\DrawBitmap.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\G.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\G.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\GameController.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\GameController.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\GameControllerClient.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\GameControllerClient.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\GameControllerServer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\GameControllerServer.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\GUI.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\GUI.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\IForm.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\IForm.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\ListeningSocket.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\ListeningSocket.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Minefield.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Minefield.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\MineFieldGUI.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\MineFieldGUI.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\MMPSocket.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\MMPSocket.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Network.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Network.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\NetworkStructures.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\NetworkStructures.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Player.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Player.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Properties\AssemblyInfo.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Properties\AssemblyInfo.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Score.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Score.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Serializer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Serializer.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Smilie.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Smilie.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\SmilieGUI.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\SmilieGUI.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\SysCalls.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\SysCalls.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\TcpClientMMAsync.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\TcpClientMMAsync.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\TcpClientMMSync.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\TcpClientMMSync.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\TopBar.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\TopBar.cs">
+</Event><Event ErrorLevel="0" Project="board" Source="board\lib\log4net.dll" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\lib\log4net.dll">
+</Event><Event ErrorLevel="0" Project="board" Source="board\lib\log4net.pdb" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\lib\log4net.pdb">
+</Event><Event ErrorLevel="0" Project="board" Source="board\lib\log4net.xml" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\lib\log4net.xml">
+</Event><Event ErrorLevel="0" Project="board" Source="board\digits\dash.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\digits\dash.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\digits\eight.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\digits\eight.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\digits\five.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\digits\five.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\digits\four.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\digits\four.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\digits\nine.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\digits\nine.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\digits\nothing.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\digits\nothing.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\digits\one.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\digits\one.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\digits\seven.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\digits\seven.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\digits\six.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\digits\six.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\digits\three.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\digits\three.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\digits\two.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\digits\two.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\digits\zero.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\digits\zero.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\smilie\dead.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\smilie\dead.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\smilie\scared.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\smilie\scared.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\smilie\shades.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\smilie\shades.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\smilie\smile.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\smilie\smile.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\cells\cell_bomb.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\cells\cell_bomb.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\cells\cell_eight.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\cells\cell_eight.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\cells\cell_five.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\cells\cell_five.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\cells\cell_flagged.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\cells\cell_flagged.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\cells\cell_four.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\cells\cell_four.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\cells\cell_one.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\cells\cell_one.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\cells\cell_seven.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\cells\cell_seven.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\cells\cell_six.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\cells\cell_six.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\cells\cell_three.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\cells\cell_three.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\cells\cell_two.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\cells\cell_two.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\cells\cell_wrong_bomb.bmp" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\cells\cell_wrong_bomb.bmp">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\ChatControl.resx" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\ChatControl.resx">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\ChatForm.resx" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\ChatForm.resx">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\ClientWaitingControl.resx" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\ClientWaitingControl.resx">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\ClientWaitingForm.resx" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\ClientWaitingForm.resx">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\JoinServerControl.resx" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\JoinServerControl.resx">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Dialog\JoinServerForm.resx" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Dialog\JoinServerForm.resx">
+</Event><Event ErrorLevel="0" Project="board" Source="board\Form1.resx" Description="File successfully backed up as D:\F 250\multimine\Backup2\board\Form1.resx">
+</Event><Event ErrorLevel="0" Project="board" Source="board\board.csproj" Description="Project converted successfully">
+</Event><Event ErrorLevel="3" Project="board" Source="board\board.csproj" Description="Converted">
+</Event><Event ErrorLevel="0" Project="PlatformSDKWrapper" Source="PlatformSDKWrapper\PlatformSDKWrapper.csproj" Description="Project file successfully backed up as D:\F 250\multimine\Backup2\PlatformSDKWrapper\PlatformSDKWrapper.csproj">
+</Event><Event ErrorLevel="0" Project="PlatformSDKWrapper" Source="PlatformSDKWrapper\Constants.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\PlatformSDKWrapper\Constants.cs">
+</Event><Event ErrorLevel="0" Project="PlatformSDKWrapper" Source="PlatformSDKWrapper\InnerSerializer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\PlatformSDKWrapper\InnerSerializer.cs">
+</Event><Event ErrorLevel="0" Project="PlatformSDKWrapper" Source="PlatformSDKWrapper\Properties\AssemblyInfo.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\PlatformSDKWrapper\Properties\AssemblyInfo.cs">
+</Event><Event ErrorLevel="0" Project="PlatformSDKWrapper" Source="PlatformSDKWrapper\TypeDef.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\PlatformSDKWrapper\TypeDef.cs">
+</Event><Event ErrorLevel="0" Project="PlatformSDKWrapper" Source="PlatformSDKWrapper\PlatformSDKWrapper.csproj" Description="Project converted successfully">
+</Event><Event ErrorLevel="3" Project="PlatformSDKWrapper" Source="PlatformSDKWrapper\PlatformSDKWrapper.csproj" Description="Converted">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\CompactFormatter.csproj" Description="Project file successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\CompactFormatter.csproj">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\CompactFormatter.csproj.user" Description="Project user file successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\CompactFormatter.csproj.user">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\ArraySerializer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\ArraySerializer.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\AssemblyInfo.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\AssemblyInfo.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Attributes\NotSerializedAttribute.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Attributes\NotSerializedAttribute.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Attributes\OverriderAttribute.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Attributes\OverriderAttribute.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Attributes\SerializableAttribute.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Attributes\SerializableAttribute.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Attributes\SurrogateAttribute.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Attributes\SurrogateAttribute.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\ClassInspector.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\ClassInspector.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\CompactFormatter.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\CompactFormatter.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Exception\AssemblySerializationException.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Exception\AssemblySerializationException.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Exception\AssertionException.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Exception\AssertionException.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Exception\RegisterOverriderException.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Exception\RegisterOverriderException.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Exception\RegisterSurrogateException.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Exception\RegisterSurrogateException.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Exception\SerializationException.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Exception\SerializationException.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Exception\StreamParserNotAvailableException.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Exception\StreamParserNotAvailableException.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Exception\TypeSerializationException.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Exception\TypeSerializationException.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Framework.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Framework.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Interfaces\ICFormatter.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Interfaces\ICFormatter.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Interfaces\ICSerializable.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Interfaces\ICSerializable.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Interfaces\IOverrider.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Interfaces\IOverrider.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Interfaces\IStreamParser.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Interfaces\IStreamParser.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Interfaces\ISurrogate.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Interfaces\ISurrogate.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\ObjectTable.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\ObjectTable.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\PrimitiveSerializer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\PrimitiveSerializer.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\SurrogateList.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\SurrogateList.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Surrogate\DataSetOverrider.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Surrogate\DataSetOverrider.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Surrogate\DefaultSurrogate.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Surrogate\DefaultSurrogate.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Surrogate\GhostDataTableOverrider.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Surrogate\GhostDataTableOverrider.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\ArrayTypesSerialization.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\ArrayTypesSerialization.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\AssemblySerialization.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\AssemblySerialization.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\CustomSerialization.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\CustomSerialization.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\FrameworkClassesSerialization.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\FrameworkClassesSerialization.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\HashtableTest.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\HashtableTest.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\InspectorTest.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\InspectorTest.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\JunkStreamParser.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\JunkStreamParser.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\NotSerializableTest.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\NotSerializableTest.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\OverriderSerialization.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\OverriderSerialization.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\PrimitiveTypes.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\PrimitiveTypes.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\SelfReferencingTest.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\SelfReferencingTest.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\SimpleObjectTest.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\SimpleObjectTest.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\StreamParser.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\StreamParser.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\SurrogateSerializationTest.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\SurrogateSerializationTest.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\UnsafeTest.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\UnsafeTest.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Util\About.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Util\About.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Util\Debug.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Util\Debug.cs">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\Tests\dataset.xml" Description="File successfully backed up as D:\F 250\multimine\Backup2\CompactFormatter\Tests\dataset.xml">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\CompactFormatter.csproj" Description="Project converted successfully">
+</Event><Event ErrorLevel="3" Project="CompactFormatter" Source="CompactFormatter\CompactFormatter.csproj" Description="Converted">
+</Event><Event ErrorLevel="0" Project="Clifton.Tools.Data" Source="RawSerializer\Clifton.Tools.Data.csproj" Description="Project file successfully backed up as D:\F 250\multimine\Backup2\RawSerializer\Clifton.Tools.Data.csproj">
+</Event><Event ErrorLevel="0" Project="Clifton.Tools.Data" Source="RawSerializer\AssemblyInfo.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\RawSerializer\AssemblyInfo.cs">
+</Event><Event ErrorLevel="0" Project="Clifton.Tools.Data" Source="RawSerializer\Converter.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\RawSerializer\Converter.cs">
+</Event><Event ErrorLevel="0" Project="Clifton.Tools.Data" Source="RawSerializer\DataBinding.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\RawSerializer\DataBinding.cs">
+</Event><Event ErrorLevel="0" Project="Clifton.Tools.Data" Source="RawSerializer\DecryptTransformer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\RawSerializer\DecryptTransformer.cs">
+</Event><Event ErrorLevel="0" Project="Clifton.Tools.Data" Source="RawSerializer\EncryptTransformer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\RawSerializer\EncryptTransformer.cs">
+</Event><Event ErrorLevel="0" Project="Clifton.Tools.Data" Source="RawSerializer\RawDeserializer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\RawSerializer\RawDeserializer.cs">
+</Event><Event ErrorLevel="0" Project="Clifton.Tools.Data" Source="RawSerializer\RawSerializer.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\RawSerializer\RawSerializer.cs">
+</Event><Event ErrorLevel="0" Project="Clifton.Tools.Data" Source="RawSerializer\TypeIO.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\RawSerializer\TypeIO.cs">
+</Event><Event ErrorLevel="0" Project="Clifton.Tools.Data" Source="RawSerializer\Variable.cs" Description="File successfully backed up as D:\F 250\multimine\Backup2\RawSerializer\Variable.cs">
+</Event><Event ErrorLevel="0" Project="Clifton.Tools.Data" Source="RawSerializer\Clifton.Tools.Data.csproj" Description="Project converted successfully">
+</Event><Event ErrorLevel="3" Project="Clifton.Tools.Data" Source="RawSerializer\Clifton.Tools.Data.csproj" Description="Converted">
+</Event><Event ErrorLevel="0" Project="" Source="multimine.sln" Description="Solution converted successfully">
+</Event><Event ErrorLevel="3" Project="" Source="multimine.sln" Description="Converted">
+</Event><Event ErrorLevel="0" Project="multimine" Source="multimine\multimine.csproj" Description="Scan complete: Upgrade not required for project files.">
+</Event><Event ErrorLevel="0" Project="board" Source="board\board.csproj" Description="Scan complete: Upgrade not required for project files.">
+</Event><Event ErrorLevel="0" Project="PlatformSDKWrapper" Source="PlatformSDKWrapper\PlatformSDKWrapper.csproj" Description="Scan complete: Upgrade not required for project files.">
+</Event><Event ErrorLevel="0" Project="CompactFormatter" Source="CompactFormatter\CompactFormatter.csproj" Description="Scan complete: Upgrade not required for project files.">
+</Event><Event ErrorLevel="0" Project="Clifton.Tools.Data" Source="RawSerializer\Clifton.Tools.Data.csproj" Description="Scan complete: Upgrade not required for project files.">
+</Event></UpgradeLog>

@@ -21,18 +21,18 @@
 class GameController {
 public:
 
-	HWND hWnd;
-	HWND hWndChat;
+	HWND hWnd;	/**< Window for the game */
+	HWND hWndChat;	/**< The chat window for the game */
 
-	int gameType;
+	int gameType;	/**< What type of game is being played */
 
-	static int gameTypes_count;
-	static char* gameTypes[];
+	static int gameTypes_count;	/**< How many game types there are */
+	static char* gameTypes[];	/**< Array of strings for each game type */
 
-	static int minefieldSize_count;
-	static char* minefieldSize[];
+	static int minefieldSize_count; /**< How many types of minefields there are */
+	static char* minefieldSize[];	/**< Array of the string names for each minefield type */
 
-	char serverTitle[NAME_MAX];
+	char serverTitle[NAME_MAX];	/**< Title of the server. Joined for a client, created for a server. */
 
 	Player* players;	/**< The list of players. */
 
@@ -47,7 +47,7 @@ public:
 
 	DigitalDisplay* ddbc;	/**<	The digital display bomb counter. */
 
-	int server_hash;
+	int server_hash; /**< The server hash for the server created or joined */
 
 	Minefield* mf;	/**<	The minefield for the game
 					*
@@ -106,14 +106,28 @@ public:
 	*/
 	GameController(HWND hWnd);
 
-	createMinefield(int x, int y);
-
+	/** Creates a new minefield according to the set of inputs. Erases all player scores
+	*	for the new game.
+	*	@param x The width of the new minefield
+	*	@param y The height of the new minefield
+	*	@param bombs The number of mines in the new minefield
+	*	@param seed The seed for the new minefield
+	*	@param gameType The game type of the game being created.
+	*/
 	virtual bool beginNewGame(int x, int y, int bombs, int seed, int gameType);
 
+	/** Sets the balls in motion to create a new game.
+	*/
 	virtual void GameOn();
 
+	/** Taken from Wayne's World :) Sets the balls in motien for the ending of a game.
+	*/
 	virtual void CARGameOff();
 
+	/**	Sets the players, this wipes all the players and shouldnt run unless the game 
+	*	controller was just started.
+	*	@param mayPlayers the maximum number of players in this game controller
+	*/
 	virtual void setMaxPlayers(int _maxPlayers);
 
 	/** Erases all used memory. Well that was the plan.
@@ -164,14 +178,23 @@ public:
 	*/
 	virtual bool isClient();
 	
+	/** Defines how a game controller processes error messages
+	*/
 	virtual void processErrorMessage(Exception e);
-	getGameSizeInformation(int gameSize, int* height, int* width, int* bombs);
 
-	comboSizeChange(int selected);
+	/** Gets the minefield size and number of mines for a specific game type.
+	*	@param gameSize the game type being requested for
+	*	@param height The height of the minefield
+	*	@param width The width of the minefield
+	*	@param bombs The number of mines
+	*/
+	void getGameSizeInformation(int gameSize, int* height, int* width, int* bombs);
 
-	static initChatDialog(HWND hWndChat);
-	networkEvent(LPARAM lParam, SOCKET sock, UINT msg);
-	static populateComboBoxes(HWND hWndChat);
+	void comboSizeChange(int selected);
+
+	static void initChatDialog(HWND hWndChat);
+	void networkEvent(LPARAM lParam, SOCKET sock, UINT msg);
+	static void populateComboBoxes(HWND hWndChat);
 	virtual void variableChange(int variable, int value);
 
 	virtual void changePlayerName(int player, char* name);
@@ -181,15 +204,12 @@ public:
 	virtual void incommingChatMessage(int player, int length, char* text);
 	int getGameType();
 
-	nameRandomizer(char* name);
+	void nameRandomizer(char* name);
 
-	colourRandomizer(COLORREF* rgb);
+	void colourRandomizer(COLORREF* rgb);
 
 private:
-	/**	Sets the players, this wipes all the players and shouldnt run unless the game 
-	*	controller was just started.
-	*	@param mayPlayers the maximum number of players in this game controller
-	*/
+
 
 };
 

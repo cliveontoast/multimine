@@ -1,0 +1,179 @@
+table.menu {
+	margin: 0px;
+	padding:0px;
+	text-align: center;
+	border-spacing: 0px;
+	border-collapse: collapse;
+	border: none;
+	width: 100%;
+}
+
+table.menu a {
+	background-color: transparent;
+	display: block;
+	width: 100%;
+	color: #000033;
+	text-decoration: none;
+	border: 1px #DFE070 none;
+	font-size: 8pt;
+	font-weight: bold;
+}
+
+table.menu a:link {
+	background-color: transparent;
+	display: block;
+	width: auto;
+	color: #FFFFFF;
+	text-decoration: none; 
+	border: 1px #DFE070 none
+}
+
+table.menu a:visited {
+	background-color: transparent;
+	display: block; 
+	width: auto;
+	color: #FFFFFF;
+	text-decoration: none;
+	border: 1px #DFE070 none
+}
+
+table.menu a:hover {
+	background-color: #E6B200;
+	border: 1px #5C5D2D none;
+	color: #FFFF00;
+}
+
+table.menu td {
+	background-color: #AD0000;
+	border: none #000000;
+	text-align: center;
+}
+table.logo {
+	margin: 0px;
+	padding: 0px;
+	border: 0px none;
+	border-spacing: 0px;
+	border-collapse: collapse;
+	font-size: 16pt;
+	font-weight: bold;
+	text-align: center;
+	width: 100%;
+}
+body {
+	color: #000000;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	background-color: #FFFFFF;
+}
+h1 {
+	font-size: 16pt;
+	color: #cc0000;
+	font-weight: normal;
+
+}
+table {
+	margin: 0px;
+	padding:0px;
+	border-spacing: 0px;
+	border: 1px solid #AD0000;
+	text-align: right;
+	vertical-align: top;
+	font-size: 10pt;
+	border-spacing: 2px;
+
+}
+html {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+}
+td {
+	border: 1px solid;
+	text-align: left;
+	vertical-align: top;
+	margin: 0px;
+	padding: 0px;
+	border-spacing: 0px;
+}
+.meme {
+	background-color: #F8EFE4;
+}
+.test {
+	font-size: 5pt;
+	font-family: "Times New Roman", Times, serif;
+
+}
+
+td.head {
+	font-weight: bold;
+	font-size: 12pt;
+	background-color: #E7C7A0;
+	margin: 0px;
+	padding: 1px;
+	border: 1px solid;
+	/*border-collapse: collapse;*/
+	border-spacing: 0px;
+}
+
+td.namePosition {
+	border: 1px solid #AD0000;
+	border-collapse: separate;
+	border-spacing: 10px;
+	/*border-bottom: 0px;*/
+}
+
+a {
+	color: #B05800;
+	font-weight: bold;
+	text-decoration: none;
+
+
+}
+h3 {
+	font-size: 14pt;
+	font-weight: normal;
+
+}
+font {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+}
+table.logo td {
+	margin: 0px;
+	padding: 0px;
+	border: 0px none;
+	border-spacing: 0px;
+	border-collapse: collapse;
+	text-align: center;
+}
+table.noborder td {
+
+	margin: 0px;
+	padding: 2px;
+	border: 0px none;
+	border-spacing: 0px;
+	border-collapse: collapse; 
+}
+table.noborder {
+
+	margin: 0px;
+	padding:0px;
+	border: none;
+	border-spacing: 0px; 
+	border-collapse: collapse; 
+/*
+Running opera, this goes wrong.
+*/
+	
+}
+.lightback {
+	background-color: #F8EFE4;
+}
+h2 {
+	font-size: 16px;
+	font-weight: bold;
+	color: #cc0000;
+}
+
+td.title {
+	border: 1px solid #AD0000;
+	border-bottom: 0px;
+}
