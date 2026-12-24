@@ -473,8 +473,13 @@ void Network::processPendingMessage(mmpMSG head, int player){
 			case mmp_server_broadcast_minefield_click:
 			{
 				mmpMSG_server_broadcast_minefield_click* msg = (mmpMSG_server_broadcast_minefield_click*)head.data;
-				gcc->mouseEventMinefield(msg->player, &(msg->click.p), msg->click.ma, 0);
-				gcc->updatePlayerScore(msg->player, msg->score);
+				gcc->clickAnswered(msg->player, msg->serial);
+				break;
+			}
+			case mmp_server_broadcast_cells:
+			{
+				mmpMSG_server_broadcast_cells* msg = (mmpMSG_server_broadcast_cells*)head.data;
+				gcc->confirmCells(msg);
 				break;
 			}
 			case mmp_server_broadcast_end_game:
@@ -588,7 +593,7 @@ void Network::processPendingMessage(mmpMSG head, int player){
 				case mmp_client_minefield_click:
 				{
 					mmpMSG_client_minefield_click* msg = (mmpMSG_client_minefield_click*)head.data;
-					gcs->mouseEventMinefield(player, &(msg->p), msg->ma, 0);
+					gcs->playerClicked(player, msg);
 					break;
 				}
 				case mmp_client_chat_message:
@@ -697,6 +702,7 @@ int Network::messageSizes(MMP head){
 	case mmp_server_hash_reply:						return sizeof(mmpMSG_server_hash_reply);
 	case mmp_client_minefield_click:				return sizeof(mmpMSG_client_minefield_click);
 	case mmp_server_broadcast_minefield_click:		return sizeof(mmpMSG_server_broadcast_minefield_click);
+	case mmp_server_broadcast_cells:				return sizeof(mmpMSG_server_broadcast_cells);
 	case mmp_server_broadcast_player_change_score:	return sizeof(mmpMSG_server_broadcast_player_change_score);
 	case mmp_server_broadcast_end_game:				return 0;
 	

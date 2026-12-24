@@ -14,31 +14,23 @@ void Cell::clear(){
 	cState = untouched;
 	pState = untouched;
 	scoreAvailable = true;
+	confirmedState = untouched;
+	confirmedPlayer = 0;
 } 
 
 Cell::~Cell(){
 
 }
 
-bool Cell::flag(int _player, int player_zero_No, bool* flagged_now){
-	if(cState == untouched && _player == player_zero_No){
-		return true;
-	}
-	else if(cState == untouched){
+bool Cell::flag(int _player, bool* flagged_now){
+	if(cState == untouched){
 		pState = cState;
 		cState = flagged;
 		*flagged_now = true;
 		player = _player;
 		return true;
 	}
-	if(cState == flagged && (player == 0 && _player != 0) /*client previously clicked*/ ){
-		pState = cState;
-		cState = flagged;
-		*flagged_now = true;
-		player = _player;
-		return true;
-	}
-	if(cState == flagged && (player == _player || player == player_zero_No) ){
+	if(cState == flagged && player == _player){
 		pState = cState;
 		cState = untouched;
 		*flagged_now = false;
@@ -49,19 +41,13 @@ bool Cell::flag(int _player, int player_zero_No, bool* flagged_now){
 	return false;
 }
 
-bool Cell::reveal(int _player, int* _neighbourBombs, bool revealing_Surroundings, int player_at_zero, Score::scoreSheet* score){
+bool Cell::reveal(int _player, int* _neighbourBombs, bool revealing_Surroundings, Score::scoreSheet* score){
 	if(cState == revealed) 
 		return false;
 
-	if(cState == flagged && revealing_Surroundings)
+	if(cState == flagged && (_player == player || revealing_Surroundings))
 		return false;
 
-	if(cState == flagged && (_player == player || _player == player_at_zero || (_player == 0 && player == player_at_zero) ) && !revealing_Surroundings)
-		return false;
-
-/*	if(cState == flagged && _player != player && player != player_at_zero && !revealing_Surroundings)
-		do 
-*/	
 	pState = cState;
 	cState = revealed;
 	DBlock::depressed = true;

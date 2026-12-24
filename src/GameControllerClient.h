@@ -59,6 +59,29 @@ public:
 
 	void revealCells(SLList* cells);
 
+	/** A click that the server has not answered yet */
+	struct UnansweredClick {
+		int serial;
+		GUI::Mouse_Action mouse_action;
+		Point p;
+	};
+	vector<UnansweredClick> unanswered;
+	int lastSerial;
+	bool catchingUp;	/**< nothing is drawn while this is true */
+
+	/** The server tells us what some cells really look like
+	*/
+	void confirmCells(Network::mmpMSG_server_broadcast_cells* msg);
+
+	/** The server has dealt with a click, and has sent all the cells it changed
+	*/
+	void clickAnswered(int player, int serial);
+
+	/** Goes back to the board as the server knows it, does our unanswered clicks on it
+	*	again, and draws the cells that look different from before.
+	*/
+	void catchUpWithServer();
+
 	/**	i dont know why the fuck i need this, i should be able to have direct
 	*	access to the end game attribute, because i inherited it!!!
 	*	endGame' : cannot access public member declared in class 'GameController

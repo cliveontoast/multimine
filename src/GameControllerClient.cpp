@@ -13,6 +13,8 @@ GameController(_hWnd){
 	hWndGameBeginning = NULL;
 	gameBeginning = false;
 	playing = false;
+	lastSerial = 0;
+	catchingUp = false;
 
 	s = new Smilie(this);
 	gui = new GUI(hWnd, this, bMenu, dwStyle, dwExStyle);
@@ -319,6 +321,9 @@ void GameControllerClient::mouseEventMinefield(int player, Point* p,  GUI::Mouse
 					msg.ma = mouse_action;
 					msg.p.X = p->X;
 					msg.p.Y = p->Y;
+					msg.serial = ++lastSerial;
+					UnansweredClick click = {msg.serial, mouse_action, *p};
+					unanswered.push_back(click);
 					net->sendMessage(Network::mmp_client_minefield_click, &msg);
 				}
 			}
@@ -350,6 +355,73 @@ void GameControllerClient::mouseEventMinefield(int player, Point* p,  GUI::Mouse
 	}
 }
 
+void GameControllerClient::confirmCells(Network::mmpMSG_server_broadcast_cells* msg){
+	if(!playing)
+		return;
+	for(int i=0;i<msg->count && i<CELLS_PER_MESSAGE;i++){
+		Network::cellUpdate* u = &msg->cells[i];
+		if(u->x < 0 || u->x >= mf->getSizeX() || u->y < 0 || u->y >= mf->getSizeY())
+			continue;
+		Cell* c = mf->cells(u->x, u->y);
+		c->confirmedState = (Cell::STATE)u->state;
+		// this player is always number 0 on their own screen
+		c->confirmedPlayer = u->player == players[0].playerNo ? 0 : u->player;
+		if(c->confirmedState == Cell::revealed){
+			c->isBomb = u->isBomb;
+			c->neighbourBombs = u->neighbourBombs;
+		}
+	}
+}
+
+void GameControllerClient::clickAnswered(int player, int serial){
+	if(!playing)
+		return;
+	if(player == players[0].playerNo){
+		while(!unanswered.empty() && unanswered.front().serial <= serial)
+			unanswered.erase(unanswered.begin());
+	}
+	catchUpWithServer();
+}
+
+void GameControllerClient::catchUpWithServer(){
+	vector<Cell> before(mf->field, mf->field + (mf->getSizeX()+2)*(mf->getSizeY()+2));
+	int x, y;
+
+	for(x=0;x<mf->getSizeX();x++){
+		for(y=0;y<mf->getSizeY();y++){
+			Cell* c = mf->cells(x, y);
+			if(c->cState == Cell::pressed && c->confirmedState == Cell::untouched)
+				continue; // the mouse button is being held on it
+			c->pState = Cell::untouched;
+			c->cState = c->confirmedState;
+			c->player = c->confirmedPlayer;
+			c->depressed = c->cState == Cell::revealed;
+		}
+	}
+
+	catchingUp = true;
+	Point mouse = *mf->previousCell;
+	for(unsigned int i=0;i<unanswered.size();i++){
+		Score::scoreSheet score;
+		Point p = unanswered[i].p;
+		mf->mouseEvent(0, &p, unanswered[i].mouse_action, 0, &score);
+	}
+	*mf->previousCell = mouse;
+	catchingUp = false;
+
+	vector<Point> changed;
+	for(x=0;x<mf->getSizeX();x++){
+		for(y=0;y<mf->getSizeY();y++){
+			Cell* c = mf->cells(x, y);
+			Cell* b = &before[c - mf->field];
+			if(c->cState != b->cState || c->player != b->player || c->isBomb != b->isBomb || c->neighbourBombs != b->neighbourBombs)
+				changed.push_back(Point(x, y));
+		}
+	}
+	if(!changed.empty())
+		gui->repaintCells(&changed);
+}
+
 void GameControllerClient::updatePlayerScore(int player, int score){
 	if(player == players[0].playerNo)
 		player = 0;
@@ -367,11 +439,13 @@ void GameControllerClient::redrawSmilie(){
 }
 
 void GameControllerClient::redrawMinefieldCell(Point *cell){
-	gui->redrawMinefieldCell(cell);
+	if(!catchingUp)
+		gui->redrawMinefieldCell(cell);
 }
 
 void GameControllerClient::revealCells(SLList* cells){
-	gui->drawCells(cells);
+	if(!catchingUp)
+		gui->drawCells(cells);
 }
 
 bool GameControllerClient::getEndGame(){
@@ -484,6 +558,7 @@ bool GameControllerClient::beginNewGame(int x, int y, int bombs, int seed, int g
 		// do bad stuff...?	
 	}
 	practice = false;
+	unanswered.clear();
 
 	gui->mfgui->mfChange();
 	
@@ -552,6 +627,8 @@ void GameControllerClient::CARGameOff(){
 	SendDlgItemMessage(hWndChat, IDC_STATIC_GAME_ON, WM_SETTEXT, 0, (LPARAM)"");
 	if(!playing)
 		return;
+	unanswered.clear(); // the server did not get to these before the end
+	catchUpWithServer();
 	playing = false;
 	s->state = Smilie::Shades;
 	gui->redrawSmilie();

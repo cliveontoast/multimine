@@ -186,6 +186,13 @@ void GUI::drawCells(SLList* list){
 	
 }
 
+void GUI::repaintCells(vector<Point>* cells){
+	g = g_memory;
+	for(unsigned int i=0;i<cells->size();i++)
+		mfgui->repaintCell(&(*cells)[i]);
+	draw();
+}
+
 void GUI::redrawMinefieldCell(Point *cell){
 	
 	hdc = GetDC(hWnd);

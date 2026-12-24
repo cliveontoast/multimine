@@ -159,6 +159,7 @@ public:
 	*/
 	bool adjustWindowSize();
 	void measureClientArea();
+	void repaintCells(vector<Point>* cells);	/**< draws cells from scratch, whatever they looked like before */
 	bool fitsScreen();	/**< does the current minefield fit on the screen? */
 
 	bool adjustClientArea();

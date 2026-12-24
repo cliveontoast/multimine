@@ -73,6 +73,14 @@ void MinefieldGUI::drawCell(Point* cell){
 	}
 }
 
+void MinefieldGUI::repaintCell(Point* cell){
+	gui->g->FillRectangle(gui->brush,
+		topLeft->X + border + cell->X * cellsBorderGUI->size->X,
+		topLeft->Y + border + cell->Y * cellsBorderGUI->size->Y,
+		cellsBorderGUI->size->X, cellsBorderGUI->size->Y);
+	drawCell(cell);
+}
+
 void MinefieldGUI::redrawCell(Point* cell){
 
 	*cbg_pTop = *topLeft+Point(border +cell->X * cellsBorderGUI->size->X, border + cell->Y * cellsBorderGUI->size->Y);

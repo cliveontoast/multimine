@@ -43,6 +43,10 @@ public:
 	*/
 	void drawCells();
 
+	/** Clears one cell and draws it from scratch
+	*/
+	void repaintCell(Point* cell);
+
 	/**	Draws all the cells listed
 	*	@param cells Draws the cells held by this Linked List
 	*/

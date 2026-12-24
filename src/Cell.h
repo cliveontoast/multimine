@@ -38,6 +38,10 @@ public:
 
 	int scoreAvailable; 
 
+	STATE confirmedState;	/**< what the server last said about this cell. cState can be ahead of it,
+							because your own clicks show before the server has answered. */
+	char confirmedPlayer;	/**< the player that goes with confirmedState */
+
 	/**	Creates a new empty Cell.
 	*
 	*	When the cell is created, it sets the following variables to the following values:
@@ -59,10 +63,9 @@ public:
 	/** Sets the cell's cState to flagged or unflagged depending on the current state.
 	*	@param player the player who is flagging or unflagging the cell. 
 	*	This is set  to the game controller's current player
-	*	@param player_zero_No the clients player number that isnt 0
 	*	@return True if the cell is now flagged, false otherwise
 	*/
-	bool flag(int player, int player_zero_No, bool* flagged_now);
+	bool flag(int player, bool* flagged_now);
 
 	/**	Reveals the cell and assigns the player to that cell
 	*	@param player the player who is revealing the cell
@@ -70,7 +73,7 @@ public:
 	*	neigbouring bombs the cell has.
 	*	@return true if the cell is set to revealed, false otherwise
 	*/
-	bool reveal(int _player, int* _neighbourBombs, bool revealing_Surroundings, int player_at_zero, Score::scoreSheet* score);
+	bool reveal(int _player, int* _neighbourBombs, bool revealing_Surroundings, Score::scoreSheet* score);
 
 	/**	Depresses a cell
 	*	@return true if it sucessfully undepresses the cell, false if it was already depressed.
