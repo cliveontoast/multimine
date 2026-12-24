@@ -128,6 +128,16 @@ public:
 	*/
 	mfReturnMessage mouseEvent(int player, Point* p, GUI::Mouse_Action mouse_action, int button_state, Score::scoreSheet* score);
 
+	/** The player wants to reveal a cell, or the cells around it, but only the server knows
+	*	what is there. Decides if the server needs to hear about it, without revealing anything.
+	*/
+	mfReturnMessage askToReveal(Point* p, GUI::Mouse_Action mouse_action);
+
+	/** @return true if as many mines have been found around this cell as its number says, so
+	*	that the player may reveal the rest
+	*/
+	bool canRevealSurroundings(Point* p);
+
 	/** Resize the minefield's array to this new size
 	*	@param size The new size of the minefield's array
 	*	@return True if it was resized, false otherwise
@@ -137,7 +147,10 @@ public:
 	bool resize(int x, int y);
 
 	int getRandSeed();
-	int getHash();
+	/** A number that is different for different boards.
+	*	@param withMines false gives the hash of a board of this size without any mines.
+	*/
+	int getHash(bool withMines);
 	bool isEndOfGame();
 	void getEndScoreForPlayer(Score::scoreSheet* score);
 	
@@ -158,6 +171,12 @@ private:
 	*	@param b The point chosen
 	*/
 	void randomizeBomb(Point* b);
+
+	/** A random number that nobody can work out. The numbers from rand() all follow from the
+	*	seed, and there are few enough seeds to try them all.
+	*/
+	unsigned int secretRandom();
+	bool secretRandomFailed;
 
 
 
@@ -180,7 +199,6 @@ private:
 
 	int randSeed;
 	/**< The random number used to produce the minefield */
-	int hash;	/**< The hash of the current minefield */
 	Point* size; /**<	The size of the minefield */
 
 	bool minefield_created; /**< True if a minefield has been created, false otherwise

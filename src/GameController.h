@@ -26,6 +26,10 @@ public:
 
 	int gameType;	/**< What type of game is being played */
 
+	int trust;	/**< ZERO_TRUST or FULL_TRUST. Set this before beginNewGame */
+	static int trusts_count;
+	static char* trusts[];	/**< Array of strings for each kind of trust */
+
 	static int gameTypes_count;	/**< How many game types there are */
 	static char* gameTypes[];	/**< Array of strings for each game type */
 

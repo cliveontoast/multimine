@@ -10,6 +10,10 @@ char* GameController::gameTypes[] = {	"Death match"
 										*/};
 										
 	
+int GameController::trusts_count = 2;
+char* GameController::trusts[] = {	"Only the host (zero trust)"
+									,"Everyone (full trust)"};
+
 int GameController::minefieldSize_count = 4; 
 char* GameController::minefieldSize[] = {	"Beginner",
 											"Intermediate",
@@ -25,6 +29,7 @@ GameController::GameController(HWND _hWnd){
 	ddbc = new DigitalDisplay(3, 0);
 	
 	gameType = 0;
+	trust = FULL_TRUST;
 	endGame = true;
 	mf = NULL;
 	maxPlayers = 0;
@@ -94,6 +99,10 @@ void GameController::populateComboBoxes(HWND ahWndChat){
 	for(i=0;i<gameTypes_count;i++){
 		SendDlgItemMessage(ahWndChat, IDC_COMBO_GAME_TYPE, CB_ADDSTRING, 0, (LPARAM)gameTypes[i]);
 	}
+	for(i=0;i<trusts_count;i++){
+		SendDlgItemMessage(ahWndChat, IDC_COMBO_TRUST, CB_ADDSTRING, 0, (LPARAM)trusts[i]);
+	}
+	SendDlgItemMessage(ahWndChat, IDC_COMBO_TRUST, CB_SETCURSEL, ZERO_TRUST, 0);
 	SendDlgItemMessage(ahWndChat, IDC_COMBO_SIZE, CB_SETCURSEL, 0, 0);
 	SendDlgItemMessage(ahWndChat, IDC_COMBO_GAME_TYPE, CB_SETCURSEL, 0, 0);
 }
