@@ -110,6 +110,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | SCORE-4 | When an empty cell spreads, only the 8 cells next to the one you clicked can pay. A neighbour pays nothing if the spread reached it before its own turn. | Score.cpp:26-30, Minefield.cpp:349-360 | Run |
 | SCORE-5 | Tournament points are cut towards zero. With 1.5: 1, 3, 4, 6, 7, 9, 10, 12 for numbers 1 to 8. With 0.5: 0, 1, 1, 2, 2, 3, 3, 4. The cut is made on the running total of one click, not on each cell. | Score.cpp:49, 55 | Run |
 | SCORE-6 | 3BV pays the true 3BV. Opening the whole board pays exactly the board's 3BV, times the multiplier. | Score.cpp, getPointsFromRevealing | Run (v29) |
+| SCORE-11 † | The point for each 3BV is only paid in 3BV games. Opening an empty area pays nothing for its empty cells in Death match and Tournament. | Score.cpp, getPointsFromRevealing | Run (v29) |
 | SCORE-7 † | In 3BV the multiplier is cut to a whole number, so 1.5 pays 1 and 0.5 pays nothing. | GameControllerServer.cpp:347 | Run (new) |
 | SCORE-8 † | The multiplier box takes any 3 characters, so a negative works: -1 in Tournament charges you for opening numbers. Text that is not a number counts as 0. The other boxes take digits only, and an empty box counts as 0. | Script1.rc:131, GameControllerServer.cpp:337-347 | Run (new) for -1, Read for the rest |
 | SCORE-9 † | The settings are read once, when the host presses "Start game". | GameControllerServer.cpp:337-347 | Read |
