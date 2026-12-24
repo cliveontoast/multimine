@@ -1,18 +1,39 @@
 #!/bin/bash
 # Puts Multimine on Azure's Free (F1) plan, or updates it. Run it in Azure Cloud Shell:
 #   unzip -o multimine-online.zip -d multimine && bash multimine/setup-azure.sh
+# Run again, it updates the site that is there. To name the site to overwrite:
+#   bash multimine/setup-azure.sh multimine-xxxxxx
 # F1 stops when its daily allowance is used up. It cannot charge.
 set -euo pipefail
 cd "$(dirname "$0")"
 GROUP=multimine
-REGION="${1:-australiaeast}"
+REGION=australiaeast
+WANTED=""
+for given in "$@"; do
+  given="${given#http*://}"
+  given="${given%%.*}"
+  case "$given" in
+    multimine-*) WANTED="${given%%/*}" ;;
+    *[!a-z0-9]* | "") echo "STOPPED: \"$given\" is not a site name like multimine-xxxxxx, or a region. Nothing was changed."; exit 1 ;;
+    *) REGION="$given" ;;
+  esac
+done
 
 echo "Using this Azure subscription:"
 az account show --query name --output tsv
 
-NAME=""
+if [ -n "$WANTED" ]; then
+  SITES=$(az webapp list --resource-group $GROUP --query "[].name" --output tsv 2>/dev/null || true)
+  if ! grep -qxF -- "$WANTED" <<< "$SITES"; then
+    echo "STOPPED: there is no $WANTED in the \"$GROUP\" group. Nothing was changed. The sites there are:"
+    echo "${SITES:-(none)}"
+    exit 1
+  fi
+fi
+
+NAME="$WANTED"
 if [ "$(az group exists --name $GROUP)" = "true" ]; then
-  NAME=$(az webapp list --resource-group $GROUP --query "[0].name" --output tsv)
+  [ -n "$NAME" ] || NAME=$(az webapp list --resource-group $GROUP --query "[0].name" --output tsv)
 else
   az group create --name $GROUP --location "$REGION" --output none
 fi
@@ -42,7 +63,7 @@ if [ -z "$NAME" ]; then
     --settings "MULTIMINE_PASSWORD=$(letters 12)" SCM_DO_BUILD_DURING_DEPLOYMENT=false
 fi
 
-echo "Sending the game..."
+echo "Sending the game to $NAME..."
 rm -f /tmp/multimine-site.zip
 zip -qr /tmp/multimine-site.zip server.mjs package.json public
 az webapp deploy --name "$NAME" --resource-group $GROUP --src-path /tmp/multimine-site.zip --type zip --output none
