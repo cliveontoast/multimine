@@ -1,5 +1,6 @@
 import type { SeenCell } from "../rules/view.ts";
 import type { Player } from "../program/player.ts";
+import { readBmp, type Picture } from "./bmp.ts";
 import { CELL, digits, layout, type Layout } from "./layout.ts";
 import type { Smiley } from "./smiley.ts";
 
@@ -31,19 +32,18 @@ const NAMES = [
 /** Loads the pictures and swaps their marker colours. */
 export class Pictures {
   private made = new Map<string, HTMLCanvasElement>();
-  private constructor(private images: Map<string, HTMLImageElement>) {}
+  private constructor(private pictures: Map<string, Picture>) {}
 
   static async load(folder: string): Promise<Pictures> {
-    const images = new Map<string, HTMLImageElement>();
+    const pictures = new Map<string, Picture>();
     await Promise.all(
       NAMES.map(async (name) => {
-        const image = new Image();
-        image.src = `${folder}/${name}.bmp`;
-        await image.decode();
-        images.set(name, image);
+        const answer = await fetch(`${folder}/${name}.bmp`);
+        if (!answer.ok) throw new Error(`Could not load ${name}.bmp`);
+        pictures.set(name, readBmp(await answer.arrayBuffer()));
       }),
     );
-    return new Pictures(images);
+    return new Pictures(pictures);
   }
 
   /** `swap` gives the new colour of a pixel, or null for see-through. */
@@ -51,20 +51,17 @@ export class Pictures {
     const key = `${name} ${colour}`;
     let canvas = this.made.get(key);
     if (canvas) return canvas;
-    const image = this.images.get(name)!;
+    const { width, height, pixels } = this.pictures.get(name)!;
     canvas = document.createElement("canvas");
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
-    const g = canvas.getContext("2d")!;
-    g.drawImage(image, 0, 0);
-    const data = g.getImageData(0, 0, canvas.width, canvas.height);
-    const d = data.data;
+    canvas.width = width;
+    canvas.height = height;
+    const d = pixels.slice();
     for (let i = 0; i < d.length; i += 4) {
       const to = swap([d[i]!, d[i + 1]!, d[i + 2]!], colour);
       if (to) [d[i], d[i + 1], d[i + 2]] = to;
       else d[i + 3] = 0;
     }
-    g.putImageData(data, 0, 0);
+    canvas.getContext("2d")!.putImageData(new ImageData(d, width, height), 0, 0);
     this.made.set(key, canvas);
     return canvas;
   }
