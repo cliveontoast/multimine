@@ -137,7 +137,8 @@ bool GameController::beginNewGame(int x, int y, int bombs, int seed, int _gameTy
 	if(mf->populate(seed, bombs) != ARRAY_POPULATED){
 		return false;
 	}
-	for(int i=0;i<maxPlayers;i++){
+	// players are numbered 1 to maxPlayers. 0 is this computer's own player
+	for(int i=0;i<=maxPlayers;i++){
 		players[i].score = 0;
 		players[i].flags = 0;
 	}

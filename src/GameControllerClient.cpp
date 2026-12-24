@@ -20,10 +20,8 @@ GameController(_hWnd){
 	gui->addTopbar();
 
 	gui->addMinefield(mf);
-	beginNewGame(10, 10, 20, GetTickCount(), DEATHMATCH);
-	
-	
 	setMaxPlayers(1);
+	beginNewGame(10, 10, 20, GetTickCount(), DEATHMATCH);
 	
 	*currentPlayer = 0;
 	realPlayer = 0;
@@ -493,7 +491,7 @@ void GameControllerClient::GameOn(){
 	gui->mfgui->drawCells();
 	players[0].score = 0;
 	gui->redrawDigitalDisplayGUI(players[0].ddgui);
-	for(int i=1;i<maxPlayers;i++){
+	for(int i=1;i<=maxPlayers;i++){
 		if(players[i].playerNo == i){
 			players[i].score = 0;
 			if(players[i].ddgui != NULL)
