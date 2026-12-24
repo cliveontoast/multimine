@@ -194,6 +194,7 @@ void GameController::variableChange(int variable, int value){}
 void GameController::addPlayer(COLORREF colour, char* name, short playerNo){
 	players[playerNo].colour->SetFromCOLORREF(colour);
 	memcpy(players[playerNo].name, name, NAME_MAX);
+	players[playerNo].name[NAME_MAX-1] = '\0'; // it may have come from another computer
 	players[playerNo].playerNo = playerNo;
 	players[playerNo].flags = 0;
 	players[playerNo].score = 0;
@@ -210,6 +211,7 @@ void GameController::PlayerHasLeft(int player){
 
 void GameController::changePlayerName(int player, char* name){
 	memcpy(players[player].name, name, NAME_MAX);
+	players[player].name[NAME_MAX-1] = '\0';
 }
 
 void GameController::changePlayerColour(int player, COLORREF colour){
@@ -254,8 +256,8 @@ void GameController::colourRandomizer(COLORREF* rgb){
 	*rgb = RGB(rand() % 256, rand() % 256, rand() % 256);
 }
 
-void GameController::incommingChatMessage(int player, int length, char* text){
-	char* full_text = new char[NAME_MAX+length+2];
+void GameController::incommingChatMessage(int player, char* text){
+	char* full_text = new char[2+NAME_MAX+2+strlen(text)+1]; // new line, name, ": ", text, end
 	
 	strcpy(full_text, "\r\n");
 	if(player != 0)
