@@ -2,7 +2,8 @@ import type { Change } from "../rules/view.ts";
 
 /**
  * Message numbers from network-protocol.md. Bodies travel as plain objects, not v27 bytes.
- * Players never get the seed or the mines, so v27's board check (19, 20) is not needed (BUG-26).
+ * The host's answers decide everything, so v27's board check (19, 20) is not needed (BUG-26).
+ * Players get the seed only in a full-trust game.
  */
 export const T = {
   Refused: 0,
@@ -41,6 +42,8 @@ export const Control = {
   multiplier: 1034,
   flagPoints: 1035,
   endPenalty: 1036,
+  /** New: v27 had no such setting. */
+  trust: 1037,
 } as const;
 
 /** The settings that are typed in boxes. They are kept as text, as in the original windows. */
@@ -69,6 +72,7 @@ export interface Details {
   port: number;
   preset: number;
   mode: number;
+  trust: number;
   boxes: Boxes;
   noGameOn: boolean;
 }
@@ -80,8 +84,9 @@ export type ToPlayer =
   | ({ type: 4 | 5 | 6 } & NumberedIdentity)
   | { type: 9; player: number; name: string }
   | { type: 10; player: number; colour: number }
-  | ({ type: 12 } & Change)
-  | { type: 13; width: number; height: number }
+  /** `answered` is the number of the receiver's own click that this answers, or 0. */
+  | ({ type: 12; answered: number } & Change)
+  | { type: 13; width: number; height: number; board: { mines: number; seed: number } | null }
   | { type: 14 }
   | { type: 15 }
   | { type: 18; player: number }
@@ -93,7 +98,7 @@ export type ToServer =
   | ({ type: 2; serverNumber: number; version: number } & Identity)
   | { type: 7; name: string }
   | { type: 8; colour: number }
-  | { type: 11; action: number; x: number; y: number }
+  | { type: 11; id: number; action: number; x: number; y: number }
   | { type: 21; text: string }
   | { type: 25 };
 
@@ -115,7 +120,7 @@ export function readToServer(raw: unknown): ToServer | null {
     case T.ChangeColour:
       return int(m.colour) ? { type: 8, colour: m.colour & 0xffffff } : null;
     case T.Click:
-      return int(m.action) && int(m.x) && int(m.y) ? { type: 11, action: m.action, x: m.x, y: m.y } : null;
+      return int(m.id) && int(m.action) && int(m.x) && int(m.y) ? { type: 11, id: m.id, action: m.action, x: m.x, y: m.y } : null;
     case T.Chat:
       return text(m.text) ? { type: 21, text: cleanChat(m.text) } : null;
     case T.AskDetails:
@@ -150,12 +155,15 @@ export function readToPlayer(raw: unknown, playerLimit: number): ToPlayer | null
       return ok(player(m.player) && int(m.colour));
     case T.Clicked:
       return ok(
-        player(m.player) && ["closed", "flagged", "open"].includes(m.state) && ints(m.cells) && ints(m.numbers) &&
+        int(m.answered) && player(m.player) && ["closed", "flagged", "open"].includes(m.state) && ints(m.cells) && ints(m.numbers) &&
           m.numbers.length === (m.state === "open" ? m.cells.length : 0) && m.numbers.every((n) => n >= 0 && n <= 9) &&
           Array.isArray(m.totals) && m.totals.every((t: unknown) => ints(t) && t.length === 2 && player(t[0])),
       );
     case T.NewGame:
-      return ok([m.width, m.height].every((v) => int(v) && v >= 1 && v <= 999));
+      return ok(
+        [m.width, m.height].every((v) => int(v) && v >= 1 && v <= 999) &&
+          (m.board === null || (int(m.board?.seed) && int(m.board.mines) && m.board.mines >= 0 && m.board.mines < m.width * m.height)),
+      );
     case T.Left:
       return ok(player(m.player));
     case T.Chatted:
@@ -164,7 +172,7 @@ export function readToPlayer(raw: unknown, playerLimit: number): ToPlayer | null
       return ok(int(m.control) && (int(m.value) || text(m.value)));
     case T.Details:
       return ok(
-        text(m.serverName) && int(m.port) && int(m.preset) && int(m.mode) && typeof m.noGameOn === "boolean" &&
+        text(m.serverName) && int(m.port) && int(m.preset) && int(m.mode) && int(m.trust) && typeof m.noGameOn === "boolean" &&
           typeof m.boxes === "object" && m.boxes !== null && BOXES.every((b) => text(m.boxes[b])),
       );
     default:

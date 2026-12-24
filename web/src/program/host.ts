@@ -6,7 +6,7 @@ import {
   Control, T, cleanName, readToServer,
   type Box, type Boxes, type Identity, type ToPlayer, type ToServer,
 } from "./messages.ts";
-import { MESSAGES, OLDEST_VERSION, PRESETS, START_DELAY, VERSION } from "./texts.ts";
+import { MESSAGES, OLDEST_VERSION, PRESETS, START_DELAY, TRUSTS, Trust, VERSION } from "./texts.ts";
 import type { Connection, Listener, Transport } from "./transport.ts";
 
 export interface HostHooks {
@@ -40,6 +40,7 @@ export class Host {
 
   preset = 0;
   mode = 0;
+  trust: number = Trust.Zero;
   boxes: Boxes = { ...START_BOXES };
   scoresLocked = true;
 
@@ -52,6 +53,8 @@ export class Host {
   /** The last game, or the one about to start. */
   private game: Game | null = null;
   private gameOn = false;
+  /** Whether players get the board of this game. */
+  private boardShared = false;
   private cancelStart: (() => void) | null = null;
 
   constructor(private transport: Transport, private hooks: HostHooks, private clock: Clock = realClock, private seed = randomSeed) {}
@@ -98,6 +101,7 @@ export class Host {
     this.game = null;
     this.preset = 0;
     this.mode = 0;
+    this.trust = Trust.Zero;
     this.boxes = { ...START_BOXES };
     this.scoresLocked = false;
     this.hooks.changed();
@@ -134,6 +138,13 @@ export class Host {
     this.mode = mode;
     this.scoresLocked = mode === 0;
     this.tellSetting(Control.mode, mode);
+    this.hooks.changed();
+  }
+
+  pickTrust(trust: number): void {
+    if (this.settingsLocked || !TRUSTS[trust]) return;
+    this.trust = trust;
+    this.tellSetting(Control.trust, trust);
     this.hooks.changed();
   }
 
@@ -175,14 +186,15 @@ export class Host {
       return;
     }
     this.game = new Game(board, this.mode, scores, this.limit);
+    this.boardShared = this.trust === Trust.Full;
     this.cancelStart = this.clock.after(START_DELAY, () => this.beginGame());
     for (const n of this.players) this.getReady(n);
     this.hooks.changed();
   }
 
   private getReady(n: number): void {
-    const { width, height } = this.game!.board;
-    this.tell(n, { type: 13, width, height });
+    const { width, height, mines, seed } = this.game!.board;
+    this.tell(n, { type: 13, width, height, board: this.boardShared ? { mines, seed } : null });
   }
 
   private beginGame(): void {
@@ -262,7 +274,7 @@ export class Host {
         this.tell(n, { type: 6, colour: s.colour, name: s.name, player: other });
       }
     if (this.cancelStart !== null) this.getReady(n); // in time for this game
-    else if (this.gameOn) this.tell(n, { type: 12, ...onlyTotals(this.players.map((p) => [p, this.game!.totals[p]!])) });
+    else if (this.gameOn) this.tell(n, { type: 12, answered: 0, ...onlyTotals(this.players.map((p) => [p, this.game!.totals[p]!])) });
     this.hooks.changed();
     return n;
   }
@@ -292,6 +304,7 @@ export class Host {
           port: number(this.port),
           preset: this.preset,
           mode: this.mode,
+          trust: this.trust,
           boxes: { ...this.boxes },
           noGameOn: !this.gameOn || seat.playing,
         });
@@ -304,10 +317,11 @@ export class Host {
     if (m.action !== Action.Open && m.action !== Action.Chord && m.action !== Action.Flag) return;
     if (!this.gameOn || !this.seats.get(n)!.playing) return;
     const outcome = this.game!.click(n, m.action, m.x, m.y);
-    if (!outcome) return;
+    if (!outcome) return this.tell(n, { type: 12, answered: m.id, ...onlyTotals([]) });
     const change = toChange(outcome);
     // Someone waiting for the next game sees the scores, but not a board they don't have.
-    for (const [player, seat] of this.seats) this.tell(player, { type: 12, ...(seat.playing ? change : onlyTotals(change.totals)) });
+    for (const [player, seat] of this.seats)
+      this.tell(player, { type: 12, answered: player === n ? m.id : 0, ...(seat.playing ? change : onlyTotals(change.totals)) });
     if (this.game!.over) this.gameEnded();
   }
 
