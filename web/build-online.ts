@@ -16,7 +16,9 @@ export async function buildOnline(): Promise<string> {
   const manifest = { name: "multimine-online", private: true, type: "module", scripts: { start: "node server.mjs" }, engines: { node: ">=20" } };
   await writeFile(`${out}/package.json`, JSON.stringify(manifest, null, 2));
   // Cloud Shell needs Unix line endings.
-  await writeFile(`${out}/setup-azure.sh`, (await Bun.file(here("./setup-azure.sh")).text()).replaceAll("\r\n", "\n"));
+  for (const script of ["setup-azure.sh", "remove-azure.sh"]) {
+    await writeFile(`${out}/${script}`, (await Bun.file(here(`./${script}`)).text()).replaceAll("\r\n", "\n"));
+  }
   return out;
 }
 
