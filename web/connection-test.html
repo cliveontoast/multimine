@@ -22,7 +22,7 @@
 </style>
 </head>
 <body>
-<h1>Multimine connection test</h1>
+<h1>Multimine connection test, page 3</h1>
 <p>This checks whether two computers can connect straight to each other, the way the browser game will. Open this page on both, on <strong>different networks</strong>, and swap two codes by chat or email.</p>
 
 <div id="setup">
@@ -64,6 +64,7 @@
 <script>
 "use strict";
 const STUN = "stun:stun.cloudflare.com:3478";
+const PAGE = 3; // goes up with each change, because both sides must use the same page
 const GATHER_MS = 10000; // stop waiting for addresses after this
 const CONNECT_MS = 90000; // the first computer gives up after this
 const RETRY_MS = 4000; // offer the browser the other side's addresses again this often
@@ -82,6 +83,8 @@ const note = (text) => history.push(`${text} ${Math.round((performance.now() - s
 let run = 0; // goes up on "Start again", so that old answers are ignored
 let otherPlace = "unknown";
 let ours = [];
+let heard = {}; // for each kind of address, what was sent and what arrived
+let watcher = 0;
 let others = [];
 
 function status(text, kind = "") {
@@ -142,10 +145,35 @@ function open() {
   channel.onopen = () => { if (pc === mine) measure(mine, channel); };
   pc.onconnectionstatechange = () => {
     if (pc !== mine || finished) return;
+    // Chromium says "failed" after 15 seconds, but starts again when it is given more addresses.
     note(pc.connectionState);
-    if (pc.connectionState === "failed" && first) failed();
   };
+  clearInterval(watcher);
+  watcher = setInterval(() => void listen(mine), 1000);
   return pc;
+}
+
+/** Keeps the highest counts seen, because browsers forget addresses that failed. */
+async function listen(connection) {
+  let stats;
+  try { stats = await connection.getStats(); } catch { return; }
+  if (pc !== connection) return;
+  const now = {};
+  for (const s of stats.values()) {
+    if (s.type !== "candidate-pair") continue;
+    const [local, remote] = [stats.get(s.localCandidateId), stats.get(s.remoteCandidateId)];
+    const f = family(remote?.address ?? remote?.ip) || family(local?.address ?? local?.ip) || "hidden";
+    const n = (now[f] ??= { sent: 0, answers: 0, theirs: 0, unexpected: 0 });
+    n.sent += s.requestsSent ?? NaN; // Firefox doesn't count these
+    n.answers += s.responsesReceived ?? 0;
+    n.theirs += s.requestsReceived ?? NaN;
+    // An address nobody told us about means that something arrived from it.
+    if (remote?.candidateType === "prflx") n.unexpected++;
+  }
+  for (const [f, n] of Object.entries(now)) {
+    const h = (heard[f] ??= { sent: 0, answers: 0, theirs: 0, unexpected: 0 });
+    for (const k in n) h[k] = Math.max(h[k], n[k]); // stays NaN once unknown
+  }
 }
 
 /**
@@ -186,7 +214,7 @@ async function makeCode(title) {
   if (now !== run) return false;
   const { type, sdp } = pc.localDescription;
   ours = kinds(sdp);
-  $("code").value = await encode({ type, sdp, place: $("place").value });
+  $("code").value = await encode({ page: PAGE, type, sdp, place: $("place").value });
   $("oursTitle").textContent = title;
   show("ours");
   return true;
@@ -225,6 +253,8 @@ $("use").onclick = async () => {
   if (!code) return status("That isn't a whole code. Copy all of it, from MM1. to the last full stop.", "bad");
   if (code.type !== wanted)
     return status(first ? "That is a first code. Paste the one they made after using yours." : "That is a reply code. Ask for the one made with button 1.", "bad");
+  if (code.page !== PAGE)
+    return status("That code was made by a different version of this page. Open the same version on both, then press Start again on both.", "bad");
   $("use").disabled = true;
   note("pasted");
   let connect;
@@ -238,7 +268,7 @@ $("use").onclick = async () => {
   others = kinds(code.sdp);
   if (first) {
     connect();
-    status("Connecting. This can take a minute. Keep this page open on both computers.");
+    status("Connecting. This can take up to 90 seconds. Keep this page open on both computers.");
     timer = setTimeout(failed, CONNECT_MS);
     return;
   }
@@ -312,6 +342,8 @@ async function measure(connection, channel) {
   ]);
 }
 
+const count = (n) => (Number.isNaN(n) ? "not counted" : n);
+
 function failed() {
   if (finished) return;
   finish("Could not connect. Press Start again on both computers to try once more.", "bad", ["Result: could not connect"]);
@@ -322,18 +354,20 @@ function finish(message, kind, lines) {
   finished = true;
   clearTimeout(timer);
   clearInterval(retry);
+  clearInterval(watcher);
   show("giveUp", false);
   show("theirs", false);
   show("ours", false);
   status(message, kind);
   const list = (found) => found.join(", ") || "nothing";
   $("result").value = [
-    "Multimine connection test",
+    `Multimine connection test, page ${PAGE}`,
     `When: ${new Date().toLocaleString()}`,
     `This computer: ${$("place").value}`,
     `Other computer: ${otherPlace}`,
     ...lines,
     `Button pressed here: ${first ? 1 : 2}`,
+    ...Object.entries(heard).map(([f, n]) => `${f}: sent ${count(n.sent)}, answers ${n.answers}, received ${count(n.theirs)}, new addresses ${n.unexpected}`),
     `Steps: ${history.join(", ")}`,
     `Found here: ${list(ours)}`,
     `Found there: ${list(others)}`,
@@ -369,7 +403,9 @@ $("again").onclick = () => {
   ours = [];
   others = [];
   history = [];
+  heard = {};
   clearInterval(retry);
+  clearInterval(watcher);
   $("paste").value = $("code").value = $("result").value = "";
   $("use").disabled = false;
   for (const id of ["theirs", "ours", "done", "status", "giveUp", "again"]) show(id, false);
