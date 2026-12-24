@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readBmp } from "../src/ui/bmp.ts";
 import { cellAt, digits, layout } from "../src/ui/layout.ts";
 import { LuigiKeys } from "../src/ui/luigi-keys.ts";
 import { translate, type MouseFacts } from "../src/ui/mouse.ts";
@@ -73,6 +74,24 @@ test("the smiley", () => {
   expect(run("scaredChord", { kind: "chordUp", leftHeld: false, rightHeld: true })).toBe("smile");
   expect(run("scaredChord", { kind: "chordUp", leftHeld: true, rightHeld: false })).toBe("scared");
   expect(run("shades", down(true), up, move(true))).toBe("shades");
+});
+
+test("the pictures have the exact marker colours that are swapped", async () => {
+  const seen = async (name: string) => {
+    const p = readBmp(await Bun.file(new URL(`../public/pictures/${name}.bmp`, import.meta.url)).arrayBuffer());
+    const colours = new Set<string>();
+    for (let i = 0; i < p.pixels.length; i += 4) colours.add(p.pixels.slice(i, i + 3).join());
+    return { size: [p.width, p.height], colours };
+  };
+  for (const n of ["one", "two", "three", "four", "five", "six", "seven", "eight"]) {
+    const { size, colours } = await seen(`cell_${n}`);
+    expect(size[1]).toBe(10);
+    expect(colours.has("0,255,0")).toBe(true); // green becomes see-through, so the opener's tint shows
+    expect(colours.size).toBe(2);
+  }
+  expect([...(await seen("cell_flagged")).colours].sort()).toEqual(["0,0,0", "0,255,0", "255,0,0"]);
+  expect((await seen("one")).size).toEqual([13, 23]);
+  expect((await seen("smile")).size).toEqual([17, 17]);
 });
 
 test("luigi", () => {
