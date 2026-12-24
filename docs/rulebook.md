@@ -77,7 +77,7 @@ Several players share one minefield over the network and all click at the same t
 | Opens an empty cell, and the spread reaches the flags | Both stay | Nothing for the flagged cells | Nothing |
 | Then left clicks the flagged empty cell | Goes | 0, because everything around it is open or flagged | 30 |
 | Then left clicks the flagged number, a 3 | Goes | 3 (in 3BV 0, because that area was already paid) | 30 |
-| Left clicks the flagged empty cell first, before anything is open | Goes, and the area opens | The usual spread points | Nothing, which is BUG-1 |
+| Left clicks the flagged empty cell first, before anything is open | Goes, and the area opens | The usual spread points | 30 |
 
 So in v27 an opponent's flag is only opened by clicking that cell directly. **New versions change this: see NEW-1 in section 12.** Flags also stop the spread: a full column of flags kept everything behind it closed. The 30 is the Death match value, and the default in the other modes. The check is [flag-spread-check.cpp](multimine-v27/flag-spread-check.cpp).
 
@@ -189,7 +189,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 
 | Id | What v27 does | Where | Sure | Suggested for a remake |
 |---|---|---|---|---|
-| BUG-1 | If your wrong flag is on an **empty** cell and another player opens it, you normally lose nothing. The spread overwrites who the flagger was. | Cell.cpp:68 | Run | Always take the penalty. |
 | BUG-3 | If you flag, unflag and flag again before the server answers, your screen shows no flag while others see one. | Cell.cpp:23-50 | Run | The server's answer wins. |
 | BUG-4 | If you chord just as another player removes a flag, your screen opens cells that stay closed for everyone else. The same happens if your spread runs just as another player places a flag in that area: your screen shows the cell open, while everyone else sees the flag. | Minefield.cpp:255, Cell.cpp:56 | Run, Run (new) | The server's answer wins. |
 | BUG-5 | A player who joins during a game is told to wait, but their clicks count on the real board while they see a different one. | GameControllerClient.cpp:280 | Read | They wait for the next game. |

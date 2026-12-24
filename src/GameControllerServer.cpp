@@ -154,27 +154,31 @@ void GameControllerServer::comboGameTypeChange(int selectedGameType)
 void GameControllerServer::mouseEventMinefield(int player, Point* p,  GUI::Mouse_Action mouse_action, int button_state){
 	
 	if(!endGame && 0 <= p->X && p->X < mf->getSizeX() && 0 <= p->Y && p->Y < mf->getSizeY()){
-		Score::scoreSheet score;
-		memset(&score, 0, sizeof(score));
-		score.current_player = player;
+		Score::scoreSheet score(player);
 		Minefield::mfReturnMessage ret = mf->mouseEvent(player, p, mouse_action, button_state, &score);
 
-		// the flag belonged to someone who has left the game. player 0 is nobody on the server
-		if(score.previous_player == -1)
-			score.previous_player = 0;
+		players[player].score += score.cp_score;
 
-		players[score.current_player].score += score.cp_score;
-		players[score.previous_player].score += score.pp_score;
-		score.cp_score = players[score.current_player].score;
-		score.pp_score = players[score.previous_player].score;
-		
 		if(ret != Minefield::mfrm_nothing){
 			Network::mmpMSG_server_broadcast_minefield_click msg;
 			msg.click.p.X = p->X;
 			msg.click.p.Y = p->Y;
 			msg.click.ma = mouse_action;
-			msg.score = score;
+			msg.player = player;
+			msg.score = players[player].score;
 			net->broadcastMessage(Network::mmp_server_broadcast_minefield_click, &msg);//send the message to the multi-mine server
+		}
+
+		for(unsigned int f=0;f<score.wrongFlagOwners.size();f++){
+			int owner = score.wrongFlagOwners[f];
+			if(owner < 1) // the owner has left the game
+				continue;
+			players[owner].score += Score::getWrongFlagPenalty(gameType);
+
+			Network::mmpMSG_server_broadcast_player_change_score msg;
+			msg.player = owner;
+			msg.score = players[owner].score;
+			net->broadcastMessage(Network::mmp_server_broadcast_player_change_score, &msg);
 		}
 
 		//bool finished = false;
@@ -183,14 +187,13 @@ void GameControllerServer::mouseEventMinefield(int player, Point* p,  GUI::Mouse
 			CARGameOff();
 						
 			Network::mmpMSG_server_broadcast_player_change_score msg;
-			memset(&msg.score, 0, sizeof(score));
 			for(int i=0;i<maxPlayers;i++){
 				if(net->myConnections[i]->n != NULL){
-					msg.score.current_player = i+1;
-					msg.score.cp_score = 0;
-					mf->getEndScoreForPlayer(&msg.score);
-					players[msg.score.current_player].score += msg.score.cp_score;
-					msg.score.cp_score = players[msg.score.current_player].score;
+					Score::scoreSheet endScore(i+1);
+					mf->getEndScoreForPlayer(&endScore);
+					players[i+1].score += endScore.cp_score;
+					msg.player = i+1;
+					msg.score = players[i+1].score;
 					net->broadcastMessage(Network::mmp_server_broadcast_player_change_score, &msg);
 				}
 			}	

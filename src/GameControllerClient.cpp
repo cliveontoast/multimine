@@ -344,25 +344,12 @@ void GameControllerClient::mouseEventMinefield(int player, Point* p,  GUI::Mouse
 	}
 }
 
-void GameControllerClient::updatePlayerScore(Score::scoreSheet score){
-
-	int temp_player;
-	if(score.current_player == players[0].playerNo)
-		temp_player = 0;
-	else
-		temp_player = score.current_player;
-	players[temp_player].score = score.cp_score;
-	gui->redrawDigitalDisplayGUI(players[temp_player].ddgui);
-
-
-	if(score.previous_player == players[0].playerNo)
-		temp_player = 0;
-	else
-		temp_player = score.previous_player;
-	if(players[temp_player].score != score.pp_score && score.previous_player != 0){
-		players[temp_player].score = score.pp_score;
-		gui->redrawDigitalDisplayGUI(players[temp_player].ddgui);
-	}
+void GameControllerClient::updatePlayerScore(int player, int score){
+	if(player == players[0].playerNo)
+		player = 0;
+	players[player].score = score;
+	if(players[player].ddgui != NULL)
+		gui->redrawDigitalDisplayGUI(players[player].ddgui);
 }
 
 void GameControllerClient::mouseEventSmilie(bool mouseInSmilie, GUI::Mouse_Action mouse_action, int button_state){

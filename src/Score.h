@@ -4,11 +4,15 @@
 class Score {
 public:
 
-	typedef struct scoreSheet {
+	struct scoreSheet {
 		int current_player;
 		int cp_score;
-		int previous_player;
-		int pp_score;
+		vector<int> wrongFlagOwners;	/**< whose wrong flags have been opened. listed once for each flag */
+
+		scoreSheet(int player=0){
+			current_player = player;
+			cp_score = 0;
+		}
 	};
 
 	static void getPointsFromRevealing(Minefield* mf, int howToScore, Point* point, 
@@ -18,6 +22,9 @@ public:
 		bool flagged, scoreSheet* score);
 
 	static void getPointsFromBadFlagging(int howToScore, scoreSheet* score);
+
+	/** What the owner of a wrong flag loses when another player opens that cell */
+	static int getWrongFlagPenalty(int howToScore);
 
 	static int PreviousPlayerIncorrectlyFlaggedCellDeduction;
 	static int RevealedBombCell;

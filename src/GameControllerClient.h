@@ -107,8 +107,6 @@ public:
 
 	void oneSecondHasPassed();
 
-	void updatePlayerScore(Score::scoreSheet score);
-
 	void unableToDisplayMinefield();
 
 	void writePlayerSettings();

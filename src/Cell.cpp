@@ -65,7 +65,8 @@ bool Cell::reveal(int _player, int* _neighbourBombs, bool revealing_Surroundings
 	pState = cState;
 	cState = revealed;
 	DBlock::depressed = true;
-	score->previous_player = player;
+	if(pState == flagged && !isBomb)
+		score->wrongFlagOwners.push_back(player);
 	player = _player;
 	*_neighbourBombs = neighbourBombs;
 	return true;

@@ -163,11 +163,13 @@ public:
 
 	typedef struct mmpMSG_server_broadcast_minefield_click {
 		mmpMSG_client_minefield_click click;
-		Score::scoreSheet score;
+		int player;
+		int score;	// the player's new total
 	};
 
 	typedef struct mmpMSG_server_broadcast_player_change_score {
-		Score::scoreSheet score;
+		int player;
+		int score;	// the player's new total
 	};
 
 	typedef struct mmpMSG_chat_message {
