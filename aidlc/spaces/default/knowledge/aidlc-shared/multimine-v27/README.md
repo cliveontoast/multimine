@@ -39,4 +39,4 @@ The specification and the Python version have the same author, Claude, who had a
 
 ## Earlier checks
 
-The rule check on the branch `claude/project-thread-4ofsry` was run again on 24 December 2026 and gave exactly its expected output. [extra-checks.cpp](extra-checks.cpp) holds eight more small cases, run by putting it in place of that check's `main.cpp`. Its `FlaggedCell` line proves nothing, because that test game ended before the flag was placed.
+The rule check on the branch `claude/project-thread-4ofsry` was run again on 24 December 2026 and gave exactly its expected output. [extra-checks.cpp](extra-checks.cpp) holds eight more small cases, run by putting it in place of that check's `main.cpp`. Its `FlaggedCell` line proves nothing, because that test game ended before the flag was placed. [flag-spread-check.cpp](flag-spread-check.cpp) is run the same way. It answers whether a spread opens other players' flags.
