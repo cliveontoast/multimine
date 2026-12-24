@@ -2,8 +2,8 @@
 #include "Digits.h"
 
 Point Digits::digitSize = Point(13,23);
-Color Digits::digitBright = Color.White;
-Color Digits::digitDark = Color.Gray;
+Color Digits::digitBright = Color::White;
+Color Digits::digitDark = Color::Gray;
 int Digits::dash = 10;
 int Digits::nothing = 11;
 

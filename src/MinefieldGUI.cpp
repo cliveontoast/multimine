@@ -20,12 +20,12 @@ MinefieldGUI::~MinefieldGUI(){
 
 }
 
-MinefieldGUI::mfChange(){
+void MinefieldGUI::mfChange(){
 	fieldSize_plusBorder->X = border*2+mf->getSizeX() * (cellsBorderGUI->size->X);
 	fieldSize_plusBorder->Y = border*2+mf->getSizeY() * (cellsBorderGUI->size->Y);
 }
 
-MinefieldGUI::drawCells(){
+void MinefieldGUI::drawCells(){
 	drawBorder();
 	for(int i=0;i<mf->getSizeX();i++){
 		for(int j=0;j<mf->getSizeY();j++){
@@ -34,7 +34,7 @@ MinefieldGUI::drawCells(){
 	}
 }
 
-MinefieldGUI::drawCells(SLList* cells){
+void MinefieldGUI::drawCells(SLList* cells){
 	Point* current;
 	cells->CurrentPtr = cells->Head;
 	while(cells->Advance()){
@@ -44,7 +44,7 @@ MinefieldGUI::drawCells(SLList* cells){
 	
 }
 
-MinefieldGUI::drawCell(Point* cell){
+void MinefieldGUI::drawCell(Point* cell){
 	*cbg_pTop = *topLeft+Point(border +cell->X * cellsBorderGUI->size->X, border + cell->Y * cellsBorderGUI->size->Y);
 	cellsBorderGUI->dblock = mf->cells(cell);
 	Cell* c = mf->cells(cell);
@@ -59,7 +59,7 @@ MinefieldGUI::drawCell(Point* cell){
 			if(c->player != -1)
 				colour.SetValue(gui->gcc->players[c->player].colour->GetValue());
 			else
-				colour.SetValue(Color.Gray);
+				colour.SetValue(Color::Gray);
 			cgui->drawPicture(cgui->flag, &colour, cellsBorderGUI->topLeft);
 			break;
 		}
@@ -73,7 +73,7 @@ MinefieldGUI::drawCell(Point* cell){
 	}
 }
 
-MinefieldGUI::redrawCell(Point* cell){
+void MinefieldGUI::redrawCell(Point* cell){
 
 	*cbg_pTop = *topLeft+Point(border +cell->X * cellsBorderGUI->size->X, border + cell->Y * cellsBorderGUI->size->Y);
 	cellsBorderGUI->dblock = mf->cells(cell);
@@ -136,7 +136,7 @@ MinefieldGUI::redrawCell(Point* cell){
 }
 
 int MinefieldGUI::drawRevealed(DBlockGUI* cellgui, Cell* c){
-	SolidBrush* sbrush = new SolidBrush(Color.Transparent);
+	SolidBrush* sbrush = new SolidBrush(Color::Transparent);
 	if(c->player != -1){
 		Color* cPlayer = gui->gcc->players[c->player].colour;
 		Color together = Color(	gui->cBg->GetR() + (cPlayer->GetR() - gui->cBg->GetR()) / 6,

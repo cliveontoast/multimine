@@ -1,5 +1,5 @@
 //{{NO_DEPENDENCIES}}
-// Microsoft Developer Studio generated include file.
+// Microsoft Visual C++ generated include file.
 // Used by Script1.rc
 //
 #define IDB_BITMAP1                     101
@@ -61,6 +61,7 @@
 #define IDB_MINI_ME                     155
 #define IDD_LUIGI                       157
 #define IDB_LUIGI                       160
+#define IDD_CONTACT                     161
 #define IDC_NAME                        1001
 #define IDC_STATIC_NAME                 1002
 #define IDC_COLOUR                      1003
@@ -80,11 +81,17 @@
 #define IDC_EDIT_WIDTH                  1028
 #define IDC_COMBO_GAME_TYPE             1029
 #define IDC_LIST1                       1030
+#define IDC_EDIT_SCORE_REVEAL_MINE      1030
 #define IDC_EDIT_CHAT                   1031
 #define IDC_EDIT9                       1032
 #define IDC_EDIT_CHAT_HISTORY           1032
+#define IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY 1033
 #define IDC_SCROLLBAR2                  1034
+#define IDC_EDIT_SCORE_MULTIPLIER       1034
 #define IDC_EDIT_SERVER_LOCATION        1035
+#define IDC_EDIT_SCORE_FLAGGED_CELL     1035
+#define IDC_EDIT_HEIGHT6                1036
+#define IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY 1036
 #define IDC_EDIT_SERVER_PORT            1039
 #define ID_JOIN                         1041
 #define IDC_EDIT_PORT                   1042
@@ -95,6 +102,8 @@
 #define IDC_STATIC_GAME_ON              1052
 #define IDC_YES_LUIGI_CREATED_MULTIMINE 1053
 #define IDC_STATIC_VERSION              1054
+#define IDC_BUTTON2                     1055
+#define IDC_LABEL_MULTIPLIER_OR_3B      1056
 #define MENU_FILE_EXIT                  40001
 #define IDM_CLIENT_PLAYERSETTINGS       40002
 #define IDM_CLIENT_JOINSERVER           40003
@@ -110,14 +119,15 @@
 #define IDM_GAME_EXPERT                 40013
 #define IDM_GAME_CUSTOM                 40014
 #define IDM_GAME_EXIT                   40015
+#define IDM_HELP_CONTACT                40016
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        161
-#define _APS_NEXT_COMMAND_VALUE         40016
-#define _APS_NEXT_CONTROL_VALUE         1055
+#define _APS_NEXT_RESOURCE_VALUE        162
+#define _APS_NEXT_COMMAND_VALUE         40017
+#define _APS_NEXT_CONTROL_VALUE         1057
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

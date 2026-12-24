@@ -21,18 +21,18 @@ MMPSocket::MMPSocket(){
 	
 }
 
-MMPSocket::Attach(SOCKET s, sockaddr_in ad, int length){
+void MMPSocket::Attach(SOCKET s, sockaddr_in ad, int length){
 	memcpy(&sock, &s, sizeof(SOCKET));
 	memcpy(&address, &ad, sizeof(sockaddr_in));
 	memcpy(&socklen, &length, sizeof(int));
 }
 
-MMPSocket::Transfer(MMPSocket* new_socket){
+void MMPSocket::Transfer(MMPSocket* new_socket){
 	new_socket->Attach(sock, address, socklen);
 
 }
 
-MMPSocket::Detach(int SD_SEND__SD_RECEIVE__SD_BOTH){
+void MMPSocket::Detach(int SD_SEND__SD_RECEIVE__SD_BOTH){
 	shutdown(sock, SD_SEND__SD_RECEIVE__SD_BOTH);
 	if (n != NULL)
 		if(	WSAAsyncSelect(sock, n->gc->hWnd, 0, 0) == SOCKET_ERROR){
@@ -40,7 +40,7 @@ MMPSocket::Detach(int SD_SEND__SD_RECEIVE__SD_BOTH){
 		}
 }
 
-MMPSocket::registerSocket(){
+void MMPSocket::registerSocket(){
 	int windowsMessage;
 	if(n->isClient){
 		windowsMessage = CLIENT_MMPSOCKET_EVENT;
@@ -51,7 +51,7 @@ MMPSocket::registerSocket(){
 	registerSocket(windowsMessage, NULL);
 }
 
-MMPSocket::registerSocket(UINT _windowsMessage, long _eventFlags){
+void MMPSocket::registerSocket(UINT _windowsMessage, long _eventFlags){
 	if(_windowsMessage != NULL)
 		windowsMessage = _windowsMessage;
 	if(_eventFlags == NULL)
@@ -95,13 +95,13 @@ MMPSocket::~MMPSocket(){
 	
 }
 
-MMPSocket::Construct(Network* _n, int _player){
+void MMPSocket::Construct(Network* _n, int _player){
 	n = _n;
 	playerNo = _player;
 	memset(&currentMSG, 0, sizeof(currentMSG));
 }
 
-MMPSocket::Destruct(){
+void MMPSocket::Destruct(){
 	n = NULL;
 	playerNo = -1;
 
@@ -117,34 +117,72 @@ MMPSocket::Destruct(){
 
 }
 
-MMPSocket::Connect(char* ip, char* port){
+void MMPSocket::Connect(char* ip, char* port){
 	Connect(ip, atoi(port));
+	//Connect(ip,port);
 }
 	
-MMPSocket::Connect(char* ip, short port){
-
-	address.sin_family = AF_INET;
-	address.sin_port = htons(port);
-	
-	HOSTENT* pHostEnt;
-	if(pHostEnt = gethostbyname(ip)){
-		socklen = pHostEnt->h_length;
-		memcpy(&address.sin_addr, pHostEnt->h_addr_list[0], pHostEnt->h_length);
-	}
-	else {
-		constructErrorMessage(se_host_not_found, WSAGetLastError(), __FILE__, __LINE__, ip, 0);
-	}
-	
-
-	if(connect(sock, (sockaddr*)&address, sizeof(address) ) == SOCKET_ERROR){
-		if(WSAGetLastError() == WSAEWOULDBLOCK){
-			// normal
-		}
-		else {	// not normal
-			constructErrorMessage(se_cannot_connect_to_server, WSAGetLastError(), __FILE__, __LINE__, ip, port);
-		}
-	}
-
+void MMPSocket::Connect(char* ip, short port){
+      
+      address.sin_family = AF_INET;
+      address.sin_port = htons(port);
+      
+      //HOSTENT* pHostEnt;
+      //if(pHostEnt = gethostbyname(ip)){
+      //    socklen = pHostEnt->h_length;
+      //    memcpy(&address.sin_addr, pHostEnt->h_addr_list[0], pHostEnt->h_length);
+      //}
+      //else {
+      //    constructErrorMessage(se_host_not_found, WSAGetLastError(), __FILE__, __LINE__, ip, 0);
+      //}
+ 
+      Connect2(ip, port);
+ 
+      if(connect(sock, (sockaddr*)&address, sizeof(address) ) == SOCKET_ERROR){
+            if(WSAGetLastError() == WSAEWOULDBLOCK){
+                  // normal
+            }
+            else {      // not normal
+                  constructErrorMessage(se_cannot_connect_to_server, WSAGetLastError(), __FILE__, __LINE__, ip, port);
+            }
+      }
+}
+ 
+void MMPSocket::Connect2(char* ip, short port)
+{
+      char* portString = new char[6];
+      _itoa(port, portString, 10);
+      //--------------------------------
+      // Declare and initialize variables.
+      struct addrinfo aiHints;
+      struct addrinfo *aiList = NULL;
+      int retVal;
+ 
+      //--------------------------------
+      // Setup the hints address info structure
+      // which is passed to the getaddrinfo() function
+      memset(&aiHints, 0, sizeof(aiHints));
+      aiHints.ai_family = AF_INET;
+      aiHints.ai_socktype = SOCK_STREAM;
+      aiHints.ai_protocol = IPPROTO_TCP;
+ 
+      //--------------------------------
+      // Call getaddrinfo(). If the call succeeds,
+      // the aiList variable will hold a linked list
+      // of addrinfo structures containing response
+      // information about the host
+	if ((retVal = getaddrinfo(ip, portString, &aiHints, &aiList)) != 0) {
+		constructErrorMessage(se_host_not_found, WSAGetLastError(), __FILE__, __LINE__, ip, port);      
+      }
+      //memcpy(&(address.sin_addr.S_un.S_un_b.s_b1), &(aiList->ai_addr->sa_data)+2, 1); //sizeof(address.sin_addr.S_un.S_un_b));
+      address.sin_addr.S_un.S_un_b.s_b1 = aiList->ai_addr->sa_data[2];
+      address.sin_addr.S_un.S_un_b.s_b2 = aiList->ai_addr->sa_data[3];
+      address.sin_addr.S_un.S_un_b.s_b3 = aiList->ai_addr->sa_data[4];
+      address.sin_addr.S_un.S_un_b.s_b4 = aiList->ai_addr->sa_data[5];
+      socklen = 4;
+ 
+	  MessageBox(n->gc->hWndChat,"This client successfully connected to server (above). \n\rFor testing, load a new multimine and connect to the \n\rserver text on the title of this window.",ip, MB_OK | MB_ICONEXCLAMATION);
+      
 }
 
 void MMPSocket::queueMessage(Network::MMP head, void* data){
@@ -313,6 +351,17 @@ void MMPSocket::SendData(){
 				if(WSAGetLastError() == WSAEWOULDBLOCK){
 					// temperory error, wait and things will be fine
 				}
+				else if (WSAGetLastError() == WSAECONNRESET) {
+					constructErrorMessage(se_retry_creating_server_error, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL);
+					/*
+WSAECONNRESET (10054) Connection reset by peer. 
+
+Berkeley description: A connection was forcibly closed by a peer. This normally results from a loss of the connection on the remote socket due to a timeout or a reboot. 
+
+WinSock description: Same as Berkeley. On a datastream socket, the connection was reset. This reset could be generated locally by the network system when it detects a connection failure, or it might be received from the remote host (in TCP terms, the remote host sent a RST packet). This error is also possible on a datagram socket; for instance, this error could result if your application sends a UDP datagram to a host, which rejects it by responding with an ICMP Port Unreachable. 
+
+User suggestions: Some network systems have commands to report statistics. In this case, it might be possible to check the count of TCP RST packets received, or ICMP Port Unreachable packets. See other suggestions under WSAECONNABORTED.
+			*/	}
 				else {
 					constructErrorMessage(se_sending_data_error, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL);
 				/*	error has occured in sending data
@@ -403,8 +452,12 @@ void MMPSocket::constructErrorMessage(int SocketError, int WSAErrorNo, char* fil
 		error.append("Listening socket error");
 		break;
 
+	case se_retry_creating_server_error:
+		error.append("Could not start the server, this only happens on ICMS computers.\n\r\n\rThis doesn't happen on my 2003 virtual machine.\n\rKeep trying by holding down the ENTER key until it finally works.\n\rIf it doesn't after a minute of trying, give up. I told you this game was great!");
+		break;
+
 	default:
-		error.append("Unknown error");
+		error.append("Unknown error. Tell the author to document it.");
 	}
 	
 	error.append(".\n\nThe error occured in file '");

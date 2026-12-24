@@ -7,7 +7,6 @@
 /**
 Holds the information required to draw digits to the screen
 */
-
 class Digits {
 
 public:

@@ -1,0 +1,18 @@
+456789wwww
+before
+length '4'
+player '1'
+text'bling bling'
+after ret '3'
+length '4'
+player '1'
+text'nnn'
+
+before
+length '12'
+player '1'
+text'bling bling'
+after ret '11'
+length '12'
+player '1'
+text'12312313213'

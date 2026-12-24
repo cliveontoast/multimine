@@ -17,7 +17,7 @@ public:
 	bool* clientHashReplies;
 
 	GameControllerServer(HWND hWnd, int maxPlayers, int port);
-	~GameControllerServer();
+	~GameControllerServer(); 
 
 	void mouseEventMinefield(int player, Point* cell, GUI::Mouse_Action mouse_action, int button_state);
 	void mouseEventSmilie(bool inSmilie, GUI::Mouse_Action mouse_action, int button_state);
@@ -39,7 +39,7 @@ public:
 	static initChatDialog(HWND hWndChat);
 
 	static bool preloadChecks(HWND hWnd, int* port, int* maxPlayers);
-	postloadSettings(HWND hWndMain);
+	void postloadSettings(HWND hWndMain);
 	void variableChange(int variable, int value);
 	void GameControllerServer::sendServerDetails(int playerNo);
 
@@ -48,15 +48,17 @@ public:
 	void PlayerHasLeft(int player);
 
 
-	closeServer();
-	beginNewGame();
+	void closeServer();
+	void beginNewGame();
 
 	void GameOn();
 
 	void setMaxPlayers(int maxPlayers);
-	checkClientHash(int player, int hash);
+	void checkClientHash(int player, int hash);
 
 	void CARGameOff();
+
+	void comboGameTypeChange(int selectedGameType);
 
 	void oneSecondHasPassed();
 

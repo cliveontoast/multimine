@@ -391,6 +391,10 @@ SOURCE=.\bitmaps\icon6.ico
 # End Source File
 # Begin Source File
 
+SOURCE=.\bitmaps\luigi.bmp
+# End Source File
+# Begin Source File
+
 SOURCE=.\bitmaps\nine.bmp
 # End Source File
 # Begin Source File

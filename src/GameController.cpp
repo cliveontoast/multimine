@@ -1,14 +1,16 @@
 #include "multimine.h"
 #include "GameController.h"
 
-int GameController::gameTypes_count = 1;
+int GameController::gameTypes_count = 3;
 
-char* GameController::gameTypes[] = {	"Death match" /*, 
-										"Capture the flag"
+char* GameController::gameTypes[] = {	"Death match"
+										,"Tournament" 
+										,"3BV"
+										/*,"Capture the flag"
 										*/};
 										
 	
-int GameController::minefieldSize_count = 4;
+int GameController::minefieldSize_count = 4; 
 char* GameController::minefieldSize[] = {	"Beginner",
 											"Intermediate",
 											"Expert",
@@ -35,7 +37,7 @@ GameController::GameController(HWND _hWnd){
 	mf = new Minefield(1, 1, this);
 }
 
-GameController::networkEvent(LPARAM lParam, SOCKET sock, UINT msg){
+void GameController::networkEvent(LPARAM lParam, SOCKET sock, UINT msg){
 	try {
 		if(net != NULL){
 			if(WSAGETSELECTERROR(lParam) != 0){
@@ -53,7 +55,7 @@ GameController::networkEvent(LPARAM lParam, SOCKET sock, UINT msg){
 	}
 }
 
-GameController::initChatDialog(HWND ahWndChat){
+void GameController::initChatDialog(HWND ahWndChat){
 	populateComboBoxes(ahWndChat);
 	SendDlgItemMessage(ahWndChat, IDC_EDIT_PORT, EM_SETLIMITTEXT, (WPARAM)5, 0);
 	SendDlgItemMessage(ahWndChat, IDC_EDIT_CHAT, EM_SETLIMITTEXT, (WPARAM)CHAT_MAX-1, 0);
@@ -62,6 +64,12 @@ GameController::initChatDialog(HWND ahWndChat){
 	SendDlgItemMessage(ahWndChat, IDC_EDIT_HEIGHT, EM_SETLIMITTEXT, (WPARAM)3, 0);
 	SendDlgItemMessage(ahWndChat, IDC_EDIT_MINES, EM_SETLIMITTEXT, (WPARAM)3, 0);
 	SendDlgItemMessage(ahWndChat, IDC_EDIT_NAME, EM_SETLIMITTEXT, (WPARAM)NAME_MAX-1, 0);
+	SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, EM_SETLIMITTEXT, (WPARAM)3, 0);
+	SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_FLAGGED_CELL, EM_SETLIMITTEXT, (WPARAM)3, 0);
+	SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, EM_SETLIMITTEXT, (WPARAM)3, 0);
+	SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_REVEAL_MINE, EM_SETLIMITTEXT, (WPARAM)3, 0);
+	SendDlgItemMessage(ahWndChat, IDC_EDIT_SCORE_MULTIPLIER, EM_SETLIMITTEXT, (WPARAM)MULTIPLIER_TEXT_LENGTH, 0);
+	
 
 	SendMessage(ahWndChat, WM_SETICON, ICON_SMALL, 
 		(LPARAM)LoadImage(GetModuleHandle(NULL), MAKEINTRESOURCE(IDI_MINESWEEPER), IMAGE_ICON, 16, 16, 0) );
@@ -70,7 +78,7 @@ GameController::initChatDialog(HWND ahWndChat){
 
 }
 
-GameController::populateComboBoxes(HWND ahWndChat){
+void GameController::populateComboBoxes(HWND ahWndChat){
 	int i;
 	for(i=0;i<minefieldSize_count;i++){
 		int j, k;
@@ -85,15 +93,17 @@ GameController::populateComboBoxes(HWND ahWndChat){
 	SendDlgItemMessage(ahWndChat, IDC_COMBO_GAME_TYPE, CB_SETCURSEL, 0, 0);
 }
 
-GameController::comboSizeChange(int selected){
+void GameController::comboSizeChange(int selected){
 	int height, width, bombs;
+	
 	getGameSizeInformation(selected, &height, &width, &bombs);
 	SetDlgItemInt(hWndChat, IDC_EDIT_HEIGHT, height, FALSE);
 	SetDlgItemInt(hWndChat, IDC_EDIT_WIDTH, width, FALSE);
 	SetDlgItemInt(hWndChat, IDC_EDIT_MINES, bombs, FALSE);
+	
 }
 
-GameController::getGameSizeInformation(int gameSize, int* height, int* width, int* bombs){
+void GameController::getGameSizeInformation(int gameSize, int* height, int* width, int* bombs){
 	switch(gameSize){
 	case BEGINNER:
 		*height = 9;
@@ -228,7 +238,7 @@ int GameController::getGameType(){
 	return SendDlgItemMessage(hWndChat, IDC_COMBO_GAME_TYPE, CB_GETCURSEL, 0, 0);
 }
 
-GameController::nameRandomizer(char* name){
+void GameController::nameRandomizer(char* name){
 	string s;
 	stringstream ss;
 	s.append("Player ");
@@ -238,7 +248,7 @@ GameController::nameRandomizer(char* name){
 	name[s.length()] = '\0';
 }
 
-GameController::colourRandomizer(COLORREF* rgb){
+void GameController::colourRandomizer(COLORREF* rgb){
 	srand(GetTickCount());
 	*rgb = RGB(rand() % 256, rand() % 256, rand() % 256);
 }

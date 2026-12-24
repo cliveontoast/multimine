@@ -4,7 +4,7 @@
 Point SmilieGUI::size = Point(24, 24);
 Point SmilieGUI::spot = Point(4,4);
 Point SmilieGUI::depressedSpot = Point(5,5);	
-Color SmilieGUI::cDef = Color.White;
+Color SmilieGUI::cDef = Color::White;
 Point SmilieGUI::faceSize = Point(17,17);
 
 int SmilieGUI::outer_border = 1;

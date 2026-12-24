@@ -19,21 +19,21 @@ public:
 
 //	~ListeningSocket();
 
-	Destruct_ListeningSocket();
+	void Destruct_ListeningSocket();
 
 	void OnAccept();
 
 	void OnClose();
 
-	Bind(short port);
+	void Bind(short port);
 
-	Listen();
+	void Listen();
 
-	incomingError(short error,short event);
+	void incomingError(short error,short event);
 
-	incomingEvent(short event);
+	void incomingEvent(short event);
 
-	registerSocket(int wMsg, int flags);
+	void registerSocket(int wMsg, int flags);
 };
 
 #endif /* _HAVE_LISTENINGCSOCKET_H */
