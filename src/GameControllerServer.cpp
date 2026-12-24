@@ -167,61 +167,88 @@ void GameControllerServer::comboGameTypeChange(int selectedGameType)
 
 }
 		
-void GameControllerServer::mouseEventMinefield(int player, Point* p,  GUI::Mouse_Action mouse_action, int button_state){
-	
-	// opening, flagging and chording are all a player can ask for. anything else, like holding
-	// a button down, only changes that player's own screen.
-	if(mouse_action != GUI::ma_left_up && mouse_action != GUI::ma_right_down && mouse_action != GUI::ma_middle_up)
+void GameControllerServer::playerClicked(int player, Network::mmpMSG_client_minefield_click* click){
+	if(endGame || !isPlaying(player))
 		return;
 
-	if(!endGame && isPlaying(player) && 0 <= p->X && p->X < mf->getSizeX() && 0 <= p->Y && p->Y < mf->getSizeY()){
-		Score::scoreSheet score(player);
-		Minefield::mfReturnMessage ret = mf->mouseEvent(player, p, mouse_action, button_state, &score);
+	// opening, flagging and chording are all a player can ask for. anything else, like holding
+	// a button down, only changes that player's own screen.
+	bool allowed = click->ma == GUI::ma_left_up || click->ma == GUI::ma_right_down || click->ma == GUI::ma_middle_up;
+	Point p = click->p;
 
-		players[player].score += score.cp_score;
+	Score::scoreSheet score(player);
+	changedCells.clear();
+	if(allowed && 0 <= p.X && p.X < mf->getSizeX() && 0 <= p.Y && p.Y < mf->getSizeY())
+		mf->mouseEvent(player, &p, click->ma, 0, &score);
 
-		if(ret != Minefield::mfrm_nothing){
-			Network::mmpMSG_server_broadcast_minefield_click msg;
-			msg.click.p.X = p->X;
-			msg.click.p.Y = p->Y;
-			msg.click.ma = mouse_action;
-			msg.player = player;
-			msg.score = players[player].score;
-			net->broadcastMessage(Network::mmp_server_broadcast_minefield_click, &msg);//send the message to the multi-mine server
-		}
+	sendChangedCells();
 
-		for(unsigned int f=0;f<score.wrongFlagOwners.size();f++){
-			int owner = score.wrongFlagOwners[f];
-			if(owner < 1) // the owner has left the game
-				continue;
-			players[owner].score += Score::getWrongFlagPenalty(gameType);
+	// every click gets an answer, even if it did nothing. the player may have thought that it did.
+	Network::mmpMSG_server_broadcast_minefield_click msg;
+	msg.player = player;
+	msg.serial = click->serial;
+	if(changedCells.empty())
+		net->sendMessage(player, Network::mmp_server_broadcast_minefield_click, &msg);
+	else
+		sendToPlaying(Network::mmp_server_broadcast_minefield_click, &msg);
 
-			Network::mmpMSG_server_broadcast_player_change_score msg;
-			msg.player = owner;
-			msg.score = players[owner].score;
-			net->broadcastMessage(Network::mmp_server_broadcast_player_change_score, &msg);
-		}
-
-		//bool finished = false;
-		
-		if(mf->isEndOfGame()){
-			CARGameOff();
-						
-			Network::mmpMSG_server_broadcast_player_change_score msg;
-			for(int i=0;i<maxPlayers;i++){
-				if(isPlaying(i+1)){
-					Score::scoreSheet endScore(i+1);
-					mf->getEndScoreForPlayer(&endScore);
-					players[i+1].score += endScore.cp_score;
-					msg.player = i+1;
-					msg.score = players[i+1].score;
-					net->broadcastMessage(Network::mmp_server_broadcast_player_change_score, &msg);
-				}
-			}	
-		}
+	if(score.cp_score != 0)
+		changeScore(player, score.cp_score);
+	for(unsigned int f=0;f<score.wrongFlagOwners.size();f++){
+		if(score.wrongFlagOwners[f] > 0) // otherwise the owner has left the game
+			changeScore(score.wrongFlagOwners[f], Score::getWrongFlagPenalty(gameType));
 	}
 
+	if(mf->isEndOfGame()){
+		CARGameOff();
 
+		for(int i=1;i<=maxPlayers;i++){
+			if(isPlaying(i)){
+				Score::scoreSheet endScore(i);
+				mf->getEndScoreForPlayer(&endScore);
+				changeScore(i, endScore.cp_score);
+			}
+		}
+	}
+}
+
+void GameControllerServer::changeScore(int player, int points){
+	players[player].score += points;
+
+	Network::mmpMSG_server_broadcast_player_change_score msg;
+	msg.player = player;
+	msg.score = players[player].score;
+	net->broadcastMessage(Network::mmp_server_broadcast_player_change_score, &msg);
+}
+
+void GameControllerServer::sendToPlaying(Network::MMP head, void* data){
+	for(int i=1;i<=maxPlayers;i++){
+		if(isPlaying(i))
+			net->sendMessage(i, head, data);
+	}
+}
+
+void GameControllerServer::sendChangedCells(){
+	Network::mmpMSG_server_broadcast_cells msg;
+	memset(&msg, 0, sizeof(msg));
+
+	for(unsigned int i=0;i<changedCells.size();i++){
+		Cell* c = mf->cells(&changedCells[i]);
+		Network::cellUpdate* u = &msg.cells[msg.count];
+		u->x = changedCells[i].X;
+		u->y = changedCells[i].Y;
+		u->state = c->cState;
+		u->player = c->player;
+		// a flagged cell must not give away what is under it
+		u->isBomb = c->cState == Cell::revealed && c->isBomb;
+		u->neighbourBombs = c->cState == Cell::revealed ? c->neighbourBombs : 0;
+		msg.count++;
+
+		if(msg.count == CELLS_PER_MESSAGE || i+1 == changedCells.size()){
+			sendToPlaying(Network::mmp_server_broadcast_cells, &msg);
+			memset(&msg, 0, sizeof(msg));
+		}
+	}
 }
 
 void GameControllerServer::mouseEventSmilie(bool mouseInSmilie, GUI::Mouse_Action mouse_action, int button_state){
@@ -232,8 +259,15 @@ void GameControllerServer::redrawSmilie(){
 
 }
 
-void GameControllerServer::redrawMinefieldCell(Point *cell){
+// the server has no screen. instead of drawing a cell, it remembers to tell the players about it
 
+void GameControllerServer::redrawMinefieldCell(Point *cell){
+	changedCells.push_back(*cell);
+}
+
+void GameControllerServer::revealCells(SLList* cells){
+	for(List* c = cells->Head->Next; c != NULL; c = c->Next)
+		changedCells.push_back(*(Point*)c->Data);
 }
 
 bool GameControllerServer::getEndGame(){

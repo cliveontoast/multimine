@@ -66,7 +66,7 @@ Several players share one minefield over the network and all click at the same t
 | CLICK-9 | Opening a cell with no mines around it opens its neighbours, and spreads. It never opens flagged cells, whoever owns the flag. See the check below. | Minefield.cpp:124-129, Cell.cpp:56 | Run |
 | CLICK-10 | Opening a mine only costs points. You keep playing. | Score.cpp:21 | Run |
 | CLICK-11 | If two players go for one cell, the first click to reach the server gets it. | GameControllerServer.cpp:154 | Run |
-| CLICK-12 | Your own click shows on your screen at once, before the server answers. | GameControllerClient.cpp:299-312 | Run |
+| CLICK-12 | Your own click shows on your screen at once, before the server answers. If the answer is different, your screen is put right. | GameControllerClient.cpp, catchUpWithServer | Run (v29) |
 | CLICK-17 † | The spread goes left to right, and top to bottom within each column. It finishes each empty neighbour completely before moving to the next. This order decides who is paid what (SCORE-4). | Minefield.cpp:356-366 | Read |
 | CLICK-18 † | There are no question marks and no double click. | whole source | Read |
 
@@ -191,9 +191,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 
 | Id | What v27 does | Where | Sure | Suggested for a remake |
 |---|---|---|---|---|
-| BUG-3 | If you flag, unflag and flag again before the server answers, your screen shows no flag while others see one. | Cell.cpp:23-50 | Run | The server's answer wins. |
-| BUG-4 | If you chord just as another player removes a flag, your screen opens cells that stay closed for everyone else. The same happens if your spread runs just as another player places a flag in that area: your screen shows the cell open, while everyone else sees the flag. | Minefield.cpp:255, Cell.cpp:56 | Run, Run (new) | The server's answer wins. |
-| BUG-14 † | If you are holding left (or a chord) on a cell when another player flags it, your screen never shows the flag. | Cell.cpp:23-49 | Run (new) | Show the flag. |
 | BUG-25 † | The flag counter is not put right if another player opens your flagged cell, or beats you to the flag. | GameControllerClient.cpp:315 | Run (new), Run | Recount. |
 
 **Found while fixing the others** in the C++, on 24 December 2026:

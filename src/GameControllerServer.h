@@ -27,10 +27,19 @@ public:
 	GameControllerServer(HWND hWnd, int maxPlayers, int port);
 	~GameControllerServer(); 
 
-	void mouseEventMinefield(int player, Point* cell, GUI::Mouse_Action mouse_action, int button_state);
+	/** Does what a player's click asks for, and tells the players what it changed.
+	*	The server's minefield is the real one. The players show whatever it says.
+	*/
+	void playerClicked(int player, Network::mmpMSG_client_minefield_click* click);
 	void mouseEventSmilie(bool inSmilie, GUI::Mouse_Action mouse_action, int button_state);
 	void redrawSmilie();
 	void redrawMinefieldCell(Point *cell);
+	void revealCells(SLList* cells);
+
+	vector<Point> changedCells;	/**< the cells that the current click has changed */
+	void sendChangedCells();
+	void sendToPlaying(Network::MMP head, void* data);
+	void changeScore(int player, int points);
 
 	bool getEndGame();	/*i dont know why the fuck i need this, i should be able to have direct
 						access to the end game attribute, because i inherited it!!!
