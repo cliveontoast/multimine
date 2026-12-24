@@ -1,0 +1,10 @@
+{
+  "name": "multimine-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "build": "bun build.ts",
+    "start": "bun serve.ts"
+  }
+}
