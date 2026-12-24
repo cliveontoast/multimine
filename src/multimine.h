@@ -41,8 +41,15 @@
 // hopefully this version number doesnt go over.. 5 characters wide.
 // the about box proc has this limit on the text
 
-#define MULTI_MINE_VERSION 27
-#define MULTI_MINE_VERSION_MINIMUM_COMPATIBILITY 26
+// 28 was the C# port
+#define MULTI_MINE_VERSION 29
+#define MULTI_MINE_VERSION_MINIMUM_COMPATIBILITY 29
+
+// The first message a server sends has no room for its version, and older games would not
+// understand a bigger message. So the version is part of the server's hash:
+// 'M', the version, then 16 bits that differ each time a server starts.
+#define SERVER_HASH(version, number)	( ('M' << 24) | ((version) << 16) | ((number) & 0xFFFF) )
+#define SERVER_HASH_VERSION(hash)		( (((hash) >> 24) & 0xFF) == 'M' ? ((hash) >> 16) & 0xFF : 0 )
 
 #define DEFAULT_PORT 14988
 // must be before windows.h

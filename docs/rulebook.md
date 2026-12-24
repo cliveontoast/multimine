@@ -145,7 +145,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 |---|---|---|---|
 | NET-1 | The host's program is server and player in one. It joins its own server first, so it is normally player 1. | multimine.cpp:672-679 | Read |
 | NET-2 | Defaults: 4 players, port 14988, name "A nameless server". The player limit is 2 digits. | GameControllerServer.cpp:56-65, GameController.cpp:62 | Read |
-| NET-3 | A joiner must be version 26 or later. Any newer version is accepted. They get the lowest free player number. | Network.cpp:535, 548 | Read |
+| NET-3 | A joiner and the host must both be version 29 or later. Anyone older is told that the versions differ. Joiners get the lowest free player number. | Network.cpp, processPendingMessage; GameControllerClient.cpp, ServerAcceptedConnection | Run (v29) |
 | NET-4 | See START-2 to START-4. | | |
 | NET-5 | Scores go back to 0 at the start of each game. | GameController.cpp:140 | Run |
 | NET-6 | If a player leaves during a game, their flags and open cells stay but belong to nobody. The flags turn grey and can't be removed, only opened. Their open cells lose their tint. Nobody pays when one of the wrong flags is opened. | GameController.cpp:203, MinefieldGUI.cpp:59, 140 | Run (ownership), Read (display) |
@@ -251,6 +251,7 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 | v25, October 2006 | Tournament mode. The game ends once the safe cells are done. |
 | v27, November 2006 | 3BV mode. Port 14988. Accepts version 26 and later. |
 | v27, April 2007 | Only BUG-8 changed. |
+| v29, December 2026 | Version 27 with its bugs fixed and new rules added. Only plays with version 29 or later. |
 
 ## 11. Questions and decisions
 
