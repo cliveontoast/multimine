@@ -30,7 +30,7 @@ Several players share one minefield over the network and all click at the same t
 | BOARD-3 | Each mine picks a random x, then a random y. If the spot is taken it picks again. Eleven taken spots in a row for one mine cancels the start with "Please choose a larger arena, or fewer mines". | Minefield.cpp:61-104, GameControllerServer.cpp:361 | Run |
 | BOARD-4 | There is no first-click safety. | Minefield.cpp:66 | Run |
 | BOARD-5 | A number is the count of mines in the 8 cells around it. | Minefield.cpp:93 | Run |
-| BOARD-6 | Every computer builds the board itself from the same seed. The seed is the server's Windows tick count. | GameControllerServer.cpp:335, GameControllerClient.cpp:459 | Read |
+| BOARD-6 | The host chooses who knows where the mines are, in the box "Who knows where the mines are". In a **zero trust** game only the host's program knows. In a **full trust** game every program builds the board itself from the same seed, which is the server's Windows tick count. | GameControllerServer.cpp, beginNewGame | Run (v29) |
 | BOARD-7 | Boards are compared with a checksum of every cell, so that any two different boards should give different sums. It is the 32 bit FNV-1a hash of the width, the height, and a 1 or 0 for each cell, column by column. | Minefield.cpp, getHash | Run (v29) |
 | BOARD-8 † | The field has a hidden border one cell wide, already open, so edge cells need no special handling. It never holds mines. | Minefield.cpp:43-56 | Read |
 | BOARD-9 † | One extra position is always drawn after the last mine. It is not used, but a remake that shares the random stream must allow for it. | Minefield.cpp:98 | Read |
@@ -39,6 +39,14 @@ Several players share one minefield over the network and all click at the same t
 **Random numbers.** To build the same boards, use Microsoft's old `rand()`: `state = state * 214013 + 2531011` (32 bit), result `(state >> 16) & 0x7fff`. Then x is `rand() % width` and y is `rand() % height`. Test value: seed 12345, 9x9, 10 mines gives mines at (3,0) (6,1) (1,3) (6,3) (0,4) (1,4) (2,4) (5,5) (4,6) (2,7).
 
 **When BOARD-3 fails.** It never failed in 20,000 tries for each preset. On 16x16 it failed about 0.5% of the time at 50% mines, 26% at 70%, 74% at 80% and nearly always at 90%.
+
+**Zero trust and full trust (NEW-2).** Asked for by Clive on 24 December 2026.
+
+- In both, the host decides, and the first click to reach the host gets the cell (CLICK-11). In full trust a cell may change on your screen when the host's answer differs from what you saw.
+- In full trust a changed program could show the mines. Use it with people you trust. v27 was always full trust.
+- Scores and other players' clicks still arrive when the host sends them.
+- The choice can't change during a game. The box starts on zero trust.
+- In zero trust the mines come from Windows' random numbers for security, not from a seed, so they can't be worked out from the time.
 
 ## 3. Clicking
 
@@ -66,7 +74,7 @@ Several players share one minefield over the network and all click at the same t
 | CLICK-9 | Opening a cell with no mines around it opens its neighbours, and spreads. It also opens cells that other players have flagged, but never your own flags. See below. | Minefield.cpp, revealSurroundings | Run (v29) |
 | CLICK-10 | Opening a mine only costs points. You keep playing. | Score.cpp:21 | Run |
 | CLICK-11 | If two players go for one cell, the first click to reach the server gets it. | GameControllerServer.cpp:154 | Run |
-| CLICK-12 | Your own click shows on your screen at once, before the server answers. If the answer is different, your screen is put right. | GameControllerClient.cpp, catchUpWithServer | Run (v29) |
+| CLICK-12 | In full trust your own click shows on your screen at once, before the server answers. If the answer is different, your screen is put right. In zero trust an opened cell shows when the answer arrives. Flags show at once in both. | GameControllerClient.cpp, tryClick, catchUpWithServer | Run (v29) |
 | CLICK-17 † | The spread goes left to right, and top to bottom within each column. It finishes each empty neighbour completely before moving to the next. This order decides who is paid what (SCORE-4). | Minefield.cpp:356-366 | Read |
 | CLICK-18 † | There are no question marks and no double click. | whole source | Read |
 
@@ -124,7 +132,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | Id | Rule | Where | Sure |
 |---|---|---|---|
 | START-1 † | Only the host can start. One player is enough. Nobody has to say they are ready: the "Ready" button on a joiner's window does nothing. | multimine.cpp:706, 529-535, GameControllerClient.cpp:181 | Read |
-| START-2 † | The server builds the board, then sends seed, height, width, mines and mode. Each player builds the same board and sends back its checksum. | GameControllerServer.cpp:327-380 | Read |
+| START-2 † | The server builds the board, then sends its height, width, mines, mode and trust, and in full trust the seed. In full trust each player builds the same board. Then every player sends back a checksum. In zero trust it only covers the size. | GameControllerServer.cpp, beginNewGame, checkClientHash | Run (v29) |
 | START-3 † | Players whose checksum matches see "The server will begin in a few moments. Get ready...". Its Cancel button leaves the server. | GameControllerClient.cpp:480, multimine.cpp:361 | Read |
 | START-4 † | The wait is always 5 seconds, even if everyone has answered. Then anyone without a matching checksum is dropped and clicks start to count. "Stop game" or "Stop Server" during the wait cancels the start. | multimine.h:35, GameControllerServer.cpp:382, 397 | Read |
 | START-5 † | At the start, scores show 0, the smiley smiles, "Game On!" appears and the game window comes to the front. | GameControllerClient.cpp:491 | Read |
@@ -241,19 +249,11 @@ Asked for by Clive on 24 December 2026. The browser version has NEW-1 and NEW-2.
 
 | Id | Rule |
 |---|---|
-| NEW-2 | **The host chooses who knows where the mines are.** In a **zero-trust** game only the host's program knows. In a **full-trust** game every player's program knows, so your own clicks show at once, however slow the connection is. |
 | NEW-3 | **The winner is announced.** After the final scores, the host's program names the player with the highest score. Replaces the winner part of END-5. |
 | NEW-4 | **Wrong flags are shown at the end.** Every flag on a safe cell changes to the crossed-out mine, on every screen. Replaces the wrong-flag part of END-5. |
 | NEW-5 | **3BV pays the true 3BV.** Opening the whole board pays exactly the board's 3BV, times the multiplier. Replaces SCORE-6. |
 | NEW-6 | **"Stop game" takes the wrong-flag penalties.** It ends the game in the same way as opening the last safe cell. Replaces END-4. |
 | NEW-7 | **Your first click is safe.** Left clicks that open mines cost nothing until you open a safe cell, for 5 mines at most. |
-
-**NEW-2 in detail.**
-
-- In both, the host decides, and the first click to reach the host gets the cell (CLICK-11). In full trust a cell may change on your screen when the host's answer differs from what you saw.
-- In full trust a changed program could show the mines. Use it with people you trust. v27 was always full trust.
-- Scores and other players' clicks still arrive when the host sends them.
-- The choice can't change during a game. The browser version starts on zero trust, which was Claude's choice.
 
 **NEW-3 in detail.**
 

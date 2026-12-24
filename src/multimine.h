@@ -19,6 +19,10 @@
 #define TOURNAMENT 1
 #define THREE_BEE_VEE 2
 
+// who knows where the mines are
+#define ZERO_TRUST 0	// only the server
+#define FULL_TRUST 1	// every player's game, so that your own clicks show at once
+
 #define BEGINNER 0 
 #define INTERMEDIATE 1
 #define EXPERT 2
@@ -40,6 +44,7 @@
 
 #define MAX_RETRY_LIMIT_ERROR 1
 #define ARRAY_POPULATED 0
+#define NO_SECRET_RANDOM_NUMBERS 2
 
 // hopefully this version number doesnt go over.. 5 characters wide.
 // the about box proc has this limit on the text

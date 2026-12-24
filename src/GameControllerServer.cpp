@@ -42,6 +42,7 @@ GameControllerServer::~GameControllerServer(){
 	SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT, EM_SETREADONLY, (WPARAM)TRUE, 0);
 	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_SIZE), FALSE);
 	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_GAME_TYPE), FALSE);
+	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_TRUST), FALSE);
 	EnableWindow(GetDlgItem(hWndChat, IDB_START_STOP_GAME), FALSE);
 	
 	SendDlgItemMessage(hWndChat, IDC_EDIT_MINES, EM_SETREADONLY, (WPARAM)TRUE, 0);
@@ -116,6 +117,7 @@ void GameControllerServer::postloadSettings(HWND hWndMain){
 
 	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_SIZE), TRUE);
 	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_GAME_TYPE), TRUE);
+	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_TRUST), TRUE);
 	EnableWindow(GetDlgItem(hWndChat, IDB_START_STOP_GAME), TRUE);
 	SendDlgItemMessage(hWndChat, IDC_EDIT_MINES, EM_SETREADONLY, (WPARAM)FALSE, 0);
 	SendDlgItemMessage(hWndChat, IDC_EDIT_HEIGHT, EM_SETREADONLY, (WPARAM)FALSE, 0);
@@ -308,6 +310,7 @@ void GameControllerServer::sendServerDetails(int playerNo){
 	msg1.port = ntohs(net->listener->address.sin_port);
 	msg1.combo_size = SendDlgItemMessage(hWnd, IDC_COMBO_SIZE, CB_GETCURSEL, 0, 0);
 	msg1.combo_game_type = SendDlgItemMessage(hWnd, IDC_COMBO_GAME_TYPE, CB_GETCURSEL, 0, 0);
+	msg1.combo_trust = SendDlgItemMessage(hWnd, IDC_COMBO_TRUST, CB_GETCURSEL, 0, 0);
 	msg1.endGame = endGame;
 	BOOL b;
 	msg1.height = GetDlgItemInt(hWnd, IDC_EDIT_HEIGHT, &b, FALSE); 
@@ -370,6 +373,7 @@ void GameControllerServer::closeServer(){
 
 	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_SIZE), FALSE);
 	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_GAME_TYPE), FALSE);
+	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_TRUST), FALSE);
 	EnableWindow(GetDlgItem(hWndChat, IDB_START_STOP_GAME), FALSE);
 	SendDlgItemMessage(hWndChat, IDC_EDIT_MINES, EM_SETREADONLY, (WPARAM)TRUE, 0);
 	SendDlgItemMessage(hWndChat, IDC_EDIT_HEIGHT, EM_SETREADONLY, (WPARAM)TRUE, 0);
@@ -393,6 +397,8 @@ void GameControllerServer::beginNewGame(){
 	msg.mines = GetDlgItemInt(hWnd, IDC_EDIT_MINES, &b, FALSE); 
 	msg.game_type = SendDlgItemMessage(hWnd, IDC_COMBO_GAME_TYPE, CB_GETCURSEL, 0, 0);
 	msg.seed = GetTickCount();
+	trust = SendDlgItemMessage(hWnd, IDC_COMBO_TRUST, CB_GETCURSEL, 0, 0);
+	msg.trust = trust;
 
 	Score::EndGameIncorrectlyFlaggedCell =					GetDlgItemInt(	hWnd, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY		, &b, FALSE);
 	Score::FlaggedCell =									GetDlgItemInt(	hWnd, IDC_EDIT_SCORE_FLAGGED_CELL							, &b, FALSE);
@@ -416,6 +422,8 @@ void GameControllerServer::beginNewGame(){
 	}
 	
 	bool begin = GameController::beginNewGame(msg.width, msg.height, msg.mines, msg.seed, msg.game_type);
+	if(trust == ZERO_TRUST)
+		msg.seed = 0; // the players could find the mines with it
 	
 	if(!begin){
 		MessageBox(NULL, "Please choose a larger arena, or fewer mines", "Game creation error", MB_OK);
@@ -424,6 +432,7 @@ void GameControllerServer::beginNewGame(){
 
 		EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_SIZE), FALSE);
 		EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_GAME_TYPE), FALSE);
+		EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_TRUST), FALSE);
 		SendDlgItemMessage(hWndChat, IDB_START_STOP_GAME, WM_SETTEXT, 0, (LPARAM)"Stop game");
 		SendDlgItemMessage(hWndChat, IDC_EDIT_MINES, EM_SETREADONLY, (WPARAM)TRUE, 0);
 		SendDlgItemMessage(hWndChat, IDC_EDIT_HEIGHT, EM_SETREADONLY, (WPARAM)TRUE, 0);
@@ -481,6 +490,7 @@ void GameControllerServer::CARGameOff(){
 	GameController::CARGameOff();
 	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_SIZE), TRUE);
 	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_GAME_TYPE), TRUE);
+	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_TRUST), TRUE);
 	
 	SendDlgItemMessage(hWndChat, IDB_START_STOP_GAME, WM_SETTEXT, 0, (LPARAM)"Start game");
 	SendDlgItemMessage(hWndChat, IDC_EDIT_MINES, EM_SETREADONLY, (WPARAM)FALSE, 0);
@@ -513,7 +523,8 @@ void GameControllerServer::checkClientHash(int player, int hash, bool canPlay){
 
 	Network::mmpMSG_server_hash_reply msg;
 
-	if(hash == mf->getHash()){
+	// in a zero trust game the players have the right size of board, but no mines
+	if(hash == mf->getHash(trust == FULL_TRUST)){
 		playerStates[player-1] = ps_playing;
 		msg.accepted = true;
 	}
@@ -521,8 +532,6 @@ void GameControllerServer::checkClientHash(int player, int hash, bool canPlay){
 		msg.accepted = false;
 	}
 
-	int h = mf->getHash();
-	
 	net->sendMessage(player, Network::mmp_server_hash_reply, &msg);
 
 }

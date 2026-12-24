@@ -88,6 +88,7 @@ public:
 		int port;
 		int combo_size;
 		int combo_game_type;
+		int combo_trust;
 		int height;
 		int width;
 		int mines;
@@ -150,6 +151,7 @@ public:
 		int width;
 		int mines;
 		int game_type;
+		int trust;
 	};
 
 	typedef struct mmpMSG_client_returns_minefield_hash {

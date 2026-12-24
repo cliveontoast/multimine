@@ -56,14 +56,31 @@ bool Minefield::resize(int x, int y){
 }
 
 void Minefield::randomizeBomb(Point* b){
+	if(gc->trust == ZERO_TRUST){
+		b->X = secretRandom() % (size->X);
+		b->Y = secretRandom() % (size->Y);
+		return;
+	}
 	b->X = rand() % (size->X);
 	b->Y = rand() % (size->Y);
+}
+
+unsigned int Minefield::secretRandom(){
+	static HCRYPTPROV provider = NULL;
+	if(provider == NULL && !CryptAcquireContext(&provider, NULL, NULL, PROV_RSA_FULL, CRYPT_VERIFYCONTEXT))
+		provider = NULL;
+
+	unsigned int number = 0;
+	if(provider == NULL || !CryptGenRandom(provider, sizeof(number), (BYTE*)&number))
+		secretRandomFailed = true;
+	return number;
 }
 
 int Minefield::populate(int _srand, int _bombs){
 	bombs = _bombs;
 	randSeed = _srand;
 	srand(randSeed);
+	secretRandomFailed = false;
 
 	Point bomb_position = Point(); //this is the point to place the next bomb
 	int max_retries = 10; //a counter for the maximum retries before failure
@@ -99,16 +116,8 @@ int Minefield::populate(int _srand, int _bombs){
 
 		}
 	}
-	// every cell changes the hash, and its position matters (this is the FNV-1a hash)
-	unsigned int h = 2166136261u;
-	h = (h ^ size->X) * 16777619u;
-	h = (h ^ size->Y) * 16777619u;
-	for(int i=0;i<size->X;i++){
-		for(int j=0;j<size->Y;j++){
-			h = (h ^ (cells(i,j)->isBomb ? 1 : 0)) * 16777619u;
-		}
-	}
-	hash = (int)h;
+	if(secretRandomFailed)
+		return NO_SECRET_RANDOM_NUMBERS;
 
 	return ARRAY_POPULATED;
 }
@@ -266,26 +275,9 @@ Minefield::mfReturnMessage Minefield::mouseEvent(int player, Point* p, GUI::Mous
 			break;
 		}
 		case GUI::ma_middle_up:{
-			int flag_count=0, x=p->X, y=p->Y;
-			if(cells(p)->cState == Cell::revealed && !cells(p)->isBomb){
-				for(int i=x-1;i<=x+1;i++){
-					p->X = i;
-					for(int j=y-1;j<=y+1;j++){
-						p->Y = j;
-						if(cells(i,j)->cState == Cell::flagged ||
-							cells(i,j)->cState == Cell::revealed && cells(i,j)->isBomb == true)
-							flag_count++;
-					}
-				}
-				p->X=x;
-				p->Y=y;
-				if(flag_count == cells(p)->neighbourBombs){
-					revealSurroundings(p, player, true, score);
-					r = mfrm_reveal_surroundings_of_point;
-				}
-				else{
-					deUnpressSet(p, false);
-				}
+			if(canRevealSurroundings(p)){
+				revealSurroundings(p, player, true, score);
+				r = mfrm_reveal_surroundings_of_point;
 			}
 			else{
 				deUnpressSet(p, false);
@@ -320,6 +312,40 @@ Minefield::mfReturnMessage Minefield::mouseEvent(int player, Point* p, GUI::Mous
 			}
 			break;
 		}
+	}
+	previousCell->X = p->X;
+	previousCell->Y = p->Y;
+	return r;
+}
+
+bool Minefield::canRevealSurroundings(Point* p){
+	if(cells(p)->cState != Cell::revealed || cells(p)->isBomb)
+		return false;
+
+	int found = 0;
+	for(int i=p->X-1;i<=p->X+1;i++){
+		for(int j=p->Y-1;j<=p->Y+1;j++){
+			if(cells(i,j)->cState == Cell::flagged ||
+				cells(i,j)->cState == Cell::revealed && cells(i,j)->isBomb)
+				found++;
+		}
+	}
+	return found == cells(p)->neighbourBombs;
+}
+
+Minefield::mfReturnMessage Minefield::askToReveal(Point* p, GUI::Mouse_Action mouse_action){
+	mfReturnMessage r = mfrm_nothing;
+	if(mouse_action == GUI::ma_left_up){
+		if(undepress(p))
+			gc->redrawMinefieldCell(p);
+		bool myFlag = cells(p)->cState == Cell::flagged && cells(p)->player == 0;
+		if(cells(p)->cState != Cell::revealed && !myFlag)
+			r = mfrm_reveal_point;
+	}
+	else {
+		deUnpressSet(p, false);
+		if(canRevealSurroundings(p))
+			r = mfrm_reveal_surroundings_of_point;
 	}
 	previousCell->X = p->X;
 	previousCell->Y = p->Y;
@@ -400,6 +426,15 @@ void Minefield::revealSurroundings(Point* cell, int player, bool chord, Score::s
 		delete (Point*)temp->Data;
 }
 
-int Minefield::getHash(){
-	return hash;
+int Minefield::getHash(bool withMines){
+	// every cell changes the hash, and its position matters (this is the FNV-1a hash)
+	unsigned int h = 2166136261u;
+	h = (h ^ size->X) * 16777619u;
+	h = (h ^ size->Y) * 16777619u;
+	for(int i=0;i<size->X;i++){
+		for(int j=0;j<size->Y;j++){
+			h = (h ^ (withMines && cells(i,j)->isBomb ? 1 : 0)) * 16777619u;
+		}
+	}
+	return (int)h;
 }

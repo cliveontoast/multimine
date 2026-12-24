@@ -104,6 +104,7 @@
 #define IDC_STATIC_VERSION              1054
 #define IDC_BUTTON2                     1055
 #define IDC_LABEL_MULTIPLIER_OR_3B      1056
+#define IDC_COMBO_TRUST                 1057
 #define MENU_FILE_EXIT                  40001
 #define IDM_CLIENT_PLAYERSETTINGS       40002
 #define IDM_CLIENT_JOINSERVER           40003
@@ -127,7 +128,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        162
 #define _APS_NEXT_COMMAND_VALUE         40017
-#define _APS_NEXT_CONTROL_VALUE         1057
+#define _APS_NEXT_CONTROL_VALUE         1058
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

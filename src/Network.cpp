@@ -433,7 +433,7 @@ void Network::processPendingMessage(mmpMSG head, int player){
 			{
 				mmpMSG_server_details* msg = (mmpMSG_server_details*)head.data;
 				gcc->ServerSendingDetails(msg->serverTitle, msg->port, msg->combo_size, 
-					msg->combo_game_type, msg->height, msg->width, msg->mines, msg->endGame,
+					msg->combo_game_type, msg->combo_trust, msg->height, msg->width, msg->mines, msg->endGame,
 					msg->incorrectFlagPenalty, msg->flaggedCell, msg->previousPlayerFlagPenalty, msg->revealMine, msg->cellMultiplier);
 				break;
 			}
@@ -458,7 +458,8 @@ void Network::processPendingMessage(mmpMSG head, int player){
 			case mmp_server_broadcast_begin_game:
 			{
 				mmpMSG_server_broadcast_begin_game* msg = (mmpMSG_server_broadcast_begin_game*)head.data;
-				gcc->beginNewGame(msg->width, msg->height, msg->mines, msg->seed, msg->game_type);
+				gcc->trust = msg->trust;
+				gcc->beginNewGame(msg->width, msg->height, msg->trust == FULL_TRUST ? msg->mines : 0, msg->seed, msg->game_type);
 				break;
 			}
 			case mmp_server_hash_reply:
