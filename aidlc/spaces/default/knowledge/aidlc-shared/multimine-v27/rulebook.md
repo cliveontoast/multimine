@@ -26,7 +26,7 @@ Several players share one minefield over the network and all click at the same t
 | BOARD-4 | There is no first-click safety. | Minefield.cpp:66 | Run |
 | BOARD-5 | A number is the count of mines in the 8 cells around it. | Minefield.cpp:93 | Run |
 | BOARD-6 | Every computer builds the board itself from the same seed. The seed is the server's Windows tick count. | GameControllerServer.cpp:335, GameControllerClient.cpp:459 | Read |
-| BOARD-7 | Boards are compared with a checksum: the sum of x times y over all mines, counting from 0. Mines in the first row or column add nothing, so differences there can be missed. | Minefield.cpp:105-111 | Run |
+| BOARD-7 | Boards are compared with a checksum: the sum of x times y over all mines, counting from 0. Mines in the first row or column add nothing, so differences there can be missed (BUG-26). | Minefield.cpp:105-111 | Run |
 | BOARD-8 † | The field has a hidden border one cell wide, already open, so edge cells need no special handling. It never holds mines. | Minefield.cpp:43-56 | Read |
 | BOARD-9 † | One extra position is always drawn after the last mine. It is not used, but a remake that shares the random stream must allow for it. | Minefield.cpp:98 | Read |
 | BOARD-10 † | Opening an empty area works by functions calling themselves. A huge, nearly empty board could run out of stack. The presets are safe. | Minefield.cpp:124, 346 | Likely |
@@ -169,7 +169,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 
 ## 8. Bugs that change the game
 
-The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the rest are mine. **Clive has not confirmed any of them.**
+The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the rest are mine. Clive asked for BUG-26 to be listed on 24 December 2026. **Clive has not confirmed any of the suggestions.**
 
 | Id | What v27 does | Where | Sure | Suggested for a remake |
 |---|---|---|---|---|
@@ -198,6 +198,7 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-23 † | A player limit of 0 is accepted, and the host crashes as it joins itself. | GameControllerServer.cpp:80, Network.cpp:289, 322 | Likely | Require at least 1. |
 | BUG-24 † | In 3BV, opening an empty area can use up a second area nearby without paying for it, depending on which you open first. On one board, opening the two areas paid 2 in one order and 1 in the other. | Score.cpp:71-73 | Run (new) | Pay each area once. |
 | BUG-25 † | The flag counter is not put right if another player opens your flagged cell, or beats you to the flag. | GameControllerClient.cpp:315 | Run (new), Run | Recount. |
+| BUG-26 † | The board check can pass two different boards (BOARD-7). Mines in the first row or column add nothing, and different boards can add up to the same sum: a mine at (2,3) counts the same as one at (3,2). A player with the wrong board could then stay in the game. | Minefield.cpp:105-111, GameControllerServer.cpp:437 | Run (the sum), Read | Compare every mine position. |
 
 **BUG-24 in detail.** Score.cpp:71 has an `if` without braces. The line that marks nearby areas as used is indented as if it belongs to the `if`, but it always runs. The matching code for a plain click, at line 77, does have braces. The board was 4x3 with mines at (3,0) and (0,2).
 
