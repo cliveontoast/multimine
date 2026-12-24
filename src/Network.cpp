@@ -111,10 +111,9 @@ int nReturnCode = WSAWaitForMultipleEvents(gc->maxPlayers*2+1, myEvents,
 MMPSocket* Network::checkSocket(SOCKET s, UINT NETWORK_MSG){
 	MMPSocket* mmps = myConnections[0];
 	if(isClient){
-		if(mmps->sock == s){
+		if(mmps->n != NULL && mmps->sock == s){
 			return mmps;
 		}
-		MMPSocket::constructErrorMessage(MMPSocket::se_socket_not_found, NULL, __FILE__, __LINE__, NULL, NULL);
 	}
 	else {
 		int i;
@@ -122,7 +121,7 @@ MMPSocket* Network::checkSocket(SOCKET s, UINT NETWORK_MSG){
 		case SERVER_MMPSOCKET_EVENT:
 			for(i=0;i<gc->maxPlayers;i++){
 				mmps = myConnections[i];
-				if(mmps->sock == s)
+				if(mmps->n != NULL && mmps->sock == s)
 					return mmps;
 			}
 			break;
@@ -130,7 +129,7 @@ MMPSocket* Network::checkSocket(SOCKET s, UINT NETWORK_MSG){
 		case SERVER_TEMPSOCK_EVENT:
 			for(i=0;i<gc->maxPlayers;i++){
 				mmps = newConnections[i];
-				if(mmps->sock == s)
+				if(mmps->n != NULL && mmps->sock == s)
 					return mmps;
 			}
 			
@@ -149,14 +148,12 @@ MMPSocket* Network::checkSocket(SOCKET s, UINT NETWORK_MSG){
 
 void Network::incomingError(short error, short event, SOCKET s, UINT NETWORK_MSG){
 	MMPSocket* mmps;
-	if( (mmps = checkSocket(s, NETWORK_MSG)) == NULL){
-		MMPSocket::constructErrorMessage(MMPSocket::se_socket_not_found, NULL, __FILE__, __LINE__, 
-			inet_ntoa(mmps->address.sin_addr), ntohs(mmps->address.sin_port));
-	}
-	if(mmps != NULL){
+	// NULL means that the connection was closed after Windows sent this message
+	if( (mmps = checkSocket(s, NETWORK_MSG)) != NULL){
 		switch(NETWORK_MSG){
 		case CLIENT_MMPSOCKET_EVENT:
 		case SERVER_MMPSOCKET_EVENT:
+		case SERVER_TEMPSOCK_EVENT:
 			switch(event){
 			case FD_CONNECT:
 				MMPSocket::constructErrorMessage(MMPSocket::se_connection_refused, error, __FILE__, __LINE__, 
@@ -174,7 +171,8 @@ void Network::incomingError(short error, short event, SOCKET s, UINT NETWORK_MSG
 				mmps->OnClose();
 					
 				if(!isClient){
-					gc->PlayerHasLeft(i);
+					if(i > 0) // not a player yet otherwise
+						gc->PlayerHasLeft(i);
 				}
 				else {
 					//PostMessage(gc->hWndChat, WM_CLOSE, 0, 0);
@@ -197,7 +195,6 @@ void Network::incomingError(short error, short event, SOCKET s, UINT NETWORK_MSG
 			break;
 
 
-		case SERVER_TEMPSOCK_EVENT:
 		default:
 			MMPSocket::constructErrorMessage(MMPSocket::se_reached_unallowed_default_case, NULL, __FILE__, __LINE__, NULL, NULL);
 			break;
@@ -208,10 +205,8 @@ void Network::incomingError(short error, short event, SOCKET s, UINT NETWORK_MSG
 
 void Network::incomingEvent(short event, SOCKET s, UINT NETWORK_MSG){
 	MMPSocket* mmps;
-	if((mmps = checkSocket(s, NETWORK_MSG)) == NULL){
-		MMPSocket::constructErrorMessage(MMPSocket::se_socket_not_found, NULL, __FILE__, __LINE__, NULL, s);
-	}
-	else {
+	// NULL means that the connection was closed after Windows sent this message
+	if((mmps = checkSocket(s, NETWORK_MSG)) != NULL){
 		switch(NETWORK_MSG){
 		case CLIENT_MMPSOCKET_EVENT:
 		case SERVER_MMPSOCKET_EVENT:
@@ -247,7 +242,8 @@ void Network::incomingEvent(short event, SOCKET s, UINT NETWORK_MSG){
 					MessageBox(NULL, "Server closed", "server closed", MB_OK);
 				}
 				else {
-					gc->PlayerHasLeft(i);
+					if(i > 0) // not a player yet otherwise
+						gc->PlayerHasLeft(i);
 				}
 				break;
 			}
@@ -285,42 +281,37 @@ void Network::incomingEvent(short event, SOCKET s, UINT NETWORK_MSG){
 
 void Network::addMMPSocket(SOCKET s, sockaddr_in sockAddr, int adLen){
 	if(!isClient){
-		
-		if(client_count < gc->maxPlayers){
-			for(int i=0;i<gc->maxPlayers;i++){
-				if( newConnections[i]->n == NULL){
-					newConnections[i]->Attach(s, sockAddr, adLen);
-					newConnections[i]->Construct(this, -(i+1));
-					newConnections[i]->registerSocket(SERVER_TEMPSOCK_EVENT, NULL);
-					break;
-				}
-			}
-			if(i == gc->maxPlayers){
-				denyClient(s, sockAddr, adLen);
-				return;
-			}
-
-			mmpMSG_server_request_client_data msg;
-			msg.server_hash = gc->server_hash;
-			msg.maxPlayers = gc->maxPlayers;
-			
-			newConnections[i]->queueMessage(mmp_server_request_client_data, &msg);
-
+		int i;
+		for(i=0;i<gc->maxPlayers;i++){
+			if( newConnections[i]->n == NULL)
+				break;
 		}
-		else {
+		if(i == gc->maxPlayers){
 			denyClient(s, sockAddr, adLen);
 			return;
-		}	
+		}
+
+		newConnections[i]->Attach(s, sockAddr, adLen);
+		newConnections[i]->Construct(this, -(i+1));
+		newConnections[i]->registerSocket(SERVER_TEMPSOCK_EVENT, NULL);
+
+		mmpMSG_server_request_client_data msg;
+		msg.server_hash = gc->server_hash;
+		msg.maxPlayers = gc->maxPlayers;
+
+		newConnections[i]->queueMessage(mmp_server_request_client_data, &msg);
 	}
-	return;
 }
 
 void Network::denyClient(SOCKET s, sockaddr_in sockAddr, int adLen){
+	mmpMSG_server_deny_new_client msg;
+	msg.deny_reason = dr_server_full;
+	msg.extra_information = gc->maxPlayers;
+
 	MMPSocket* temp = new MMPSocket();
 	temp->Attach(s, sockAddr, adLen);
 	temp->Construct(this, 0);
-	temp->queueMessage(mmp_server_deny_new_client, NULL);
-	temp->Detach(SD_RECEIVE);
+	SendAndRemove(temp, &msg);
 	delete temp;
 }
 
@@ -570,7 +561,7 @@ void Network::processPendingMessage(mmpMSG head, int player){
 						}
 						if(i == gcs->maxPlayers){
 							mmps->queueMessage(mmp_server_full, NULL);
-							mmps->Detach(SD_RECEIVE);
+							mmps->OnClose();
 						}
 					}
 					
@@ -628,9 +619,7 @@ void Network::processPendingMessage(mmpMSG head, int player){
 
 void Network::SendAndRemove(MMPSocket* mmps, void* data){
 	mmps->queueMessage(mmp_server_deny_new_client, data);
-	mmps->Detach(SD_RECEIVE);
-	//mmps->Destruct();
-	//mmps->OnClose();
+	mmps->OnClose(); // Windows still sends the message above
 }
 
 
