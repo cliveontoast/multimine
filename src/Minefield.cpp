@@ -44,12 +44,12 @@ bool Minefield::resize(int x, int y){
 	int tmp;
 
 	for(int i=-1;i<size->X+1;i++){
-		cells(i, -1)->reveal(0, &tmp, false, 0, &score);
-		cells(i, size->Y)->reveal(0, &tmp, false, 0, &score);
+		cells(i, -1)->reveal(0, &tmp, false, &score);
+		cells(i, size->Y)->reveal(0, &tmp, false, &score);
 	}
 	for(int j=-1;j<size->Y+1;j++){
-		cells(-1, j)->reveal(0, &tmp, false, 0, &score);
-		cells(size->X, j)->reveal(0, &tmp, false, 0, &score);
+		cells(-1, j)->reveal(0, &tmp, false, &score);
+		cells(size->X, j)->reveal(0, &tmp, false, &score);
 	}
 
 	return true;
@@ -123,7 +123,7 @@ bool Minefield::undepress(Point* cell){
 
 bool Minefield::reveal(Point* cell, int player, Score::scoreSheet* score){
 	int n=-1;
-	bool r = cells(cell)->reveal(player, &n, false, gc->players[0].playerNo, score);
+	bool r = cells(cell)->reveal(player, &n, false, score);
 	// score before spreading, so that 3BV pays for this area before any of its numbers do
 	if(r){
 		Score::getPointsFromRevealing(this, gc->gameType, cell, false, false, score);
@@ -183,7 +183,7 @@ void Minefield::setScoreToUnavailableToNeighbours(int x, int y)
 
 bool Minefield::flag(Point* cell, int player, Score::scoreSheet* score){
 	bool flagged ;
-	bool ret = cells(cell)->flag(player, gc->players[0].playerNo, &flagged);
+	bool ret = cells(cell)->flag(player, &flagged);
 	if(ret)
 		Score::getPointsFromFlaging(this, gc->gameType, cell, flagged, score);
 	return ret;
@@ -237,6 +237,8 @@ void Minefield::removePlayer(int player){
 		for(int i=0;i<(size->X+2)*(size->Y+2);i++){
 			if(field[i].player == player)
 				field[i].player = -1;
+			if(field[i].confirmedPlayer == player)
+				field[i].confirmedPlayer = -1;
 		}
 //	}
 }
@@ -376,7 +378,7 @@ void Minefield::revealSurroundings(Point* cell, int player, Score::scoreSheet* s
 			continue;
 
 		int n=-1;
-		if(cells(&next)->reveal(player, &n, true, gc->players[0].playerNo, score)){
+		if(cells(&next)->reveal(player, &n, true, score)){
 			revealedCells.AddANode();
 			revealedCells.Tail->Data = (long)new Point(next);
 

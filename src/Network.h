@@ -164,12 +164,27 @@ public:
 	typedef struct mmpMSG_client_minefield_click {
 		GUI::Mouse_Action ma;
 		Point p;
+		int serial;	// counts up, so that the player knows which click has been answered
 	};
 
 	typedef struct mmpMSG_server_broadcast_minefield_click {
-		mmpMSG_client_minefield_click click;
 		int player;
-		int score;	// the player's new total
+		int serial;	// the same number as in the click
+	};
+
+	// one cell that a click has changed
+	struct cellUpdate {
+		short x;
+		short y;
+		char state;	// Cell::STATE
+		char player;
+		char neighbourBombs;	// only filled in for a revealed cell
+		bool isBomb;	// only filled in for a revealed cell
+	};
+
+	typedef struct mmpMSG_server_broadcast_cells {
+		int count;
+		cellUpdate cells[CELLS_PER_MESSAGE];
 	};
 
 	typedef struct mmpMSG_server_broadcast_player_change_score {
@@ -215,7 +230,7 @@ public:
 
 		// client sending click
 		mmp_client_minefield_click,
-		// server broadcasts client left click on the board
+		// server has dealt with a click. the cells it changed have been sent already
 		mmp_server_broadcast_minefield_click,
 
 		
@@ -256,6 +271,9 @@ public:
 		mmp_client_request_server_details,
 
 		mmp_server_details,
+
+		// the cells that a click has changed, in as many messages as it takes
+		mmp_server_broadcast_cells,
 
 		/*****************************************************
 		this stays at the end at all times
