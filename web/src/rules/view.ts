@@ -30,9 +30,23 @@ export const toChange = (o: Outcome): Change => ({
   totals: o.totals,
 });
 
+/** Full trust only: this player's own copy of the board, to show their clicks at once. */
+interface Guess {
+  game: Game;
+  /** What the host has said about each cell. */
+  truth: { state: Cell["state"]; owner: number }[];
+  /** Own clicks that the host has not answered yet, and the cells they changed here. */
+  waiting: { id: number; x: number; y: number; action: number; cells: Cell[] }[];
+}
+
 /**
- * What one player sees. It holds only what the host said, plus the cells this player is
- * holding down, so no two screens can disagree (BUG-3, 4, 14 and 25).
+ * What one player sees: what the host said, plus the cells this player is holding down, so
+ * no two screens can disagree for long (BUG-3, 4, 14 and 25).
+ *
+ * Zero trust: that is all, and a click shows when the host answers. Full trust: the player
+ * also has the board, so their unanswered clicks are shown on top. Each answer from the host
+ * takes those clicks back, applies the answer, and plays what is still unanswered again. So a
+ * wrong guess corrects itself, and the host always wins.
  */
 export class View {
   cells: SeenCell[] = [];
@@ -45,6 +59,8 @@ export class View {
   private held: SeenCell[] = [];
   /** The board to play on alone, until a game on a server starts. */
   private practice: Game | null = null;
+  private guess: Guess | null = null;
+  private lastId = 0;
 
   constructor(public width: number, public height: number, public playerLimit: number) {
     this.clear(width, height);
@@ -63,8 +79,14 @@ export class View {
     this.totals = new Array(limit + 1).fill(0);
   }
 
-  newGame(width: number, height: number): void {
+  /** `board` is null in a zero-trust game. */
+  newGame(width: number, height: number, board: Board | null): void {
     this.practice = null;
+    this.guess = board && {
+      game: new Game(board, Mode.DeathMatch, DEATH_MATCH, this.playerLimit), // only its cells are used
+      truth: board.cells.map(() => ({ state: "closed", owner: 0 })),
+      waiting: [],
+    };
     this.clear(width, height);
     this.totals.fill(0);
   }
@@ -86,12 +108,12 @@ export class View {
     return around(this.cells, this.width, this.height, c);
   }
 
-  /** Returns true when the click must be sent to the host. */
-  mouse(x: number, y: number, action: number, buttons: number): boolean {
+  /** The number of the click when it must be sent to the host, otherwise 0. */
+  mouse(x: number, y: number, action: number, buttons: number): number {
     const p = this.at(x, y);
     if (!p || (this.over && !this.practice)) {
       this.hold([]);
-      return false;
+      return 0;
     }
     let useful = false;
     switch (action) {
@@ -116,10 +138,19 @@ export class View {
         useful = p.state !== "open" && (p.state !== "flagged" || this.mine(p));
         break;
     }
-    if (!useful || !this.practice) return useful;
-    const outcome = this.practice.click(0, action, x, y);
-    if (outcome) this.show(toChange(outcome));
-    return false;
+    if (!useful) return 0;
+    if (this.practice) {
+      const outcome = this.practice.click(0, action, x, y);
+      if (outcome) this.show(toChange(outcome));
+      return 0;
+    }
+    const id = ++this.lastId;
+    if (this.guess) {
+      const cells = this.guess.game.click(this.me, action, x, y)?.cells ?? [];
+      this.guess.waiting.push({ id, x, y, action, cells });
+      this.showGuess(cells);
+    }
+    return id;
   }
 
   private hold(cells: SeenCell[]): void {
@@ -132,24 +163,64 @@ export class View {
     return c.owner === 0 || c.owner === this.me;
   }
 
-  change(change: Change): void {
-    this.show(change);
+  /** `answered` is the number of the last own click that the host has dealt with. */
+  change(change: Change, answered: number): void {
+    if (this.guess) this.correct(this.guess, change, answered);
+    else this.show(change);
     for (const [n, total] of change.totals) this.setTotal(n, total);
   }
 
+  private correct(guess: Guess, change: Change, answered: number): void {
+    const { game, truth } = guess;
+    const { cells } = game.board;
+    const touched = new Set(this.takeBack(guess));
+    for (const index of change.cells) {
+      const c = cells[index];
+      if (!c) continue;
+      c.state = truth[index]!.state = change.state;
+      c.owner = truth[index]!.owner = change.state === "closed" ? 0 : change.player;
+      touched.add(c);
+    }
+    guess.waiting = guess.waiting.filter((w) => w.id > answered);
+    for (const w of guess.waiting) {
+      w.cells = game.click(this.me, w.action, w.x, w.y)?.cells ?? [];
+      for (const c of w.cells) touched.add(c);
+    }
+    this.showGuess(touched);
+  }
+
+  /** Puts the cells of unanswered clicks back to what the host said. */
+  private takeBack({ game, truth, waiting }: Guess): Cell[] {
+    const cells = waiting.flatMap((w) => w.cells);
+    for (const c of cells) ({ state: c.state, owner: c.owner } = truth[c.index]!);
+    game.over = false;
+    return cells;
+  }
+
+  /** The host ended the game. Clicks it didn't answer in time never happened. */
+  end(): void {
+    this.over = true;
+    this.hold([]);
+    if (this.guess) this.showGuess(this.takeBack(this.guess));
+    this.guess = null;
+  }
+
+  private showGuess(cells: Iterable<Cell>): void {
+    for (const c of cells) this.put(c.index, c.state, c.owner, c.mine ? MINE : c.number);
+  }
   private show(change: Change): void {
-    change.cells.forEach((index, i) => {
-      const c = this.cells[index];
-      if (!c) return;
-      if (c.state === "flagged" && this.mine(c)) this.flagCounter--;
-      c.state = change.state;
-      c.owner = change.state === "closed" ? 0 : change.player;
-      if (c.state === "flagged" && this.mine(c)) this.flagCounter++;
-      if (c.state === "open") {
-        c.mine = change.numbers[i] === MINE;
-        c.number = change.numbers[i] ?? 0;
-      }
-    });
+    change.cells.forEach((index, i) => this.put(index, change.state, change.state === "closed" ? 0 : change.player, change.numbers[i] ?? 0));
+  }
+  private put(index: number, state: Cell["state"], owner: number, number: number): void {
+    const c = this.cells[index];
+    if (!c || (state === "closed" && c.state === "pressed")) return;
+    if (c.state === "flagged" && this.mine(c)) this.flagCounter--;
+    c.state = state;
+    c.owner = owner;
+    if (state === "flagged" && this.mine(c)) this.flagCounter++;
+    if (state !== "open") return;
+    c.mine = number === MINE;
+    c.number = number;
   }
 
   setTotal(n: number, value: number): void {
@@ -157,6 +228,7 @@ export class View {
   }
 
   playerLeft(n: number): void {
-    for (const c of this.cells) if (c.owner === n) c.owner = GONE;
+    for (const c of [...this.cells, ...(this.guess?.truth ?? [])]) if (c.owner === n) c.owner = GONE;
+    this.guess?.game.playerLeft(n);
   }
 }

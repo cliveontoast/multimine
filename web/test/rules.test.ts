@@ -183,11 +183,14 @@ test("boards with no room for the mines are refused", () => {
   expect(Board.random(30, 30, 200, () => seed++)!.cells.filter((c) => c.mine).length).toBe(200);
 });
 
-test("screens always agree with the host, however late the messages are (BUG-3, 4, 14, 25)", async () => {
+for (const trust of [0, 1])
+test(`${trust ? "full" : "zero"} trust: screens always agree with the host, however late the messages are (BUG-3, 4, 14, 25)`, async () => {
   let games = 0;
+  let guessed = 0;
   for (let seed = 1; seed <= 60; seed++) {
     const t = await table(["Ann", "Bob", "Cat"]);
     t.host.pickMode(seed % 3);
+    t.host.pickTrust(trust);
     await t.begin();
     const r = new Random(seed);
     const pending = (t.net as any).pending as (() => void)[];
@@ -196,6 +199,7 @@ test("screens always agree with the host, however late the messages are (BUG-3, 
       const p = t.players[r.next() % 3]!;
       // Few cells and many clicks, so that players get in each other's way.
       p.mouse(r.next() % 9, r.next() % 9, [0, 1, 2, 2, 3, 4, 5, 5, 6][r.next() % 9]!, r.next() % 4);
+      if (p.game.cells.some((c, i) => c.state === "open" && t.board().cells[i]!.state !== "open")) guessed++;
       for (let n = r.next() % 4; n > 0; n--) pending.shift()?.();
     }
     await t.net.settle();
@@ -210,6 +214,60 @@ test("screens always agree with the host, however late the messages are (BUG-3, 
     if (isOver(t)) games++;
   }
   expect(games).toBeGreaterThan(5);
+  if (trust) expect(guessed).toBeGreaterThan(100);
+  else expect(guessed).toBe(0);
 }, 60_000);
 
 const isOver = (t: Awaited<ReturnType<typeof table>>) => t.players[0]!.game.over;
+
+describe("full trust", () => {
+  const start = async (trust: number) => {
+    const t = await table(["Ann", "Bob"]);
+    const got: any[] = [];
+    const inbox = (t.players[1] as any).connection.inbox;
+    const pass = inbox.message.bind(inbox);
+    inbox.message = (m: any) => (got.push(m), pass(m));
+    t.host.pickTrust(trust);
+    await t.begin();
+    return { t, got, ann: t.players[0]!, bob: t.players[1]!, cell: t.board().cells.find((c) => !c.mine && c.number > 0)! };
+  };
+
+  test("your own click shows at once; in zero trust it waits for the host", async () => {
+    for (const trust of [0, 1]) {
+      const { t, bob, cell } = await start(trust);
+      bob.mouse(cell.x, cell.y, Action.Open, 0);
+      expect(bob.game.at(cell.x, cell.y)!.state).toBe(trust ? "open" : "closed");
+      await t.net.settle();
+      expect(bob.game.at(cell.x, cell.y)).toMatchObject({ state: "open", number: cell.number, owner: 2 });
+      expect(bob.game.totals[0]).toBe(cell.number);
+    }
+  });
+
+  test("only full trust sends the seed", async () => {
+    expect((await start(1)).got.find((m) => m.type === 13).board).toMatchObject({ mines: 10 });
+    const { got } = await start(0);
+    expect(got.find((m) => m.type === 13).board).toBeNull();
+    expect(JSON.stringify(got)).not.toContain("seed");
+  });
+
+  test("when two players clash, the host's answer replaces the guess", async () => {
+    const { t, ann, bob, cell } = await start(1);
+    ann.mouse(cell.x, cell.y, Action.Open, 0); // reaches the host first
+    bob.mouse(cell.x, cell.y, Action.Flag, 0);
+    expect(bob.game.at(cell.x, cell.y)!.state).toBe("flagged");
+    expect(bob.game.flagCounter).toBe(1);
+    await t.net.settle();
+    expect(bob.game.at(cell.x, cell.y)).toMatchObject({ state: "open", owner: 1 });
+    expect(bob.game.flagCounter).toBe(0);
+    expect(bob.game.totals[0]).toBe(0);
+  });
+
+  test("clicks that arrive after the end never happened", async () => {
+    const { t, bob, cell } = await start(1);
+    t.host.pressStart(); // stops the game
+    bob.mouse(cell.x, cell.y, Action.Open, 0);
+    expect(bob.game.at(cell.x, cell.y)!.state).toBe("open");
+    await t.net.settle();
+    expect(bob.game.at(cell.x, cell.y)!.state).toBe("closed");
+  });
+});

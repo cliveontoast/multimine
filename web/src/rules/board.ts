@@ -33,7 +33,7 @@ export function at<C>(cells: C[], width: number, height: number, x: number, y: n
 export class Board {
   readonly cells: Cell[] = [];
 
-  private constructor(readonly width: number, readonly height: number, readonly mines: number) {
+  private constructor(readonly width: number, readonly height: number, readonly mines: number, readonly seed: number) {
     for (let y = 0; y < height; y++)
       for (let x = 0; x < width; x++)
         this.cells.push({ index: this.cells.length, x, y, mine: false, number: 0, state: "closed", owner: 0, payable: true });
@@ -42,7 +42,7 @@ export class Board {
   /** The same board as v27 for the same seed. Null when 11 tries in a row hit a mine, as in v27. */
   static make(width: number, height: number, mines: number, seed: number): Board | null {
     if (!(width >= 1 && height >= 1)) return null;
-    const board = new Board(width, height, mines);
+    const board = new Board(width, height, mines, seed);
     const random = new Random(seed);
     const pick = () => {
       const x = random.next() % width;

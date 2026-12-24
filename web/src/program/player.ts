@@ -1,4 +1,4 @@
-import { randomSeed } from "../rules/board.ts";
+import { Board, randomSeed } from "../rules/board.ts";
 import { View } from "../rules/view.ts";
 import { realClock, type Clock } from "./clock.ts";
 import type { Files } from "./files.ts";
@@ -171,7 +171,8 @@ export class Player {
   // Playing ------------------------------------------------------------------------------
 
   mouse(x: number, y: number, action: number, buttons: number): void {
-    if (this.game.mouse(x, y, action, buttons)) this.send({ type: 11, action, x, y });
+    const id = this.game.mouse(x, y, action, buttons);
+    if (id) this.send({ type: 11, id, action, x, y });
   }
 
   chat(text: string): void {
@@ -246,7 +247,7 @@ export class Player {
         if (!this.gameOn) this.hooks.otherLeft();
         break;
       case T.NewGame:
-        game.newGame(m.width, m.height);
+        game.newGame(m.width, m.height, m.board && Board.make(m.width, m.height, m.board.mines, m.board.seed));
         this.timerBase = 0; // in every mode (BUG-7)
         this.timerFrom = null;
         this.hooks.getReady();
@@ -259,7 +260,7 @@ export class Player {
         break;
       case T.End: {
         const playing = !game.over;
-        game.over = true;
+        game.end();
         if (playing) this.hooks.end();
         else if (!this.gameOn) this.hooks.cancelled();
         this.gameOn = false;
@@ -267,7 +268,7 @@ export class Player {
         break;
       }
       case T.Clicked:
-        game.change(m);
+        game.change(m, m.answered);
         break;
       case T.Chatted:
         this.write(`${this.nameOf(m.player)}: ${m.text}`);
@@ -295,6 +296,8 @@ export class Player {
       d.boxes.mines = String(size.mines);
     } else if (control === Control.mode) {
       d.mode = Number(value);
+    } else if (control === Control.trust) {
+      d.trust = Number(value);
     } else {
       const box = BOXES.find((b: Box) => Control[b] === control);
       if (box) d.boxes[box] = String(value).slice(0, 3);
