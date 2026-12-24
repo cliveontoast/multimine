@@ -482,8 +482,8 @@ void Network::processPendingMessage(mmpMSG head, int player){
 			case mmp_server_broadcast_minefield_click:
 			{
 				mmpMSG_server_broadcast_minefield_click* msg = (mmpMSG_server_broadcast_minefield_click*)head.data;
-				gcc->mouseEventMinefield(msg->score.current_player, &(msg->click.p), msg->click.ma, 0);
-				gcc->updatePlayerScore(msg->score);
+				gcc->mouseEventMinefield(msg->player, &(msg->click.p), msg->click.ma, 0);
+				gcc->updatePlayerScore(msg->player, msg->score);
 				break;
 			}
 			case mmp_server_broadcast_end_game:
@@ -492,7 +492,7 @@ void Network::processPendingMessage(mmpMSG head, int player){
 			case mmp_server_broadcast_player_change_score:
 			{
 				mmpMSG_server_broadcast_player_change_score* msg = (mmpMSG_server_broadcast_player_change_score*)head.data;
-				gcc->updatePlayerScore(msg->score);
+				gcc->updatePlayerScore(msg->player, msg->score);
 				break;
 			}
 			case mmp_server_broadcast_chat_message:
