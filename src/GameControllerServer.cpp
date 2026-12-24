@@ -223,6 +223,26 @@ void GameControllerServer::finishGame(){
 			changeScore(i, endScore.cp_score);
 		}
 	}
+	announceWinner();
+}
+
+void GameControllerServer::announceWinner(){
+	vector<int> winners; // everyone with the highest score
+	for(int i=1;i<=maxPlayers;i++){
+		if(!isPlaying(i))
+			continue;
+		if(!winners.empty() && players[i].score > players[winners[0]].score)
+			winners.clear();
+		if(winners.empty() || players[i].score == players[winners[0]].score)
+			winners.push_back(i);
+	}
+
+	Network::mmpMSG_server_broadcast_winner msg;
+	msg.winners = winners.size();
+	for(unsigned int w=0;w<winners.size();w++){
+		msg.player = winners[w];
+		net->broadcastMessage(Network::mmp_server_broadcast_winner, &msg);
+	}
 }
 
 void GameControllerServer::changeScore(int player, int points){

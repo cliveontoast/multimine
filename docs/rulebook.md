@@ -19,7 +19,7 @@ Ids from the earlier document (`multimine-v27-rules.md`) are kept. Ids marked �
 
 ## 1. The game in short
 
-Several players share one minefield over the network and all click at the same time. There are no turns and nobody dies. Points come from opening numbered cells and, in Death match, from placing flags. Opening mines and leaving wrong flags cost points. The game ends when no safe cell is still closed and unflagged. The highest score wins, but the game never announces a winner.
+Several players share one minefield over the network and all click at the same time. There are no turns and nobody dies. Points come from opening numbered cells and, in Death match, from placing flags. Opening mines and leaving wrong flags cost points. The game ends when no safe cell is still closed and unflagged. The highest score wins, and the game names the winner.
 
 ## 2. The board
 
@@ -145,7 +145,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | END-2 | A wrong flag on the last safe cell ends the game. Its owner then pays the end penalty. | Minefield.cpp:183 | Run |
 | END-3 | At the end, clicks stop, then the wrong-flag penalties are taken, then final scores are sent. | GameControllerServer.cpp:182-196 | Run |
 | END-4 | "Stop game" takes the wrong-flag penalties too. It ends the game in the same way as opening the last safe cell. | GameControllerServer.cpp, finishGame | Run (v29) |
-| END-5 | Wrong flags are shown at the end, on every screen. Leftover mines are not. No winner is announced. The smiley wears sunglasses for everyone, not only the winner. **New versions change this: see NEW-3.** | Minefield.cpp, markWrongFlags; MinefieldGUI.cpp, drawCell | Run (v29) |
+| END-5 | Wrong flags are shown at the end, on every screen. Leftover mines are not. The winner is named in the chat. | Minefield.cpp, markWrongFlags; GameControllerServer.cpp, announceWinner | Run (v29) |
 | END-6 | There is no time limit and no penalty for doing nothing. | whole source | Read |
 | END-7 † | The end is only checked after a click reaches the server. If a player leaves, that alone never ends a game. | GameControllerServer.cpp:182 | Read |
 | END-8 † | Players who left pay no end penalty. | GameControllerServer.cpp:188 | Read |
@@ -160,6 +160,12 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 
 - It shows the wrong flags (NEW-4), takes the penalties and names the winner (NEW-3).
 - Stopping during the 5 second countdown scores nothing and names nobody. "Stop Server" also does neither.
+
+**The winner (NEW-3).** Asked for by Clive on 24 December 2026.
+
+- The chat says "System: Alice wins with 45 points". On a tie, each of them "shares first place with 45 points".
+- Only the winners' smileys wear sunglasses. The others smile.
+- Only players who started the game and are still there count. A negative score can win.
 
 ## 6. Hosting, joining and leaving
 
@@ -239,7 +245,6 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 
 1. Should a remake pay the odd spread scoring as it is (SCORE-4), or all 8 neighbours as `SCORING.txt` says?
 3. Should a flag still pay straight away, before anyone knows if it is right?
-5. Should the game announce a winner, and show leftover mines and wrong flags? The 2006 to-do list wanted wrong flags shown. **Answered: yes to a winner and wrong flags (NEW-3, NEW-4). Leftover mines stay hidden.**
 6. Should the first click be safe? **Answered: yes, free of charge (NEW-7).**
 7. Should pressing right first in a two-button chord still place a flag?
 8. Do you agree with each suggested fix in section 8? They are in the browser version now, so you can try them.
@@ -263,14 +268,7 @@ Asked for by Clive on 24 December 2026. The browser version has NEW-1 and NEW-2.
 
 | Id | Rule |
 |---|---|
-| NEW-3 | **The winner is announced.** After the final scores, the host's program names the player with the highest score. Replaces the winner part of END-5. |
 | NEW-7 | **Your first click is safe.** Left clicks that open mines cost nothing until you open a safe cell, for 5 mines at most. |
-
-**NEW-3 in detail.**
-
-- The chat says "System: Alice wins with 45 points". On a tie, each of them "shares first place with 45 points".
-- Only the winners' smileys wear sunglasses. The others smile.
-- Only players who started the game and are still there count. A negative score can win.
 
 **NEW-7 in detail.**
 

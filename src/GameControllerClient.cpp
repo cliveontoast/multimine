@@ -445,6 +445,24 @@ void GameControllerClient::updatePlayerScore(int player, int score){
 		gui->redrawDigitalDisplayGUI(players[player].ddgui);
 }
 
+void GameControllerClient::announceWinner(int player, int winners){
+	if(player < 1 || player > maxPlayers)
+		return;
+	bool me = player == players[0].playerNo;
+	int score = players[me ? 0 : player].score;
+
+	stringstream ss;
+	ss << players[player].name << (winners == 1 ? " wins with " : " shares first place with ") << score;
+	ss << (score == 1 ? " point" : " points");
+	string text = ss.str();
+	incommingChatMessage(0, (char*)text.c_str());
+
+	if(me){
+		s->state = Smilie::Shades;
+		gui->redrawSmilie();
+	}
+}
+
 void GameControllerClient::mouseEventSmilie(bool mouseInSmilie, GUI::Mouse_Action mouse_action, int button_state){
 	s->mouseEvent(mouseInSmilie, mouse_action, button_state);
 }
@@ -647,7 +665,7 @@ void GameControllerClient::CARGameOff(){
 	unanswered.clear(); // the server did not get to these before the end
 	catchUpWithServer();
 	playing = false;
-	s->state = Smilie::Shades;
+	s->state = Smilie::Smile;
 	gui->redrawSmilie();
 }
 
