@@ -40,7 +40,7 @@ class Game:
         self.limit, self.me = player_limit, me
         self.settings = settings or Settings()
         self.total = {n: 0 for n in range(-1, player_limit + 1)}
-        self.over, self.last, self.spreading_now = True, None, False
+        self.over, self.last = True, None
         self.width = self.height = 0
 
     # ---- section 4
@@ -130,11 +130,20 @@ class Game:
         return done
 
     def open_around(self, p, who, sheet):
-        direct, self.spreading_now = not self.spreading_now, True
-        for q in self.around(p):
-            self.reveal(q, who, True, direct, sheet)
-        if direct:
-            self.spreading_now = False
+        # A list instead of recursion, so that a huge empty board can't overflow the stack (BUG-27).
+        frames = [(p, self.around(p), True, None)]                # cell, cells left, direct, how to score the cell
+        while frames:
+            cell, left, direct, own = frames[-1]
+            q = next(left, None)
+            if q is None:
+                frames.pop()
+                if own is not None:
+                    self.score_open(cell, True, own, sheet)
+            elif self.open(q, who, True, sheet):
+                if self.cells[q].number == 0:
+                    frames.append((q, self.around(q), False, direct))
+                else:
+                    self.score_open(q, True, direct, sheet)
 
     def act(self, who, p, action, buttons, sheet):
         result = None
@@ -201,10 +210,12 @@ class Game:
 
     def use_up(self, p):
         self.cells[p].payable = False
-        for q in self.around(p):
-            if self.cells[q].number == 0 and self.cells[q].payable:
-                self.use_up(q)
-            self.cells[q].payable = False
+        waiting = [p]
+        while waiting:
+            for q in self.around(waiting.pop()):
+                if self.cells[q].number == 0 and self.cells[q].payable:
+                    waiting.append(q)
+                self.cells[q].payable = False
 
     def score_flag(self, placed, sheet):
         n = 5 if self.mode == DEATHMATCH else self.settings.flag
