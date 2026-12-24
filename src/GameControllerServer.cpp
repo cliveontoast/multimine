@@ -8,7 +8,7 @@ GameController(hWnd){
 	setMaxPlayers(_maxPlayers);
 	*currentPlayer = realPlayer;
 
-	server_hash = GetTickCount();
+	server_hash = SERVER_HASH(MULTI_MINE_VERSION, GetTickCount());
 	
 	try { 
 		net = new Network(this, isClient(), NULL, port);
