@@ -39,6 +39,10 @@ public:
 
 	void closeSocket(int player);
 
+	/** The server drops one connection after an error on it, and keeps the others
+	*/
+	void dropConnection(SOCKET s, UINT NETWORK_MSG);
+
 	void processPendingMessage(mmpMSG, int player);
 
 	// if its zero, send to all connections

@@ -49,6 +49,11 @@ void GameController::networkEvent(LPARAM lParam, SOCKET sock, UINT msg){
 		}
 	}
 	catch(MMPSocket::SocketException e){
+		if(!isClient() && msg != SERVER_LISTENING_SOCKET_EVENT){
+			delete[] e.msg;
+			net->dropConnection(sock, msg);
+			return;
+		}
 		delete net;
 		net = NULL;
 		processErrorMessage(e);
