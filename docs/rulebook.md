@@ -195,7 +195,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-5 | A player who joins during a game is told to wait, but their clicks count on the real board while they see a different one. | GameControllerClient.cpp:280 | Read | They wait for the next game. |
 | BUG-14 † | If you are holding left (or a chord) on a cell when another player flags it, your screen never shows the flag. | Cell.cpp:23-49 | Run (new) | Show the flag. |
 | BUG-15 † | Once you have joined a server, the practice board stops responding, and it stays dead after you leave. | GameControllerClient.cpp:280, 441-453 | Read | Give a working practice board. |
-| BUG-17 † | One message of an unknown type from anyone stops the whole server for everyone. Any program that connects and sends something else can do it. | Network.cpp:710, GameController.cpp:51 | Read | Drop only that connection. |
 | BUG-19 † | A player whose screen is too small for the board stays in the game with no board, because the checksum was sent first. | GameControllerClient.cpp:467, 480, 649 | Read | Check the size first. |
 | BUG-25 † | The flag counter is not put right if another player opens your flagged cell, or beats you to the flag. | GameControllerClient.cpp:315 | Run (new), Run | Recount. |
 | BUG-26 † | The board check can pass two different boards (BOARD-7). Mines in the first row or column add nothing, and different boards can add up to the same sum: a mine at (2,3) counts the same as one at (3,2). A player with the wrong board could then stay in the game. | Minefield.cpp:105-111, GameControllerServer.cpp:437 | Run (the sum), Read | Compare every mine position. |
@@ -221,7 +220,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 
 | Earlier text | Correction |
 |---|---|
-| "An unknown type ends the connection." | On the server it stops the server for everyone (BUG-17). |
 | UI-6: a board too big for the screen is refused. | The player is not refused. They stay in the game without a board (BUG-19). |
 | UI-1: before joining you can play the practice board. | True only until you first join a server (BUG-15). |
 
