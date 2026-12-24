@@ -144,7 +144,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | END-1 | The game ends when no safe cell is still closed and unflagged. Mines need not be flagged. | Minefield.cpp:181 | Run |
 | END-2 | A wrong flag on the last safe cell ends the game. Its owner then pays the end penalty. | Minefield.cpp:183 | Run |
 | END-3 | At the end, clicks stop, then the wrong-flag penalties are taken, then final scores are sent. | GameControllerServer.cpp:182-196 | Run |
-| END-4 | "Stop game" ends the game **without** the wrong-flag penalties. **New versions change this: see NEW-6.** | multimine.cpp:712 | Read |
+| END-4 | "Stop game" takes the wrong-flag penalties too. It ends the game in the same way as opening the last safe cell. | GameControllerServer.cpp, finishGame | Run (v29) |
 | END-5 | Wrong flags are shown at the end, on every screen. Leftover mines are not. No winner is announced. The smiley wears sunglasses for everyone, not only the winner. **New versions change this: see NEW-3.** | Minefield.cpp, markWrongFlags; MinefieldGUI.cpp, drawCell | Run (v29) |
 | END-6 | There is no time limit and no penalty for doing nothing. | whole source | Read |
 | END-7 † | The end is only checked after a click reaches the server. If a player leaves, that alone never ends a game. | GameControllerServer.cpp:182 | Read |
@@ -155,6 +155,11 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 - It covers every wrong flag, whoever placed it. The picture is `cell_wrong_bomb.bmp` in the flag owner's colour, or grey if the owner left.
 - Right flags and unopened mines stay as they are.
 - The order at the end is: clicks stop, wrong flags are shown, penalties are taken, final scores are sent, the winner is named.
+
+**"Stop game" (NEW-6).** Asked for by Clive on 24 December 2026.
+
+- It shows the wrong flags (NEW-4), takes the penalties and names the winner (NEW-3).
+- Stopping during the 5 second countdown scores nothing and names nobody. "Stop Server" also does neither.
 
 ## 6. Hosting, joining and leaving
 
@@ -234,7 +239,6 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 
 1. Should a remake pay the odd spread scoring as it is (SCORE-4), or all 8 neighbours as `SCORING.txt` says?
 3. Should a flag still pay straight away, before anyone knows if it is right?
-4. Should "Stop game" skip the wrong-flag penalties? **Answered: no, take them (NEW-6).**
 5. Should the game announce a winner, and show leftover mines and wrong flags? The 2006 to-do list wanted wrong flags shown. **Answered: yes to a winner and wrong flags (NEW-3, NEW-4). Leftover mines stay hidden.**
 6. Should the first click be safe? **Answered: yes, free of charge (NEW-7).**
 7. Should pressing right first in a two-button chord still place a flag?
@@ -260,7 +264,6 @@ Asked for by Clive on 24 December 2026. The browser version has NEW-1 and NEW-2.
 | Id | Rule |
 |---|---|
 | NEW-3 | **The winner is announced.** After the final scores, the host's program names the player with the highest score. Replaces the winner part of END-5. |
-| NEW-6 | **"Stop game" takes the wrong-flag penalties.** It ends the game in the same way as opening the last safe cell. Replaces END-4. |
 | NEW-7 | **Your first click is safe.** Left clicks that open mines cost nothing until you open a safe cell, for 5 mines at most. |
 
 **NEW-3 in detail.**
@@ -268,11 +271,6 @@ Asked for by Clive on 24 December 2026. The browser version has NEW-1 and NEW-2.
 - The chat says "System: Alice wins with 45 points". On a tie, each of them "shares first place with 45 points".
 - Only the winners' smileys wear sunglasses. The others smile.
 - Only players who started the game and are still there count. A negative score can win.
-
-**NEW-6 in detail.**
-
-- It shows the wrong flags (NEW-4), takes the penalties and names the winner (NEW-3).
-- Stopping during the 5 second countdown scores nothing and names nobody. "Stop Server" also does neither.
 
 **NEW-7 in detail.**
 

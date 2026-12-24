@@ -201,19 +201,26 @@ void GameControllerServer::playerClicked(int player, Network::mmpMSG_client_mine
 			changeScore(score.wrongFlagOwners[f], Score::getWrongFlagPenalty(gameType));
 	}
 
-	if(mf->isEndOfGame()){
-		changedCells.clear();
-		mf->markWrongFlags();
-		sendChangedCells();
+	if(mf->isEndOfGame())
+		finishGame();
+}
 
+void GameControllerServer::finishGame(){
+	if(starting){ // stopped before it began, so there is nothing to score
 		CARGameOff();
+		return;
+	}
+	changedCells.clear();
+	mf->markWrongFlags();
+	sendChangedCells();
 
-		for(int i=1;i<=maxPlayers;i++){
-			if(isPlaying(i)){
-				Score::scoreSheet endScore(i);
-				mf->getEndScoreForPlayer(&endScore);
-				changeScore(i, endScore.cp_score);
-			}
+	CARGameOff();
+
+	for(int i=1;i<=maxPlayers;i++){
+		if(isPlaying(i)){
+			Score::scoreSheet endScore(i);
+			mf->getEndScoreForPlayer(&endScore);
+			changeScore(i, endScore.cp_score);
 		}
 	}
 }
