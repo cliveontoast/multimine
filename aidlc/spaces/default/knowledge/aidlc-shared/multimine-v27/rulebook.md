@@ -1,5 +1,7 @@
 # Multimine v27 rulebook
 
+This explains the rules. To write a new version, use the exact steps in [spec-rules.md](spec-rules.md).
+
 Every rule found in the C++ version 27 source in `src/` (last changed 12 April 2007). The C# port was not read.
 
 **How sure each rule is**
@@ -136,7 +138,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | NET-9 | The scoring boxes matter only in Tournament and 3BV. Picking Death match locks them, but starting the server or ending a game unlocks them. All settings lock while a game is on. | GameControllerServer.cpp:108, 124, 372, 423 | Read |
 | NET-10 | Chat messages are up to 99 characters and go to everyone, including the sender. The server fills in who sent it. | GameController.cpp:61, GameControllerServer.cpp:451 | Read |
 | NET-11 † | A place is typed as `name` or `name:port`. Without a port, 14988 is used. | multimine.cpp:225-245 | Read |
-| NET-12 † | The join list offers recent places, then `toast.hopto.org`. | multimine.cpp:181-200 | Read |
+| NET-12 † | The join list offers `localhost`, then recent places, then `toast.hopto.org`. | multimine.cpp:181-200 | Read |
 | NET-13 † | Before connecting, everyone (the host too) must close a leftover test message: "This client successfully connected to server (above)...". It appears before the connection is tried, so it can be wrong. | MMPSocket.cpp:184 | Read |
 | NET-14 † | The host's changes to size, mode and scores show live on other players' screens. The label "Score for each 3BV" does not, so joiners always see "Multiplier For Neighbouring Mines". | GameControllerServer.cpp:69, 136-141 | Read |
 | NET-15 † | A player who leaves loses their score. If they come back they are a new player with 0. | GameController.cpp:193 | Read |

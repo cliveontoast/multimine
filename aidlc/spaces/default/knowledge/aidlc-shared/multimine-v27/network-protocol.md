@@ -61,7 +61,7 @@ Each entry is offset, then field.
 | 9 | 0 player, 4 name |
 | 10 | 0 player, 4 colour |
 | 11 | 0 action, 4 x, 8 y |
-| 12 | 0 action, 4 x, 8 y, 12 clicker, 16 clicker's total, 20 flagger, 24 flagger's total |
+| 12 | 0 action, 4 x, 8 y, 12 clicker, 16 clicker's total, 20 flagger, 24 flagger's total (meaningless when the flagger is 0) |
 | 13 | 0 seed, 4 **height**, 8 **width**, 12 mines, 16 mode |
 | 16 | 0 player, 4 total, 8 zero, 12 zero |
 | 18 | 0 player |
@@ -132,7 +132,7 @@ sequenceDiagram
 
 In words: the board itself is never sent, only its seed. Clicks are sent, not their results. Every program replays each click on its own copy of the board, so all copies must follow the same rules in the same order.
 
-A click that changes nothing on the server is not sent on. The player who made it is not told.
+A click that changes nothing on the server is not sent on, and the player who made it is not told. The exception is a chord whose flag count matches: it is always sent on, even if nothing was left to open.
 
 ## Things a compatible program must get right
 

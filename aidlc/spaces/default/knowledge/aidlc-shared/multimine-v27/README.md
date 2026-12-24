@@ -1,37 +1,42 @@
 # Multimine v27, reverse engineered
 
-Notes on the C++ version 27 game in `src/`, written on 24 December 2026 from commit 9f6607e.
+The aim: someone can write Multimine again in any language from this folder alone, without the old source.
 
-| Document | What is in it |
+Written on 24 December 2026 from the C++ version 27 source, commit 9f6607e.
+
+## Writing a new version
+
+| Order | Document | What it gives you |
+|---|---|---|
+| 1 | [rulebook.md](rulebook.md) | The rules in plain words, the known bugs, and the questions still open |
+| 2 | [spec-rules.md](spec-rules.md) | Exact steps for the board, clicks and scoring |
+| 3 | [test-vectors](test-vectors/README.md) | 70 recorded games and 34 boards to check your version against |
+| 4 | [spec-program.md](spec-program.md) | Hosting, joining, game flow, chat, files and every message shown |
+| 5 | [network-protocol.md](network-protocol.md) | Every network message, byte by byte. Needed only to play with v27. |
+| 6 | [spec-screens.md](spec-screens.md) | Layout, drawing, smiley, mouse and dialogs, with the [pictures](pictures) |
+
+[reference/multimine_rules.py](reference/multimine_rules.py) is the rules part already written again, in Python. It has no windows or network. Check it with `python reference/check_vectors.py`.
+
+[code-notes.md](code-notes.md) describes the old code. You don't need it for a new version.
+
+## How far this is proved
+
+| Part | Checked how |
 |---|---|
-| [rulebook.md](rulebook.md) | Every game rule, the bugs, disagreements between documents and code, and questions for Clive |
-| [network-protocol.md](network-protocol.md) | Every network message, byte by byte, and the order they are sent |
-| [code-notes.md](code-notes.md) | How the program is built, its quality and its unused code |
-| [extra-checks.cpp](extra-checks.cpp) | The extra test games run for the rulebook |
+| Board, clicks, scoring, end of game, delayed messages | The Python version was written from `spec-rules.md` and compared with the original code on 6,000 random games (1.2 million steps). No differences. |
+| Checking the check | Ten mistakes were put into the Python version on purpose. The recorded games caught eight, and cases for the other two were then added. |
+| Message sizes and some positions | Printed by the compiler from the original header |
+| Program flow, texts, screens and other message positions | Read from the code only. The full game was not run. |
+
+The specification and the Python version have the same author, Claude, who had also read the old source. A stricter test is for someone who has not seen the old source to write a version from these documents.
 
 ## How it was made
 
-- **Not through AI-DLC.** Claude did this directly. The AI-DLC reverse-engineering stage has not been run, so its nine standard documents, its records and its approval step do not exist.
+- **Not through AI-DLC.** Claude did this directly. The AI-DLC reverse-engineering stage has not been run.
 - **Read in full:** every `.cpp` file, the dialogs and menu in `Script1.rc`, and the headers that hold game constants, message layouts or controller code.
 - **Skimmed:** the comments in the other headers, `resource.h`, the project files, `history/README.md` and the version 25 release notes.
 - **Not read:** the C# port, older versions of the source, and the 2003 design documents.
-- **Not run:** the full game with its windows and network. Rules marked Run used the original rule code on its own.
 
-- **Checked again:** the earlier rule check was re-run on 24 December 2026 and gave exactly its expected output. Every line reference was compared with the source.
+## Earlier checks
 
-## Running the extra checks
-
-Get `tests/v27-rules` from the branch `claude/project-thread-4ofsry`, replace its `main.cpp` with `extra-checks.cpp`, and run `build.bat`. The output on 24 December 2026 was:
-
-```text
-3BV two openings, top-left first: 1 then total 2
-3BV same board, bottom-right first: 1 then total 1
-FLAG while other player holds left on the cell: server flagged, holder's screen pressed
-  holder releases: server revealed scores -25/1
-right click on other's flag: flagged counter 0
-wrong flag then counter 1, after another player opens it, flagger's counter 1
-FlaggedCell static after a bad flag at the end: 3 over=1 score 3
-3BV with 1.5 pays 1, with 0.5 pays 0, Tournament with -1 pays -1
-```
-
-The `FlaggedCell` line proves nothing: that test game ended before the flag was placed. The code-notes entry about it comes from reading only.
+The rule check on the branch `claude/project-thread-4ofsry` was run again on 24 December 2026 and gave exactly its expected output. [extra-checks.cpp](extra-checks.cpp) holds eight more small cases, run by putting it in place of that check's `main.cpp`. Its `FlaggedCell` line proves nothing, because that test game ended before the flag was placed.

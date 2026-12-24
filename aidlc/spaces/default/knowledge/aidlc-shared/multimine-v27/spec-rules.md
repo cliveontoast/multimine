@@ -1,0 +1,298 @@
+# Exact rules: board, clicks and scoring
+
+This describes precisely what v27 does, bugs included, in steps that can be written in any language. Follow it literally and a new version will behave like the original. The [rulebook](rulebook.md) explains the same rules in plain words and says which behaviours look like bugs. Bug numbers here refer to it.
+
+[test-vectors](test-vectors/README.md) holds example games to check an implementation against.
+
+## 1. Conventions
+
+- Integers are 32 bit and signed. Division and conversion to integer cut towards zero.
+- `x` counts columns from 0 at the left. `y` counts rows from 0 at the top.
+- "Around a cell" means the 3x3 block centred on it, **including** the cell, limited to the board. Always visit it with x in the outer loop and y in the inner loop, both rising. The order matters.
+
+There is one copy of the game on the server and one on each client. All copies use the same steps. They differ in one value, `me`:
+
+| Copy | `me` | Number used for the local mouse |
+|---|---|---|
+| Server | 0 | none |
+| Client in a game | the player number the server gave it, from 1 | 0 |
+| Client not connected | 0 | 0 |
+
+So on a client a player has two names: 0 for a click made with its own mouse, and its real number for the same click coming back from the server.
+
+## 2. Data
+
+Each cell has:
+
+| Field | Values | At the start of a game |
+|---|---|---|
+| `mine` | yes or no | no |
+| `number` | count of mines in the 3x3 block, itself included | 0 |
+| `state` | closed, pressed, flagged, open | closed |
+| `before` | the state before the last change | closed |
+| `owner` | 0 nobody (or "me, not confirmed yet" on a client), n player n, -1 a player who left | 0 |
+| `payable` | yes or no, used only by 3BV | yes |
+
+Because a mine counts itself, a mine never has `number` 0. The number shown on a safe cell is the usual one.
+
+The board has a border one cell wide on every side. Border cells are open, not mines, and never change. They matter only in that they can be looked at without harm.
+
+Each copy also has: `mode` (0 Death match, 1 Tournament, 2 3BV), `over` (yes or no), a total for each player, and the last cell the mouse was on, `last`, which starts as "none".
+
+The server also has the scoring settings:
+
+| Setting | Type | Default |
+|---|---|---|
+| `flagPoints` | whole number | 0 |
+| `minePenalty` | whole number | 20 |
+| `wrongFlagPenalty` | whole number | 30 |
+| `endPenalty` | whole number | 40 |
+| `multiplier` | double | 1 |
+
+`areaPoints` is `multiplier` cut to a whole number.
+
+## 3. Random numbers
+
+```text
+seed(s):  r = s                                  (32 bit unsigned)
+next():   r = (r * 214013 + 2531011) mod 2^32
+          return (r >> 16) AND 0x7FFF
+```
+
+## 4. Making the board
+
+```text
+makeBoard(width, height, mines, s):
+    if width < 1 or height < 1: fail
+    reset every cell
+    seed(s)
+    pick()
+    repeat `mines` times:
+        tries = 0
+        while cell(px, py) is a mine:
+            tries = tries + 1
+            pick()
+            if tries > 10: fail
+        make cell(px, py) a mine
+        add 1 to `number` of all 9 cells of its 3x3 block
+        pick()
+
+pick():  px = next() mod width
+         py = next() mod height        (x is always drawn first)
+```
+
+After 11 taken spots in a row for one mine, the board fails, even if the next spot would have been free.
+
+`checksum` = the sum of x * y over all mines.
+
+## 5. Changing one cell
+
+These four steps are the only ways a cell changes. Each answers yes or no.
+
+```text
+press(c):
+    if c is closed:  before = closed; state = pressed; yes
+    no
+
+unpress(c):
+    if c is pressed:  state = closed; before = pressed; yes
+    no
+
+flag(c, who):
+    1. if c is closed and who = me:
+           change nothing; yes                                    (see note A)
+    2. if c is closed:
+           before = closed; state = flagged; owner = who; yes, "placed"
+    3. if c is flagged and owner = 0 and who is not 0:
+           before = flagged; owner = who; yes, "placed"           (see note B)
+    4. if c is flagged and (owner = who or owner = me):
+           before = flagged; state = closed; owner = 0; yes, "removed"
+    5. no
+
+open(c, who, spreading, sheet):
+    1. if c is open: no
+    2. if c is flagged and spreading: no
+    3. if c is flagged and (who = owner or who = me or (who = 0 and owner = me)): no
+    4. before = state; state = open
+       sheet.flagger = owner                                      (see note C)
+       owner = who; yes
+```
+
+- **Note A.** This happens on a client when its own flag comes back from the server but is no longer on the screen (BUG-3), and on the practice board, where flags never appear (BUG-8).
+- **Note B.** This is the server confirming a flag the player has just placed. The 0 becomes the real number.
+- **Note C.** This is set for **every** cell opened, not only flagged ones. A later cell in the same click overwrites it, which causes BUG-1.
+- A pressed cell can't be flagged (BUG-14).
+
+## 6. One click
+
+Every click has a score sheet, all zero at the start: `clicker`, `clickerPoints`, `flagger`, `flaggerPoints`.
+
+```text
+reveal(c, who, spreading, direct, sheet):
+    done = open(c, who, spreading, sheet)
+    if done and c.number = 0:
+        openAround(c, who, sheet)
+    if done:
+        scoreOpen(c, spreading, direct, sheet)
+    return done
+
+openAround(c, who, sheet):
+    direct = yes if no other openAround is running, otherwise no
+    for each cell d around c:
+        reveal(d, who, spreading = yes, direct, sheet)
+```
+
+Two things in this order decide the scores. An empty cell opens everything around it **before** its own points are counted. And only the first `openAround` of a click is "direct".
+
+### Mouse actions
+
+| Number | Action |
+|---|---|
+| 0 | the mouse moved |
+| 1 / 2 | left pressed / released |
+| 3 / 4 | chord pressed / released |
+| 5 / 6 | right pressed / released |
+
+```text
+act(who, p, action, buttons, sheet):          answers "nothing", "opened", "chorded" or "flagged"
+    result = nothing
+    1:  press(p)
+    2:  if reveal(p, who, no, no, sheet): result = opened
+    3:  press every cell around p
+    4:  if p is open and not a mine
+           and (flagged cells + open mines around p) = p.number:
+               openAround(p, who, sheet);  result = chorded
+        otherwise: unpress every cell around p
+    5:  if flag(p, who): score it (section 7);  result = flagged
+    0 or 6:
+        if p is not `last`:
+            if buttons has LEFT:    unpress(last); press(p)
+            if buttons has MIDDLE:  unpress every cell around last; press every cell around p
+    last = p
+    return result
+```
+
+- "chorded" is the answer whenever the count matches, even if nothing was left to open.
+- If `last` is "none", skip the unpress steps.
+- `last` is also changed by other players' clicks arriving from the server.
+
+## 7. Points
+
+```text
+scoreOpen(c, spreading, direct, sheet):
+    if c.before = flagged and c is not a mine:
+        sheet.flaggerPoints -= (30 in Death match, otherwise wrongFlagPenalty)
+    if c is a mine:
+        sheet.clickerPoints -= (20 in Death match, otherwise minePenalty)
+        stop
+    if spreading and not direct: stop
+
+    Death match:  sheet.clickerPoints += c.number
+    Tournament:   sheet.clickerPoints = whole part of (sheet.clickerPoints + c.number * multiplier)
+    3BV:          if c.payable: sheet.clickerPoints += areaPoints
+                  if c.payable or spreading: useUpAreas(c)
+
+scoreFlag(placed, sheet):
+    n = 5 in Death match, otherwise flagPoints
+    sheet.clickerPoints += n if placed, -n if removed
+```
+
+`useUpAreas` runs in 3BV when `spreading` is yes even if the cell did not pay. That is BUG-24.
+
+```text
+useUpAreas(c):
+    for each cell d around c:
+        if d.number = 0 and d.payable: useUp(d)
+
+useUp(d):
+    d.payable = no
+    for each cell e around d:
+        if e.number = 0 and e.payable: useUp(e)
+        e.payable = no
+```
+
+`payable` of c itself is **not** cleared when c is a plain number. That does no harm, because a cell opens only once.
+
+These functions call themselves once per empty cell. Use a list of waiting cells instead only if it gives the same order.
+
+## 8. The server handles a click
+
+```text
+serverClick(who, action, p):
+    if over, or p is off the board: ignore
+    sheet = zeros; sheet.clicker = who
+    result = act(who, p, action, no buttons, sheet)
+
+    total[sheet.clicker] += sheet.clickerPoints
+    total[sheet.flagger] += sheet.flaggerPoints
+    sheet.clickerPoints = total[sheet.clicker]
+    sheet.flaggerPoints = total[sheet.flagger]
+    if sheet.flagger = -1: sheet.flagger = 0
+
+    if result is not "nothing":
+        send every player: click (action, p, sheet)
+
+    if no cell on the board is both closed and safe:
+        over = yes
+        send every player: the game has ended
+        for each connected player n, lowest first:
+            total[n] -= (40 in Death match, otherwise endPenalty) for each flag owned by n on a safe cell
+            send every player: score (n, total[n], 0, 0)
+```
+
+- `total[0]` belongs to nobody. It collects penalties lost through BUG-1, and its value is sent when `flagger` is 0. Clients ignore it.
+- `total[-1]` is outside the list in the original (BUG-13). Keep a spare value for it.
+- A pressed cell counts as "not closed" in the end test (BUG-9). Real players never press cells on the server.
+
+### Start, stop and leaving
+
+| Event | Server does |
+|---|---|
+| New game | Makes the board, sets totals 0 to (player limit - 1) to zero. The total of the last player number is **not** cleared (BUG-2). |
+| Host stops the game | `over` = yes and sends "the game has ended". No end penalties. |
+| Player n leaves | If not `over`: every cell owned by n gets owner -1. Then tells every player. |
+
+## 9. A client handles a click
+
+**Its own mouse:**
+
+```text
+localClick(p, action, buttons):
+    if over or p is off the board:
+        if action = 0 and `last` is not "none":
+            if buttons has LEFT:    unpress(last)
+            if buttons has MIDDLE:  unpress every cell around last
+            last = none
+        stop
+    result = act(0, p, action, buttons, a sheet to throw away)
+    if result is not "nothing" and connected: send the server: click (action, p)
+    if result = flagged:
+        flagCounter += 1 if p is now flagged, otherwise -1
+```
+
+The screen changes at once. The points do not. They come from the server.
+
+**A click from the server:**
+
+```text
+remoteClick(action, p, sheet):
+    if not over and p is on the board:
+        act(sheet.clicker, p, action, no buttons, a sheet to throw away)
+    setTotal(sheet.clicker, sheet.clickerPoints)
+    if sheet.flagger is not 0: setTotal(sheet.flagger, sheet.flaggerPoints)
+
+setTotal(n, value):
+    if n = me: total[0] = value  otherwise total[n] = value
+```
+
+- A client never works out points. It copies totals.
+- A client's own total is kept at 0, not at its real number.
+- A score message is handled by the two `setTotal` lines alone.
+
+**Other events on a client:** a new game makes the board from the seed and clears totals 0 to (player limit - 1). "Clicks now count" sets `over` = no. "The game has ended" sets `over` = yes. "Player n left" does what the server does in section 8, if not `over`.
+
+The flag counter goes back to 0 at a new game only in Death match (BUG-7). The same is true of the timer.
+
+## 10. If you do not need to match v27
+
+A new version that never meets a v27 program can drop some of this. Keep sections 3 to 7 if you want the same boards and scores. Then fix the bugs you choose from section 8 of the rulebook, and consider sending results from the server instead of replaying clicks. That removes BUG-3, 4 and 14 entirely.
