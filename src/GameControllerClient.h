@@ -22,6 +22,7 @@ public:
 
 	HWND hWndClient;
 	HWND hWndGameBeginning;
+	bool gameBeginning;	/**< the "Get ready" window should be showing */
 	//HWND hWnd;	//im not to sure if this is actually necessary
 	GUI* gui;	/**<	The GUI of this game controller */
 	int playerNum;	/**<	The client's player number. */
@@ -91,6 +92,7 @@ public:
 	void initChatDialog(HWND hWndChat);
 	void variableChange(int variable, int value);
 	void requestServerInformation();
+	void closeGameBeginningDialog();
 
 	void changeMyColour(COLORREF colour);
 	void changeMyName(char* newName);

@@ -5,6 +5,7 @@ GameController(hWnd){
 	hWndChat = hWnd;
 	realPlayer = 0;
 	clientHashReplies = NULL;
+	starting = false;
 	setMaxPlayers(_maxPlayers);
 	*currentPlayer = realPlayer;
 
@@ -400,6 +401,7 @@ void GameControllerServer::beginNewGame(){
 		memset(clientHashReplies, 0, sizeof(bool)*maxPlayers);
 		net->broadcastMessage(Network::mmp_server_broadcast_begin_game, &msg);
 		
+		starting = true;
 		int ret = SetTimer(hWndChat, ID_GAME_START_TIMER, CLIENT_TIMEOUT, NULL);
 		if(ret == 0){
 			MessageBox(hWndChat, "Could not SetTimer()!", "Error", MB_OK | MB_ICONEXCLAMATION);
@@ -417,6 +419,7 @@ void GameControllerServer::oneSecondHasPassed(){
 
 void GameControllerServer::GameOn(){
 	KillTimer(hWndChat, ID_GAME_START_TIMER);
+	starting = false;
 
 	for(int i=0;i<maxPlayers;i++){
 		if(!clientHashReplies[i]){
@@ -432,6 +435,10 @@ void GameControllerServer::GameOn(){
 }
 
 void GameControllerServer::CARGameOff(){
+	if(starting){ // stopped before it began
+		KillTimer(hWndChat, ID_GAME_START_TIMER);
+		starting = false;
+	}
 	GameController::CARGameOff();
 	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_SIZE), TRUE);
 	EnableWindow(GetDlgItem(hWndChat, IDC_COMBO_GAME_TYPE), TRUE);

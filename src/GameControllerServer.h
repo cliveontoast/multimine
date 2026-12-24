@@ -16,6 +16,8 @@ public:
 
 	bool* clientHashReplies;
 
+	bool starting;	/**< a new game has been sent to the players, but clicks do not count yet */
+
 	GameControllerServer(HWND hWnd, int maxPlayers, int port);
 	~GameControllerServer(); 
 
