@@ -23,6 +23,7 @@ public:
 	HWND hWndClient;
 	HWND hWndGameBeginning;
 	string refusalTitle, refusalReason;
+	bool practice;	/**< the board on the screen is the practice board. nobody else sees it */
 	bool playing;	/**< in the current game, or in the one about to start */
 	bool gameBeginning;	/**< the "Get ready" window should be showing */
 	//HWND hWnd;	//im not to sure if this is actually necessary
@@ -71,6 +72,7 @@ public:
 	void changeMaxPlayers(int _maxPlayers);
 	void setMaxPlayers(int _maxPlayers);
 	void leaveServer();
+	void startPracticeBoard();
 
 	/** The server will not let us in. Closes the connection, and tells the player why once
 	*	the network code has finished with it.

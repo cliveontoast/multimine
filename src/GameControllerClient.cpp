@@ -24,7 +24,7 @@ GameController(_hWnd){
 
 	gui->addMinefield(mf);
 	setMaxPlayers(1);
-	beginNewGame(10, 10, 20, GetTickCount(), DEATHMATCH);
+	startPracticeBoard();
 	
 	*currentPlayer = 0;
 	realPlayer = 0;
@@ -68,8 +68,6 @@ GameController(_hWnd){
 	
 
 	addPlayer(colour, name, 0);
-
-	endGame = false;
 
 }
 
@@ -287,8 +285,6 @@ void GameControllerClient::ServerSendingDetails(char* _serverTitle, int port, in
 	variableChange(IDC_EDIT_SCORE_MULTIPLIER, (int)cellMultiplier);
 	
 
-	// a game that is already being played has a different board from the one on this screen
-	endGame = true;
 	if(!_endGame){
 		char* wait = "A game is being played. You will be in the next one.";
 		incommingChatMessage(0, strlen(wait)+1, wait);
@@ -309,16 +305,16 @@ void GameControllerClient::processErrorMessage(Exception e){
 }
 
 void GameControllerClient::mouseEventMinefield(int player, Point* p,  GUI::Mouse_Action mouse_action, int button_state){
-	if(net == NULL && mouse_action == GUI::ma_right_down)
+	if(practice && mouse_action == GUI::ma_right_down)
 		return; // the practice board has no flags
 
-	if(!endGame && 0 <= p->X && p->X < mf->getSizeX() && 0 <= p->Y && p->Y < mf->getSizeY()){
+	if((practice || !endGame) && 0 <= p->X && p->X < mf->getSizeX() && 0 <= p->Y && p->Y < mf->getSizeY()){
 		Score::scoreSheet score;
 		Minefield::mfReturnMessage ret = mf->mouseEvent(player, p, mouse_action, button_state, &score);
 
 		if(player == 0){
 			if(ret != Minefield::mfrm_nothing){
-				if(net != NULL){
+				if(net != NULL && !practice){
 					Network::mmpMSG_client_minefield_click msg;
 					msg.ma = mouse_action;
 					msg.p.X = p->X;
@@ -458,7 +454,6 @@ void GameControllerClient::leaveServer(){
 	delete net;
 	net = NULL;
 	changeMaxPlayers(1);
-	beginNewGame(mf->getSizeX(), mf->getSizeY(), mf->bombs, GetTickCount(), DEATHMATCH);
 
 
 	if(hWndChat != NULL){
@@ -469,6 +464,18 @@ void GameControllerClient::leaveServer(){
 		CARGameOff();
 
 	hWndChat = NULL;
+	startPracticeBoard();
+}
+
+
+void GameControllerClient::startPracticeBoard(){
+	GameController::beginNewGame(10, 10, 20, GetTickCount(), DEATHMATCH);
+	practice = true;
+	playing = false;
+	s->state = Smilie::Smile;
+	gui->mfgui->mfChange();
+	gui->adjusted = false;
+	InvalidateRect(hWnd, NULL, FALSE);
 }
 
 bool GameControllerClient::beginNewGame(int x, int y, int bombs, int seed, int gameType){
@@ -476,6 +483,7 @@ bool GameControllerClient::beginNewGame(int x, int y, int bombs, int seed, int g
 		return false;
 		// do bad stuff...?	
 	}
+	practice = false;
 
 	gui->mfgui->mfChange();
 	
@@ -683,8 +691,5 @@ void GameControllerClient::drawPlayerListBox(DRAWITEMSTRUCT* bling){
 
 void GameControllerClient::unableToDisplayMinefield(){
 	MessageBox(hWndChat, "The minefield was too large to display on your screen.\nPlease increase your resolution or protest to the\nserver's owners about your small maximum screen size.", "Could not begin game", MB_OK | MB_ICONEXCLAMATION);
-	mf->resize(0,0);
-	gui->mfgui->mfChange();
-	gui->adjusted = false;
-	gui->paint();
+	startPracticeBoard();
 }
