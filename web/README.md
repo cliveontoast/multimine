@@ -39,7 +39,7 @@ For WebRTC, write a new `Transport` (`src/program/transport.ts`) and pass it to 
 `bun build-online.ts` makes `dist-online/`: the page and a small go-between server that needs only Node.js 20 or later. Every player's browser talks to it over ordinary web requests. The host's browser still runs the game. The server only passes messages on, and forgets everything when it stops.
 
 - **Password:** the server needs `MULTIMINE_PASSWORD`, at least 12 letters, and will not start without it. Capitals and spaces don't matter. Never put it in the repo.
-- **Azure:** put `dist-online/` in a zip, upload it to Azure Cloud Shell, unzip it and run `bash setup-azure.sh`. It uses only the Free F1 plan, which stops at its daily limit (60 minutes of processing, 165 MB sent) and doesn't charge. Running it again updates the game and keeps the address and password. `bash remove-azure.sh` takes it all off Azure again, after showing what it will delete and asking.
+- **Azure:** put `dist-online/` in a zip, upload it to Azure Cloud Shell, unzip it and run `bash setup-azure.sh`. It uses only the Free F1 plan, which stops at its daily limit (60 minutes of processing, 165 MB sent) and doesn't charge. Running it again updates the game and keeps the address and password. `bash setup-azure.sh multimine-xxxxxx` names the site to overwrite, and stops if it isn't there. `bash remove-azure.sh` takes it all off Azure again, after showing what it will delete and asking.
 - **At home:** set `MULTIMINE_PASSWORD` and `PORT`, then run `bun dist-online/server.mjs`. This is plain http, so the password can be read on the way.
 - **Same port, one host.** Two hosts at once need different ports in the server window. A joiner then types `address:port`.
 
