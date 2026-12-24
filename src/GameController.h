@@ -201,7 +201,7 @@ public:
 	virtual void changePlayerColour(int player, COLORREF colour);
 	virtual void PlayerHasLeft(int player);
 	virtual void oneSecondHasPassed();
-	virtual void incommingChatMessage(int player, int length, char* text);
+	virtual void incommingChatMessage(int player, char* text);
 	int getGameType();
 
 	void nameRandomizer(char* name);

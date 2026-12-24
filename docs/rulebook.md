@@ -193,12 +193,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 |---|---|---|---|---|
 | BUG-25 † | The flag counter is not put right if another player opens your flagged cell, or beats you to the flag. | GameControllerClient.cpp:315 | Run (new), Run | Recount. |
 
-**Found while fixing the others** in the C++, on 24 December 2026:
-
-| Id | What v27 does | Where | Sure | Suggested |
-|---|---|---|---|---|
-| BUG-28 | Names and chat text from another computer are trusted to have an end, and the space for a chat line is one byte too small. A made-up message, or a 31 letter name, writes past the end of memory. | GameController.cpp:256, Network.cpp:501 | Read | Always end them, and measure the text. |
-
 ## 9. Where the documents and the code disagree
 
 | Topic | Document | Code |
