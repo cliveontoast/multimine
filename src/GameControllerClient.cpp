@@ -210,8 +210,7 @@ void GameControllerClient::ServerAcceptedConnection(int _server_hash, int maxPla
 
 	if(SERVER_HASH_VERSION(server_hash) < MULTI_MINE_VERSION_MINIMUM_COMPATIBILITY){
 		// older servers let any newer game in, but would not understand it
-		net->myConnections[0]->Detach(SD_BOTH);
-		MessageBox(hWnd, "The server uses an older version of multimine. Please ask for a newer server.", "Server uses different version", MB_OK | MB_ICONINFORMATION);
+		refusedByServer("Server uses different version", "The server uses an older version of multimine. Please ask for a newer server.");
 		return;
 	}
 
@@ -438,6 +437,19 @@ void GameControllerClient::PlayerHasLeft(int player){
 		SetForegroundWindow(hWndChat);
 }
 
+void GameControllerClient::refusedByServer(const char* title, const char* reason){
+	refusalTitle = title;
+	refusalReason = reason;
+	net->myConnections[0]->OnClose();
+	PostMessage(hWnd, CLIENT_REFUSED_BY_SERVER, 0, 0);
+}
+
+void GameControllerClient::showRefusal(){
+	if(net != NULL)
+		leaveServer(); // so that the Join button works again
+	MessageBox(hWnd, refusalReason.c_str(), refusalTitle.c_str(), MB_OK | MB_ICONINFORMATION);
+}
+
 void GameControllerClient::leaveServer(){
 	closeGameBeginningDialog();
 	delete net;
@@ -454,7 +466,6 @@ void GameControllerClient::leaveServer(){
 		CARGameOff();
 
 	hWndChat = NULL;
-	hWndClient = NULL;
 }
 
 bool GameControllerClient::beginNewGame(int x, int y, int bombs, int seed, int gameType){
