@@ -22,6 +22,7 @@ public:
 
 	HWND hWndClient;
 	HWND hWndGameBeginning;
+	string refusalTitle, refusalReason;
 	bool gameBeginning;	/**< the "Get ready" window should be showing */
 	//HWND hWnd;	//im not to sure if this is actually necessary
 	GUI* gui;	/**<	The GUI of this game controller */
@@ -69,6 +70,12 @@ public:
 	void changeMaxPlayers(int _maxPlayers);
 	void setMaxPlayers(int _maxPlayers);
 	void leaveServer();
+
+	/** The server will not let us in. Closes the connection, and tells the player why once
+	*	the network code has finished with it.
+	*/
+	void refusedByServer(const char* title, const char* reason);
+	void showRefusal();
 
 	bool beginNewGame(int x, int y, int bombs, int seed, int gameType);
 

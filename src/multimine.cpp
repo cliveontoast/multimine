@@ -316,6 +316,7 @@ BOOL CALLBACK ClientProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 
 
 		case WM_CLOSE:
+			gcc->hWndClient = NULL;
 			DestroyWindow(hWnd);
 		break;
 /*		case WM_DESTROY:
@@ -985,6 +986,10 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 
 		case CLIENT_MMPSOCKET_EVENT:
 			gcc->networkEvent(lParam, (SOCKET)wParam, msg);	
+			break;
+
+		case CLIENT_REFUSED_BY_SERVER:
+			gcc->showRefusal();
 			break;
 
 		case CREATE_GAME_BEGINNING_DIALOG:
