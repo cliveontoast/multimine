@@ -302,6 +302,9 @@ void GameControllerClient::processErrorMessage(Exception e){
 }
 
 void GameControllerClient::mouseEventMinefield(int player, Point* p,  GUI::Mouse_Action mouse_action, int button_state){
+	if(net == NULL && mouse_action == GUI::ma_right_down)
+		return; // the practice board has no flags
+
 	if(!endGame && 0 <= p->X && p->X < mf->getSizeX() && 0 <= p->Y && p->Y < mf->getSizeY()){
 		Score::scoreSheet score;
 		Minefield::mfReturnMessage ret = mf->mouseEvent(player, p, mouse_action, button_state, &score);
