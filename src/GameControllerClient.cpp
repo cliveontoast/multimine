@@ -289,7 +289,7 @@ void GameControllerClient::ServerSendingDetails(char* _serverTitle, int port, in
 
 	if(!_endGame){
 		char* wait = "A game is being played. You will be in the next one.";
-		incommingChatMessage(0, strlen(wait)+1, wait);
+		incommingChatMessage(0, wait);
 		SendDlgItemMessage(hWndChat, IDC_STATIC_GAME_ON, WM_SETTEXT, 0, (LPARAM)"Game On!");
 	}
 		
@@ -532,7 +532,7 @@ void GameControllerClient::leaveServer(){
 
 	if(hWndChat != NULL){
 		SendDlgItemMessage(hWndChat, IDC_LIST_PLAYERS, LB_RESETCONTENT, 0, 0); 
-		incommingChatMessage(0, 12, "Left server");
+		incommingChatMessage(0, "Left server");
 	}
 	if(!endGame)
 		CARGameOff();

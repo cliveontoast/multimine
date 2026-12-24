@@ -494,7 +494,8 @@ void Network::processPendingMessage(mmpMSG head, int player){
 			case mmp_server_broadcast_chat_message:
 			{
 				mmpMSG_chat_message* msg = (mmpMSG_chat_message*)head.data;
-				gcc->incommingChatMessage(msg->player, msg->length_of_text, msg->text);
+				msg->text[CHAT_MAX-1] = '\0'; // don't trust the other computer to have ended it
+				gcc->incommingChatMessage(msg->player, msg->text);
 				break;
 			}
 
