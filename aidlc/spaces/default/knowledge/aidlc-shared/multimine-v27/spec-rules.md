@@ -128,21 +128,30 @@ open(c, who, spreading, sheet):
 Every click has a score sheet, all zero at the start: `clicker`, `clickerPoints`, `flagger`, `flaggerPoints`.
 
 ```text
-reveal(c, who, spreading, direct, sheet):
-    done = open(c, who, spreading, sheet)
-    if done and c.number = 0:
-        openAround(c, who, sheet)
-    if done:
-        scoreOpen(c, spreading, direct, sheet)
-    return done
+reveal(c, who, sheet):
+    if not open(c, who, spreading = no, sheet): no
+    if c.number = 0: openAround(c, who, sheet)
+    scoreOpen(c, spreading = no, direct = no, sheet)
+    yes
 
 openAround(c, who, sheet):
-    direct = yes if no other openAround is running, otherwise no
-    for each cell d around c:
-        reveal(d, who, spreading = yes, direct, sheet)
+    waiting = a list holding one entry: (cell = c, direct = yes, own = none)
+    while waiting is not empty:
+        e = the LAST entry in waiting
+        d = the next cell around e.cell that e has not looked at yet
+        if there is none:
+            remove e
+            if e.own is not none: scoreOpen(e.cell, spreading = yes, direct = e.own, sheet)
+        otherwise, if open(d, who, spreading = yes, sheet):
+            if d.number = 0: add (cell = d, direct = no, own = e.direct) to the end of waiting
+            otherwise:       scoreOpen(d, spreading = yes, direct = e.direct, sheet)
 ```
 
-Two things in this order decide the scores. An empty cell opens everything around it **before** its own points are counted. And only the first `openAround` of a click is "direct".
+Each entry remembers how far it has got through the cells around it. `direct` is for the cells it opens. `own` is for scoring the entry's own cell.
+
+Two things in this order decide the scores. An empty cell opens everything around it **before** its own points are counted. And only cells next to the clicked cell are "direct". Always work on the last entry: taking the first one instead opens the same cells but can change the scores.
+
+The original did this with functions calling themselves, which crashes on large empty boards (BUG-27). `waiting` can be an array or a linked list. It never holds more entries than the board has cells, plus one.
 
 ### Mouse actions
 
@@ -157,7 +166,7 @@ Two things in this order decide the scores. An empty cell opens everything aroun
 act(who, p, action, buttons, sheet):          answers "nothing", "opened", "chorded" or "flagged"
     result = nothing
     1:  press(p)
-    2:  if reveal(p, who, no, no, sheet): result = opened
+    2:  if reveal(p, who, sheet): result = opened
     3:  press every cell around p
     4:  if p is open and not a mine
            and (flagged cells + open mines around p) = p.number:
@@ -207,14 +216,17 @@ useUpAreas(c):
 
 useUp(d):
     d.payable = no
-    for each cell e around d:
-        if e.number = 0 and e.payable: useUp(e)
-        e.payable = no
+    waiting = a list holding d
+    while waiting is not empty:
+        take any entry w out of waiting
+        for each cell e around w:
+            if e.number = 0 and e.payable: add e to waiting
+            e.payable = no
 ```
 
 `payable` of c itself is **not** cleared when c is a plain number. That does no harm, because a cell opens only once.
 
-These functions call themselves once per empty cell. Use a list of waiting cells instead only if it gives the same order.
+The order does not matter in `useUp`. It does in `openAround`, in section 6.
 
 ## 8. The server handles a click
 

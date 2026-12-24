@@ -41,3 +41,5 @@ Before each game every total was set to 100 + the player number, to show which t
 `recorder` holds the program that made these. Put its three files in `tests/v27-rules` from the branch `claude/project-thread-4ofsry` and run `build.bat` (Visual Studio 2019). Then run `build\rules.exe <first> <count> <file>` for games, or `build\rules.exe <file>` for boards.
 
 One value is not the original's: when the mouse moves with left held and no earlier cell is known, the original reads memory outside the board. The recorder skips that read.
+
+`recorder/stack-overflow.cpp` shows BUG-27. Build it in place of `main.cpp`, then run `build\rules.exe <width> <height> <mines> <mode>`. It clicks one cell and prints how many opened, or crashes with a stack overflow (exit code 0xC00000FD).

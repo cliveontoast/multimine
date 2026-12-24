@@ -29,7 +29,7 @@ Several players share one minefield over the network and all click at the same t
 | BOARD-7 | Boards are compared with a checksum: the sum of x times y over all mines, counting from 0. Mines in the first row or column add nothing, so differences there can be missed (BUG-26). | Minefield.cpp:105-111 | Run |
 | BOARD-8 † | The field has a hidden border one cell wide, already open, so edge cells need no special handling. It never holds mines. | Minefield.cpp:43-56 | Read |
 | BOARD-9 † | One extra position is always drawn after the last mine. It is not used, but a remake that shares the random stream must allow for it. | Minefield.cpp:98 | Read |
-| BOARD-10 † | Opening an empty area works by functions calling themselves. A huge, nearly empty board could run out of stack. The presets are safe. | Minefield.cpp:124, 346 | Likely |
+| BOARD-10 † | Opening an empty area works by functions calling themselves. A large, nearly empty board runs out of stack and crashes (BUG-27). The presets are safe. | Minefield.cpp:124, 346 | Run (new) |
 
 **Random numbers.** To build the same boards, use Microsoft's old `rand()`: `state = state * 214013 + 2531011` (32 bit), result `(state >> 16) & 0x7fff`. Then x is `rand() % width` and y is `rand() % height`. Test value: seed 12345, 9x9, 10 mines gives checksum 102 and mines at (3,0) (6,1) (1,3) (6,3) (0,4) (1,4) (2,4) (5,5) (4,6) (2,7).
 
@@ -169,7 +169,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 
 ## 8. Bugs that change the game
 
-The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the rest are mine. Clive asked for BUG-26 to be listed on 24 December 2026. **Clive has not confirmed any of the suggestions.**
+The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the rest are mine. Clive asked for BUG-26 and BUG-27 to be listed on 24 December 2026, and for BUG-27 to be fixed with a list instead of recursion. **Clive has not confirmed any of the other suggestions.**
 
 | Id | What v27 does | Where | Sure | Suggested for a remake |
 |---|---|---|---|---|
@@ -199,8 +199,11 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-24 † | In 3BV, opening an empty area can use up a second area nearby without paying for it, depending on which you open first. On one board, opening the two areas paid 2 in one order and 1 in the other. | Score.cpp:71-73 | Run (new) | Pay each area once. |
 | BUG-25 † | The flag counter is not put right if another player opens your flagged cell, or beats you to the flag. | GameControllerClient.cpp:315 | Run (new), Run | Recount. |
 | BUG-26 † | The board check can pass two different boards (BOARD-7). Mines in the first row or column add nothing, and different boards can add up to the same sum: a mine at (2,3) counts the same as one at (3,2). A player with the wrong board could then stay in the game. | Minefield.cpp:105-111, GameControllerServer.cpp:437 | Run (the sum), Read | Compare every mine position. |
+| BUG-27 † | **Stack overflow.** One click on a large empty area crashes the program, because each empty cell calls the opening functions again (BOARD-10). The host and every player who has the board run the same code, so all of them can crash. In 3BV the marking of used areas has the same fault. | Minefield.cpp:124, 163, 346 | Run (new) | Use a list instead: spec-rules sections 6 and 7. |
 
 **BUG-24 in detail.** Score.cpp:71 has an `if` without braces. The line that marks nearby areas as used is indented as if it belongs to the `if`, but it always runs. The matching code for a plain click, at line 77, does have braces. The board was 4x3 with mines at (3,0) and (0,2).
+
+**BUG-27 in detail.** The original rule files were compiled with Visual Studio 2019 and the normal 1 MB stack, then one corner cell was clicked on boards of several sizes. With no mines, 30x30, 60x60 and 80x80 opened fully. 100x100 and everything larger that was tried crashed with a stack overflow. So did 200x200 with 800 mines and 999x999 with 999. The exact limit in the released program may differ. The host can type up to 999x999. A board that size does not fit on a screen, but the server keeps it anyway (BUG-19).
 
 ## 9. Where the documents and the code disagree
 
