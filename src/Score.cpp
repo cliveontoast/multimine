@@ -22,8 +22,8 @@ void Score::getPointsFromRevealing(Minefield* mf, int howToScore, Point* point, 
 			else if(reveal_surroundings){
 				if(first_revealer){
 					score->cp_score += mf->cells(point)->neighbourBombs;
-					return;
 				}
+				return;
 			}
 			else {
 				score->cp_score += mf->cells(point)->neighbourBombs;
@@ -39,8 +39,8 @@ void Score::getPointsFromRevealing(Minefield* mf, int howToScore, Point* point, 
 			else if(reveal_surroundings){
 				if(first_revealer){
 					score->cp_score += mf->cells(point)->neighbourBombs * Score::PointsForNeighboursMultiplier;
-					return;
 				}
+				return;
 			}
 			else {
 				
