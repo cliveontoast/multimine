@@ -320,7 +320,7 @@ void GameControllerServer::PlayerHasLeft(int player){
 }
 
 void GameControllerServer::closeServer(){
-	if(!endGame)
+	if(!endGame || starting)
 		CARGameOff();
 	EnableWindow(GetDlgItem(hWndChat, IDB_START_STOP_GAME), FALSE);
 

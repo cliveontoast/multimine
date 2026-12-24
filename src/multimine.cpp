@@ -728,6 +728,8 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			}
 
 		case WM_TIMER:
+			if(gcs == NULL) // the server stopped after this message was sent
+				break;
 			switch(wParam){
 				case ID_GAME_START_TIMER:
 					gcs->GameOn();
