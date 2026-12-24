@@ -161,6 +161,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | NET-16 † | There is no check for a player who has gone silent. A lost connection is only noticed when Windows reports it, or at the next start. | GameControllerServer.cpp:400 | Read |
 | NET-17 † | Messages go out in player number order, so the host and low numbers are sent each click slightly earlier. A shuffle was planned but is commented out. | Network.cpp:654-662 | Read |
 | NET-18 † | Port 0 to 65535 is accepted when hosting. A player limit that is empty or 0 is refused. | GameControllerServer.cpp:76-90 | Read |
+| NET-19 | A player who joins a full server is told that it is full, and can try again. | Network.cpp, denyClient; GameControllerClient.cpp, showRefusal | Run (v29) |
 
 ## 7. Practice board and display
 
@@ -192,7 +193,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-3 | If you flag, unflag and flag again before the server answers, your screen shows no flag while others see one. | Cell.cpp:23-50 | Run | The server's answer wins. |
 | BUG-4 | If you chord just as another player removes a flag, your screen opens cells that stay closed for everyone else. The same happens if your spread runs just as another player places a flag in that area: your screen shows the cell open, while everyone else sees the flag. | Minefield.cpp:255, Cell.cpp:56 | Run, Run (new) | The server's answer wins. |
 | BUG-5 | A player who joins during a game is told to wait, but their clicks count on the real board while they see a different one. | GameControllerClient.cpp:280 | Read | They wait for the next game. |
-| BUG-6 | A full server never tells the player it is full. | Network.cpp:568, 423 | Read | Tell them. |
 | BUG-14 † | If you are holding left (or a chord) on a cell when another player flags it, your screen never shows the flag. | Cell.cpp:23-49 | Run (new) | Show the flag. |
 | BUG-15 † | Once you have joined a server, the practice board stops responding, and it stays dead after you leave. | GameControllerClient.cpp:280, 441-453 | Read | Give a working practice board. |
 | BUG-17 † | One message of an unknown type from anyone stops the whole server for everyone. Any program that connects and sends something else can do it. | Network.cpp:710, GameController.cpp:51 | Read | Drop only that connection. |

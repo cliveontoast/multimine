@@ -58,7 +58,6 @@ Network::Network(GameController* _gc, bool _client, char* ip, int port){
 
 		
 
-		client_count = 0;
 		gcs = (GameControllerServer*)gc;
 
 
@@ -359,7 +358,7 @@ void Network::processPendingMessage(mmpMSG head, int player){
 						s.append("The server now has ");
 						ss << msg->extra_information;
 						s.append(ss.str());
-						s.append(" and is full. Please try again later");
+						s.append(" players and is full. Please try again later");
 						char* e = new char[s.length()+1];
 						strcpy(e, s.c_str());
 						e[s.length()] = '\0';
@@ -531,12 +530,6 @@ void Network::processPendingMessage(mmpMSG head, int player){
 						reply.extra_information = MULTI_MINE_VERSION;
 						SendAndRemove(mmps, &reply);
 					}
-					// game is now full
-					else if(client_count == gc->maxPlayers){
-						reply.deny_reason = dr_server_full;
-						reply.extra_information = 0;
-						SendAndRemove(mmps, &reply);
-					}
 					else {
 						int i;
 						for(i=0;i<gc->maxPlayers;i++){
@@ -559,9 +552,11 @@ void Network::processPendingMessage(mmpMSG head, int player){
 								break;
 							}					
 						}
+						// game is now full
 						if(i == gcs->maxPlayers){
-							mmps->queueMessage(mmp_server_full, NULL);
-							mmps->OnClose();
+							reply.deny_reason = dr_server_full;
+							reply.extra_information = gc->maxPlayers;
+							SendAndRemove(mmps, &reply);
 						}
 					}
 					
