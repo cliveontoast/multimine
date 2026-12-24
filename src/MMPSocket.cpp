@@ -241,7 +241,7 @@ void MMPSocket::OnReceive(){
 			
 			// header received
 			if(currentMSG.bytesTransfered == sizeof(currentMSG.mmpHead)){
-				if(Network::messageSizes(currentMSG.mmpHead) > 0){
+				if(Network::messageSizes(currentMSG.mmpHead) > 0 && currentMSG.data == NULL){
 					int size = Network::messageSizes(currentMSG.mmpHead);
 					currentMSG.data = new char[size];
 					memset(currentMSG.data, 0, size);
@@ -253,6 +253,8 @@ void MMPSocket::OnReceive(){
 				int bytes = recv(sock, 
 					&currentMSG.data[currentMSG.bytesTransfered - sizeof(currentMSG.mmpHead)],
 					sizeof(currentMSG.mmpHead) + Network::messageSizes(currentMSG.mmpHead) - currentMSG.bytesTransfered, 0);
+				if(bytes == SOCKET_ERROR && WSAGetLastError() == WSAEWOULDBLOCK)
+					break; // the rest has not arrived yet
 				if(bytes == SOCKET_ERROR){
 					constructErrorMessage(se_receive_failure, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL);	
 				}
@@ -332,7 +334,10 @@ void MMPSocket::OnOutOfBandData(){
 
 void MMPSocket::SendData(){
 
-	if(outQueue->Head->Next != NULL){
+	bool sending = true;
+	// carry on until everything is sent, or Windows can't take any more for now
+	while(sending && outQueue->Head->Next != NULL){
+		sending = false;
 		if(outQueue->Head->Next->Data != NULL){
 			Network::mmpMSG* msg = (Network::mmpMSG*)outQueue->Head->Next->Data;
 			int bytesSent = send(sock, &msg->data[msg->bytesTransfered], msg->length - msg->bytesTransfered, 0);
@@ -350,6 +355,7 @@ void MMPSocket::SendData(){
 	// check that the whole message data is cleared.. not just the very first one!
 					outQueue->DeleteANode(outQueue->Head->Next);
 				}
+				sending = true;
 			}
 			else if(bytesSent == SOCKET_ERROR){
 				if(WSAGetLastError() == WSAEWOULDBLOCK){
@@ -383,9 +389,6 @@ User suggestions: Some network systems have commands to report statistics. In th
 				}
 			}
 		}
-	}
-	else {
-		// no data to send. i can only see this happening when the socket is initally created.
 	}
 }
 
