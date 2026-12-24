@@ -41,11 +41,11 @@ bool Cell::flag(int _player, bool* flagged_now){
 	return false;
 }
 
-bool Cell::reveal(int _player, int* _neighbourBombs, bool revealing_Surroundings, Score::scoreSheet* score){
+bool Cell::reveal(int _player, int* _neighbourBombs, bool leaveFlags, Score::scoreSheet* score){
 	if(cState == revealed) 
 		return false;
 
-	if(cState == flagged && (_player == player || revealing_Surroundings))
+	if(cState == flagged && (_player == player || leaveFlags))
 		return false;
 
 	pState = cState;

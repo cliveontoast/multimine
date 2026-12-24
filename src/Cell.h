@@ -71,9 +71,10 @@ public:
 	*	@param player the player who is revealing the cell
 	*	@param neighbourBombs A pointer that will be overwritten with the number of 
 	*	neigbouring bombs the cell has.
+	*	@param leaveFlags true if a flag of any player keeps the cell closed. Your own always does.
 	*	@return true if the cell is set to revealed, false otherwise
 	*/
-	bool reveal(int _player, int* _neighbourBombs, bool revealing_Surroundings, Score::scoreSheet* score);
+	bool reveal(int _player, int* _neighbourBombs, bool leaveFlags, Score::scoreSheet* score);
 
 	/**	Depresses a cell
 	*	@return true if it sucessfully undepresses the cell, false if it was already depressed.

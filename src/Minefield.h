@@ -170,10 +170,13 @@ private:
 	/** Reveals the surroundings of the current cell, and carries on around every empty
 	*	cell it finds. It keeps those cells in a list instead of calling itself for each one,
 	*	because a large empty area would use up all the stack and crash the game.
+	*	@param chord true if the player pressed both buttons on this cell. The flags next to it
+	*	are what allowed that, so they stay. Otherwise the cell is empty, which makes every flag
+	*	around it wrong, and other players' flags are opened as if they had been clicked on.
 	*	@param cell the cell to reveal its neighbours
 	*	@param player, the player's number that is doing the revealing.
 	*/
-	void revealSurroundings(Point* cell, int player, Score::scoreSheet* score);
+	void revealSurroundings(Point* cell, int player, bool chord, Score::scoreSheet* score);
 
 	int randSeed;
 	/**< The random number used to produce the minefield */
