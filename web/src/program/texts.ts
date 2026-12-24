@@ -11,6 +11,12 @@ export const PRESETS = [
   { name: "Super Duper", width: 30, height: 30, mines: 200 },
 ];
 export const MODES = ["Death match", "Tournament", "3BV"];
+/** Who knows where the mines are. New: v27 was always full trust. */
+export const Trust = { Zero: 0, Full: 1 } as const;
+export const TRUSTS = [
+  { name: "Zero trust", text: "Only the host knows where the mines are. Your clicks show when the host answers." },
+  { name: "Full trust", text: "Every player's game knows where the mines are. Your clicks show at once." },
+];
 
 type Message = [title: string, text: string];
 
@@ -66,4 +72,5 @@ export const SCORING_TEXT = `5 pts for flagging a square
 -30 if someone clicks on your flag at it turns out the cell does not contain a mine
 -20 for clicking on a mine
 +x if you reveal a cell with x neighbouring mines.
-0 pts for revealing a nothing square and any squares it reveals.`;
+0 pts for revealing a nothing square and any squares it reveals.
+That also opens other players' flags, as if you had clicked on them.`;

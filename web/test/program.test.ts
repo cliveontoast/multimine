@@ -238,7 +238,7 @@ describe("odd moments", () => {
     const before = t.board().cells.map((c) => c.state).join();
     for (const c of t.board().cells) {
       late.player.mouse(c.x, c.y, 2, 0);
-      (late.player as any).connection.send({ type: 11, action: 2, x: c.x, y: c.y });
+      (late.player as any).connection.send({ type: 11, id: 1, action: 2, x: c.x, y: c.y });
     }
     await t.net.settle();
     expect(t.board().cells.map((c) => c.state).join()).toBe(before);
@@ -331,8 +331,8 @@ describe("odd moments", () => {
     const t = await table(["Ann", "Bob"]);
     await t.begin();
     const raw = (t.players[1] as any).connection;
-    for (const c of t.board().cells) raw.send({ type: 11, action: 1, x: c.x, y: c.y });
-    raw.send({ type: 11, action: 2, x: -5, y: 999 });
+    for (const c of t.board().cells) raw.send({ type: 11, id: 1, action: 1, x: c.x, y: c.y });
+    raw.send({ type: 11, id: 1, action: 2, x: -5, y: 999 });
     await t.net.settle();
     expect(t.players[0]!.game.over).toBe(false);
   });

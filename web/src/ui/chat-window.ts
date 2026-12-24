@@ -1,7 +1,7 @@
 import type { Host } from "../program/host.ts";
 import { BOXES, type Box, type Boxes, type Details } from "../program/messages.ts";
 import type { Player } from "../program/player.ts";
-import { MODES, PRESETS } from "../program/texts.ts";
+import { MODES, PRESETS, TRUSTS } from "../program/texts.ts";
 import { cssColour } from "./draw.ts";
 import { Dialog, make } from "./windows.ts";
 
@@ -18,6 +18,8 @@ export class ChatWindow {
   private name: HTMLInputElement;
   private preset: HTMLSelectElement;
   private mode: HTMLSelectElement;
+  private trust: HTMLSelectElement;
+  private trustText: HTMLElement;
   private multiplierLabel: HTMLElement;
   private list: HTMLElement;
   private history: HTMLTextAreaElement;
@@ -72,7 +74,12 @@ export class ChatWindow {
     score("flagPoints", "Flagged Cell", 215, 212);
     score("endPenalty", "Incorrectly Flagged Cell at End of Game", 226, 225);
 
+    d.right("Trust", [200, 178, 25, 8]);
+    this.trust = d.dropDown("Trust", [230, 176, 91, 60], TRUSTS.map((t) => t.name));
+    this.trustText = d.text("", [205, 193, 116, 48]);
+
     if (host) {
+      this.trust.onchange = () => host.pickTrust(this.trust.selectedIndex);
       this.limit.value = host.maximumPlayers;
       this.port.value = host.port;
       this.name.value = host.name;
@@ -118,7 +125,7 @@ export class ChatWindow {
     this.gameOn.textContent = player.gameOn ? "Game On!" : "";
 
     const locked = host?.settingsLocked ?? true;
-    this.preset.disabled = this.mode.disabled = locked;
+    this.preset.disabled = this.mode.disabled = this.trust.disabled = locked;
     for (const b of BOXES)
       this.boxes[b].readOnly = locked || (SCORE_BOXES.includes(b) && (host?.scoresLocked ?? true));
 
@@ -127,14 +134,17 @@ export class ChatWindow {
       values = host.boxes;
       this.preset.selectedIndex = host.preset;
       this.mode.selectedIndex = host.mode;
+      this.trust.selectedIndex = host.trust;
     } else if (!host && details) {
       values = details.boxes;
       this.preset.selectedIndex = details.preset;
       this.mode.selectedIndex = details.mode;
+      this.trust.selectedIndex = details.trust;
       this.name.value = details.serverName;
       this.port.value = String(details.port);
       this.limit.value = String(player.joined ? player.game.playerLimit : this.limit.value);
     }
+    this.trustText.textContent = TRUSTS[this.trust.selectedIndex]?.text ?? "";
     if (values) for (const b of BOXES) if (this.boxes[b].value !== values[b]) this.boxes[b].value = values[b];
 
     this.chat.readOnly = !player.joined;

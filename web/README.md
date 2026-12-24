@@ -38,9 +38,10 @@ For WebRTC, write a new `Transport` (`src/program/transport.ts`) and pass it to 
 
 Clive decided on 24 December 2026 that this version need not match v27, so its bugs are fixed. That covers BUG-1 to BUG-27 in the rulebook.
 
-- **The host decides.** v27 sent everyone the board and each program replayed the clicks, so screens could drift apart. Here only the host has the board. It sends the cells that changed and the new scores. Only the host's own page knows where the mines are.
-- **The price:** your own click shows when the host answers, not at once.
-- **Scoring is otherwise v27's**, odd spread scoring included (SCORE-4). `test/rules.test.ts` plays 1,500 random games against a model of v27, kept in `test/v27`, to check it. In 3BV it compares only the cells, because BUG-24 changes the scores.
+- **The host decides.** v27 sent everyone the board and each program replayed the clicks, so screens could drift apart. Here the host sends the cells that changed and the new scores.
+- **Trust (NEW-2)** is the host's choice in the server window. In a zero-trust game only the host's page knows where the mines are, and your click shows when the host answers. In a full-trust game every page knows, and your click shows at once. If the host's answer differs, it replaces what you saw.
+- **A spread opens other players' flags (NEW-1)**, scored as if you had clicked on them.
+- **Scoring is otherwise v27's**, odd spread scoring included (SCORE-4). `test/rules.test.ts` plays 1,500 random games against a model of v27, kept in `test/v27`, to check it, each until NEW-1 first matters. In 3BV it compares only the cells, because BUG-24 changes the scores.
 - **Joining during the countdown** gets you into that game. Joining later means waiting, with a practice board that works.
 - **The practice board** takes flags, and works again after you leave a server.
 - **A board too big for the screen** scrolls (BUG-19).
