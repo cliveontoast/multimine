@@ -7,3 +7,7 @@
 | [web-decisions.md](web-decisions.md) | Decisions, ideas and open questions for a version played in a web browser |
 
 The game's own story, from 2002 on, is in [`history`](../history/README.md).
+
+## Building the C++ version
+
+Open `src/multimine-vs2022.sln` in Visual Studio 2022 and build x86. The program goes to `src/build/Release` or `src/build/Debug`. It can't be built for x64, because its network messages depend on 32 bit sizes.

@@ -1,0 +1,2 @@
+// Shim: GameControllerServer.h includes "GameController" with no extension.
+#include "../GameController.h"
