@@ -41,7 +41,7 @@ export interface Outcome {
 
 /**
  * The real game. Only the host has one, and its answer is final. The rules are those of
- * spec-rules sections 5 to 8, with v27's scoring bugs fixed.
+ * spec-rules sections 5 to 8, with v27's scoring bugs fixed and Clive's own changes (NEW-1).
  */
 export class Game {
   over = false;
@@ -80,16 +80,9 @@ export class Game {
 
   private open(p: Cell, who: number): Outcome | null {
     if (p.state === "open" || (p.state === "flagged" && p.owner === who)) return null;
-    const flagger = p.state === "flagged" ? p.owner : GONE;
     const opening = new Opening(this.board, this.mode, this.scores, who);
     opening.clicked(p);
-    const outcome = this.opened(opening, who);
-    // Always charged, on an empty cell too (BUG-1). Nobody pays for a player who left (BUG-13).
-    if (flagger !== GONE && !p.mine) {
-      this.totals[flagger]! -= this.scores.wrongFlagPenalty;
-      outcome.totals.push([flagger, this.totals[flagger]!]);
-    }
-    return outcome;
+    return this.opened(opening, who);
   }
 
   private chord(p: Cell, who: number): Outcome | null {
@@ -97,13 +90,17 @@ export class Game {
     const known = this.board.around(p).filter((c) => c.state === "flagged" || (c.state === "open" && c.mine)).length;
     if (known !== p.number) return null;
     const opening = new Opening(this.board, this.mode, this.scores, who);
-    opening.around(p);
+    opening.around(p, false);
     return opening.cells.length > 0 ? this.opened(opening, who) : null;
   }
 
   private opened(opening: Opening, who: number): Outcome {
     this.totals[who]! += opening.points;
-    return { player: who, state: "open", cells: opening.cells, totals: [[who, this.totals[who]!]] };
+    // Always charged, on an empty cell too (BUG-1). Nobody pays for a player who left (BUG-13).
+    const flaggers = opening.wrongFlags.filter((n) => n !== GONE);
+    for (const n of flaggers) this.totals[n]! -= this.scores.wrongFlagPenalty;
+    const totals = [...new Set([who, ...flaggers])].map((n): [number, number] => [n, this.totals[n]!]);
+    return { player: who, state: "open", cells: opening.cells, totals };
   }
 
   /** The end penalties, added to the totals of the last click. */
@@ -122,31 +119,37 @@ export class Game {
 /** The cells that one click opens, and what they pay. */
 class Opening {
   readonly cells: Cell[] = [];
+  /** Owners of the wrong flags that were opened, once for each flag. */
+  readonly wrongFlags: number[] = [];
   points = 0;
 
   constructor(private board: Board, private mode: number, private scores: ScoreSettings, private who: number) {}
 
   clicked(p: Cell): void {
     this.open(p);
-    if (p.number === 0) this.around(p);
+    if (p.number === 0) this.around(p, true);
     this.pay(p);
   }
 
   /**
    * Opens what is around `c`, and spreads. A list instead of recursion, so that a huge empty
    * board can't run out of stack (BUG-27). An empty cell is paid after everything it opened.
+   *
+   * Spreading from an empty cell opens other players' flags too, scored as if each had been
+   * clicked (NEW-1). A chord itself (`spreading` = no) leaves every flag beside it alone.
    */
-  around(c: Cell): void {
+  around(c: Cell, spreading: boolean): void {
     interface Entry {
       cell: Cell;
       cells: Cell[];
       next: number;
+      spreading: boolean;
       /** Whether cells opened from here are next to the clicked cell. Only those pay. */
       direct: boolean;
       /** For a cell that was itself reached by spreading: its own `direct`. */
       own: boolean;
     }
-    const waiting: Entry[] = [{ cell: c, cells: this.board.around(c), next: 0, direct: true, own: false }];
+    const waiting: Entry[] = [{ cell: c, cells: this.board.around(c), next: 0, spreading, direct: true, own: false }];
     while (waiting.length > 0) {
       const e = waiting[waiting.length - 1]!;
       if (e.next === e.cells.length) {
@@ -155,14 +158,17 @@ class Opening {
         continue;
       }
       const d = e.cells[e.next++]!;
-      if (d.state !== "closed") continue;
+      const flag = d.state === "flagged" && d.owner !== this.who;
+      if (d.state !== "closed" && !(flag && e.spreading)) continue;
       this.open(d);
-      if (d.number === 0) waiting.push({ cell: d, cells: this.board.around(d), next: 0, direct: false, own: e.direct });
-      else if (e.direct) this.pay(d);
+      const own = e.direct || flag;
+      if (d.number === 0) waiting.push({ cell: d, cells: this.board.around(d), next: 0, spreading: true, direct: false, own });
+      else if (own) this.pay(d);
     }
   }
 
   private open(c: Cell): void {
+    if (c.state === "flagged" && !c.mine) this.wrongFlags.push(c.owner);
     c.state = "open";
     c.owner = this.who;
     this.cells.push(c);

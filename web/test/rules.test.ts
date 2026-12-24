@@ -21,8 +21,9 @@ function draw(...rows: string[]): Board {
   return board;
 }
 
-test("random games match v27 exactly, except for the penalty that BUG-1 lost", () => {
+test("random games match v27 until a spread reaches another player's flag, except for BUG-1", () => {
   let lost = 0;
+  let reached = 0;
   let ended = 0;
   let clicks = 0;
   for (let seed = 1; seed <= 1500; seed++) {
@@ -51,6 +52,7 @@ test("random games match v27 exactly, except for the penalty that BUG-1 lost", (
       const [x, y] = [r.next() % width, r.next() % height];
       const p = board.at(x, y)!;
       const flagger = action === Action.Open && p.state === "flagged" && p.owner !== who && !p.mine ? p.owner : GONE;
+      const flags = board.cells.filter((c) => c.state === "flagged" && c !== p);
       const news = old.click(who, action, x, y, players);
       const sheet = news[0]?.kind === "click" ? news[0].sheet : null;
       if (flagger !== GONE && sheet!.flagger !== flagger) {
@@ -60,15 +62,22 @@ test("random games match v27 exactly, except for the penalty that BUG-1 lost", (
       game.click(who, action, x, y);
       clicks++;
       const cells = old.copy!.board.cells;
+      if (flags.some((c) => c.state === "open")) {
+        // From here the two games differ on purpose (NEW-1). What v27 opened is open here too.
+        expect(cells.every((c, i) => c.state !== "open" || board.cells[i]!.state === "open")).toBe(true);
+        reached++;
+        break;
+      }
       expect(board.cells.map((c) => `${c.state} ${c.owner}`)).toEqual(cells.map((c) => `${c.state} ${c.owner}`));
       expect(game.over).toBe(old.over);
       if (mode !== Mode.ThreeBV) for (const n of players) expect(game.totals[n]).toBe(old.totals[n]! + missing[n]!);
     }
     if (game.over) ended++;
   }
-  expect(lost).toBeGreaterThan(100);
+  expect(lost).toBeGreaterThan(20);
   expect(ended).toBeGreaterThan(100);
-  expect(clicks).toBeGreaterThan(100_000);
+  expect(reached).toBeGreaterThan(100);
+  expect(clicks).toBeGreaterThan(20_000);
 }, 60_000);
 
 describe("fixed scoring", () => {
@@ -103,6 +112,58 @@ describe("fixed scoring", () => {
       }
       expect(game.totals[1]).toBe(areas);
     }
+  });
+});
+
+describe("a spread opens other players' flags (NEW-1)", () => {
+  const field = () => draw("......*.", "......*.", "......*.");
+  const states = (g: Game) => [0, 1, 2].map((y) => g.board.cells.slice(y * 8, y * 8 + 8).map((c) => c.state[0]).join(""));
+
+  test("each flagger pays, and the opener gets the numbers under the flags", () => {
+    const game = new Game(field(), Mode.DeathMatch, SCORES, 4);
+    game.click(2, Action.Flag, 2, 1); // empty
+    game.click(2, Action.Flag, 5, 1); // a 3, far from the click
+    game.click(3, Action.Flag, 5, 0); // a 2
+    const out = game.click(1, Action.Open, 0, 1)!;
+    expect(states(game)).toEqual(["oooooocc", "oooooocc", "oooooocc"]);
+    expect(out.totals).toEqual([[1, 3 + 2], [2, 5 + 5 - 60], [3, 5 - 30]]);
+    expect(game.board.at(2, 1)!.owner).toBe(1);
+  });
+
+  test("a wall of flags no longer stops it, but your own flags stay", () => {
+    const game = new Game(field(), Mode.DeathMatch, SCORES, 4);
+    for (const y of [0, 1, 2]) game.click(2, Action.Flag, 3, y);
+    game.click(1, Action.Flag, 1, 0);
+    game.click(1, Action.Open, 0, 2);
+    expect(states(game)).toEqual(["ofoooocc", "oooooocc", "oooooocc"]);
+    expect(game.totals.slice(0, 3)).toEqual([0, 5, 15 - 90]);
+  });
+
+  test("nobody pays for a player who left", () => {
+    const game = new Game(field(), Mode.Tournament, SCORES, 4);
+    game.click(2, Action.Flag, 5, 1);
+    game.playerLeft(2);
+    const out = game.click(1, Action.Open, 0, 1)!;
+    expect(out.totals).toEqual([[1, Math.trunc(3 * 1.5)]]);
+  });
+
+  test("a chord leaves the flags beside it, but a spread that it starts does not", () => {
+    // The flag on (1,0) is wrong, and makes the chord on the 1 at (1,1) open its other neighbours.
+    const game = new Game(draw("*....", ".....", "....."), Mode.DeathMatch, SCORES, 4);
+    game.click(1, Action.Open, 1, 1);
+    game.click(2, Action.Flag, 0, 0);
+    game.click(2, Action.Flag, 4, 2);
+    const out = game.click(1, Action.Chord, 1, 1)!;
+    expect(game.board.at(0, 0)!.state).toBe("flagged");
+    expect(game.board.at(4, 2)!.state).toBe("open");
+    expect(out.totals.find(([n]) => n === 2)![1]).toBe(10 - 30);
+  });
+
+  test("in 3BV the area is still paid once", () => {
+    const game = new Game(field(), Mode.ThreeBV, { ...SCORES, multiplier: 1 }, 4);
+    game.click(2, Action.Flag, 5, 1);
+    game.click(2, Action.Flag, 3, 1);
+    expect(game.click(1, Action.Open, 0, 1)!.totals).toEqual([[1, 1], [2, 4 - 22]]);
   });
 });
 
