@@ -58,12 +58,23 @@ Several players share one minefield over the network and all click at the same t
 | CLICK-6 | Only the owner can remove a flag. A right click on someone else's flag does nothing. | Cell.cpp:41 | Run |
 | CLICK-7 | A chord works on an open, safe cell when the flags plus open mines around it equal its number. Anyone's flags count. | Minefield.cpp:255-272 | Run |
 | CLICK-8 | A chord opens every unflagged cell around it. If a flag was wrong this opens mines, and each one costs you. | Minefield.cpp:346 | Run |
-| CLICK-9 | Opening a cell with no mines around it opens its neighbours, and spreads. It never opens flagged cells. | Minefield.cpp:124-129, Cell.cpp:56 | Run |
+| CLICK-9 | Opening a cell with no mines around it opens its neighbours, and spreads. It never opens flagged cells, whoever owns the flag. See the check below. | Minefield.cpp:124-129, Cell.cpp:56 | Run |
 | CLICK-10 | Opening a mine only costs points. You keep playing. | Score.cpp:21 | Run |
 | CLICK-11 | If two players go for one cell, the first click to reach the server gets it. | GameControllerServer.cpp:154 | Run |
 | CLICK-12 | Your own click shows on your screen at once, before the server answers. | GameControllerClient.cpp:299-312 | Run |
 | CLICK-17 † | The spread goes left to right, and top to bottom within each column. It finishes each empty neighbour completely before moving to the next. This order decides who is paid what (SCORE-4, BUG-24). | Minefield.cpp:356-366 | Read |
 | CLICK-18 † | There are no question marks and no double click. | whole source | Read |
+
+**Check: does the spread open cells that opponents have flagged, and pay for them?** Asked by Clive on 24 December 2026. **No.** The original rule code was run in all three modes, with player 2's flags on one empty cell and one number inside the area that player 1 opens.
+
+| Player 1 does | Player 2's flag | Player 1 gets | Player 2 loses |
+|---|---|---|---|
+| Opens an empty cell, and the spread reaches the flags | Both stay | Nothing for the flagged cells | Nothing |
+| Then left clicks the flagged empty cell | Goes | 0, because everything around it is open or flagged | 30 |
+| Then left clicks the flagged number, a 3 | Goes | 3 (in 3BV 0, because that area was already paid) | 30 |
+| Left clicks the flagged empty cell first, before anything is open | Goes, and the area opens | The usual spread points | Nothing, which is BUG-1 |
+
+So an opponent's flag is only opened by clicking that cell directly. Flags also stop the spread: a full column of flags kept everything behind it closed. The 30 is the Death match value, and the default in the other modes. The check is [flag-spread-check.cpp](flag-spread-check.cpp).
 
 ## 4. Scoring
 
@@ -176,7 +187,7 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-1 | If your wrong flag is on an **empty** cell and another player opens it, you normally lose nothing. The spread overwrites who the flagger was. | Cell.cpp:68 | Run | Always take the penalty. |
 | BUG-2 | The player in the last slot keeps their score from the game before. | GameController.cpp:140 | Run | Everyone starts at 0. |
 | BUG-3 | If you flag, unflag and flag again before the server answers, your screen shows no flag while others see one. | Cell.cpp:23-50 | Run | The server's answer wins. |
-| BUG-4 | If you chord just as another player removes a flag, your screen opens cells that stay closed for everyone else. | Minefield.cpp:255 | Run | The server's answer wins. |
+| BUG-4 | If you chord just as another player removes a flag, your screen opens cells that stay closed for everyone else. The same happens if your spread runs just as another player places a flag in that area: your screen shows the cell open, while everyone else sees the flag. | Minefield.cpp:255, Cell.cpp:56 | Run, Run (new) | The server's answer wins. |
 | BUG-5 | A player who joins during a game is told to wait, but their clicks count on the real board while they see a different one. | GameControllerClient.cpp:280 | Read | They wait for the next game. |
 | BUG-6 | A full server never tells the player it is full. | Network.cpp:568, 423 | Read | Tell them. |
 | BUG-7 | In Tournament and 3BV the timer and flag counter carry on from the last game (Bug 14 in the 2006 notes). | GameController.cpp:148 | Read | Reset both. |
