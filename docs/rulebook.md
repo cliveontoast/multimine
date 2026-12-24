@@ -194,7 +194,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-4 | If you chord just as another player removes a flag, your screen opens cells that stay closed for everyone else. The same happens if your spread runs just as another player places a flag in that area: your screen shows the cell open, while everyone else sees the flag. | Minefield.cpp:255, Cell.cpp:56 | Run, Run (new) | The server's answer wins. |
 | BUG-5 | A player who joins during a game is told to wait, but their clicks count on the real board while they see a different one. | GameControllerClient.cpp:280 | Read | They wait for the next game. |
 | BUG-6 | A full server never tells the player it is full. | Network.cpp:568, 423 | Read | Tell them. |
-| BUG-7 | In Tournament and 3BV the timer and flag counter carry on from the last game (Bug 14 in the 2006 notes). | GameController.cpp:148 | Read | Reset both. |
 | BUG-8 | On the practice board a right click lowers the counter below zero and places no flag. | Cell.cpp:24 | Run | Nothing happens. |
 | BUG-9 | The server accepts any click type. A cheating program can send "button pressed" for each cell and end the game. | Network.cpp:601, Minefield.cpp:238 | Run | Accept only open, flag and chord. |
 | BUG-10 | Pressing "Stop game" during the 5 second wait starts another new game. | multimine.cpp:707 | Read | Cancel the start. |
