@@ -68,9 +68,10 @@ void Score::getPointsFromRevealing(Minefield* mf, int howToScore, Point* point, 
 			}
 			else if(reveal_surroundings){
 				if(first_revealer){
-					if (mf->cells(point)->scoreAvailable)
+					if (mf->cells(point)->scoreAvailable){
 						score->cp_score += Score::ThreeBeeVee;
 						mf->changeScoreAvailability(point);
+					}
 					return;
 				}
 			}

@@ -121,11 +121,12 @@ bool Minefield::undepress(Point* cell){
 bool Minefield::reveal(Point* cell, int player, Score::scoreSheet* score){
 	int n=-1;
 	bool r = cells(cell)->reveal(player, &n, false, gc->players[0].playerNo, score);
-	if(n == 0){
-		revealSurroundings(cell, player, score);
-	}
+	// score before spreading, so that 3BV pays for this area before any of its numbers do
 	if(r){
 		Score::getPointsFromRevealing(this, gc->gameType, cell, false, false, score);
+	}
+	if(n == 0){
+		revealSurroundings(cell, player, score);
 	}
 	return r;
 }
@@ -361,11 +362,7 @@ void Minefield::revealSurroundings(Point* cell, int player, Score::scoreSheet* s
 		Spreading* s = &spreading.back();
 
 		if(s->neighbour == 9){ // all its neighbours are done
-			Point done = s->cell;
 			spreading.pop_back();
-			// only the neighbours of the first cell can score
-			if(!spreading.empty())
-				Score::getPointsFromRevealing(this, gc->gameType, &done, true, spreading.size() == 1, score);
 			continue;
 		}
 
@@ -380,12 +377,12 @@ void Minefield::revealSurroundings(Point* cell, int player, Score::scoreSheet* s
 			revealedCells.AddANode();
 			revealedCells.Tail->Data = (long)new Point(next);
 
+			// only the neighbours of the first cell can score
+			Score::getPointsFromRevealing(this, gc->gameType, &next, true, spreading.size() == 1, score);
+
 			if(n == 0){
 				Spreading more = {next, 0};
 				spreading.push_back(more);
-			}
-			else {
-				Score::getPointsFromRevealing(this, gc->gameType, &next, true, spreading.size() == 1, score);
 			}
 		}
 	}
