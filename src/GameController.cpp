@@ -146,13 +146,8 @@ bool GameController::beginNewGame(int x, int y, int bombs, int seed, int _gameTy
 
 	gameType = _gameType;
 
-	switch(gameType){
-	case DEATHMATCH:
-		ddgt->setInt(0);
-		ddbc->setInt(0);
-
-	break;
-	}
+	ddgt->setInt(0);
+	ddbc->setInt(0);
 	return true;
 }
 
