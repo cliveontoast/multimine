@@ -17,6 +17,7 @@ MMPSocket::MMPSocket(Network* _n, char* ip, int port){
 MMPSocket::MMPSocket(){
 //	socket_event = WSA_INVALID_EVENT;
 	n = NULL;
+	sock = INVALID_SOCKET;
 	outQueue = new SLList();
 	
 }
@@ -29,6 +30,7 @@ void MMPSocket::Attach(SOCKET s, sockaddr_in ad, int length){
 
 void MMPSocket::Transfer(MMPSocket* new_socket){
 	new_socket->Attach(sock, address, socklen);
+	sock = INVALID_SOCKET; // it belongs to new_socket now
 
 }
 
@@ -223,7 +225,8 @@ void MMPSocket::OnReceive(){
 		registerSocket(NULL, eventFlags & ~FD_READ);
 		
 		char t; // check if one byte exists on the socket
-		while(recv(sock, &t, sizeof(char), MSG_PEEK) == sizeof(char)){
+		// a message can close this connection, which sets n to NULL
+		while(n != NULL && recv(sock, &t, sizeof(char), MSG_PEEK) == sizeof(char)){
 		
 			// header not read...
 			if(currentMSG.bytesTransfered < sizeof(currentMSG.mmpHead)){
@@ -319,6 +322,7 @@ void MMPSocket::OnClose(){
 	if(closesocket(sock) == SOCKET_ERROR){
 		MMPSocket::constructErrorMessage(MMPSocket::se_close_socket, WSAGetLastError(), __FILE__, __LINE__, NULL, NULL );
 	}
+	sock = INVALID_SOCKET;
 	Destruct();
 }
 
