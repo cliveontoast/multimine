@@ -54,19 +54,16 @@ void Score::getPointsFromRevealing(Minefield* mf, int howToScore, Point* point, 
 				score->cp_score += -Score::RevealedBombCell;
 				return;
 			}
-			else if(reveal_surroundings){
-				if(first_revealer){
-					if (mf->cells(point)->scoreAvailable){
-						score->cp_score += Score::ThreeBeeVee;
-						mf->changeScoreAvailability(point);
-					}
-					return;
+			// 3BV is the fewest left clicks that open every safe cell: one for each empty area,
+			// and one for each number that no empty area opens
+			else if(mf->cells(point)->neighbourBombs == 0){
+				if(mf->cells(point)->scoreAvailable){
+					score->cp_score += Score::ThreeBeeVee;
+					mf->setScoreToUnavailableToNeighbours(point->X, point->Y);
 				}
 			}
-			else if (mf->cells(point)->scoreAvailable){
+			else if(!mf->isNextToEmptyCell(point)){
 				score->cp_score += Score::ThreeBeeVee;
-				mf->changeScoreAvailability(point);
-				return;
 			}
 		}
 	}

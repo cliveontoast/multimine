@@ -109,7 +109,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | SCORE-3 | A chord pays for every cell it opens and charges for every mine it opens. | Score.cpp:21-29 | Run |
 | SCORE-4 | When an empty cell spreads, only the 8 cells next to the one you clicked can pay. A neighbour pays nothing if the spread reached it before its own turn. | Score.cpp:26-30, Minefield.cpp:349-360 | Run |
 | SCORE-5 | Tournament points are cut towards zero. With 1.5: 1, 3, 4, 6, 7, 9, 10, 12 for numbers 1 to 8. With 0.5: 0, 1, 1, 2, 2, 3, 3, 4. The cut is made on the running total of one click, not on each cell. | Score.cpp:49, 55 | Run |
-| SCORE-6 | 3BV pays the multiplier once per whole empty area, and once for each number that does not touch an empty area. **New versions change this: see NEW-5.** | Score.cpp:59-82, Minefield.cpp:138-169 | Run |
+| SCORE-6 | 3BV pays the true 3BV. Opening the whole board pays exactly the board's 3BV, times the multiplier. | Score.cpp, getPointsFromRevealing | Run (v29) |
 | SCORE-7 † | In 3BV the multiplier is cut to a whole number, so 1.5 pays 1 and 0.5 pays nothing. | GameControllerServer.cpp:347 | Run (new) |
 | SCORE-8 † | The multiplier box takes any 3 characters, so a negative works: -1 in Tournament charges you for opening numbers. Text that is not a number counts as 0. The other boxes take digits only, and an empty box counts as 0. | Script1.rc:131, GameControllerServer.cpp:337-347 | Run (new) for -1, Read for the rest |
 | SCORE-9 † | The settings are read once, when the host presses "Start game". | GameControllerServer.cpp:337-347 | Read |
@@ -125,7 +125,12 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
  1 1 0 0 0
 ```
 
-**SCORE-6 in practice.** Clicking a number on the edge of an empty area takes that area's point. A number touching two areas uses up both for one point. Over 400 random boards cleared with left clicks, the total matched the true 3BV on 301 and was lower on 99. It was never higher.
+**SCORE-6 in detail (NEW-5).** Asked for by Clive on 24 December 2026.
+
+- An empty area pays the multiplier once, to whoever first opens one of its empty cells.
+- A number that touches no empty cell pays the multiplier once.
+- A number that touches an empty cell pays nothing, even if it is opened first.
+- The multiplier is still cut to a whole number (SCORE-7).
 
 ## 5. Start and end of a game
 
@@ -222,7 +227,6 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 ## 11. Questions and decisions
 
 1. Should a remake pay the odd spread scoring as it is (SCORE-4), or all 8 neighbours as `SCORING.txt` says?
-2. Should 3BV pay the true 3BV, or keep the shortfall? **Answered on 24 December 2026: pay the true 3BV (NEW-5).**
 3. Should a flag still pay straight away, before anyone knows if it is right?
 4. Should "Stop game" skip the wrong-flag penalties? **Answered: no, take them (NEW-6).**
 5. Should the game announce a winner, and show leftover mines and wrong flags? The 2006 to-do list wanted wrong flags shown. **Answered: yes to a winner and wrong flags (NEW-3, NEW-4). Leftover mines stay hidden.**
@@ -251,7 +255,6 @@ Asked for by Clive on 24 December 2026. The browser version has NEW-1 and NEW-2.
 |---|---|
 | NEW-3 | **The winner is announced.** After the final scores, the host's program names the player with the highest score. Replaces the winner part of END-5. |
 | NEW-4 | **Wrong flags are shown at the end.** Every flag on a safe cell changes to the crossed-out mine, on every screen. Replaces the wrong-flag part of END-5. |
-| NEW-5 | **3BV pays the true 3BV.** Opening the whole board pays exactly the board's 3BV, times the multiplier. Replaces SCORE-6. |
 | NEW-6 | **"Stop game" takes the wrong-flag penalties.** It ends the game in the same way as opening the last safe cell. Replaces END-4. |
 | NEW-7 | **Your first click is safe.** Left clicks that open mines cost nothing until you open a safe cell, for 5 mines at most. |
 
@@ -266,13 +269,6 @@ Asked for by Clive on 24 December 2026. The browser version has NEW-1 and NEW-2.
 - It covers every wrong flag, whoever placed it. The picture is `cell_wrong_bomb.bmp` in the flag owner's colour, or grey if the owner left.
 - Right flags and unopened mines stay as they are.
 - The order at the end is: clicks stop, wrong flags are shown, penalties are taken, final scores are sent, the winner is named.
-
-**NEW-5 in detail.**
-
-- An empty area pays the multiplier once, to whoever first opens one of its empty cells.
-- A number that touches no empty cell pays the multiplier once.
-- A number that touches an empty cell pays nothing, even if it is opened first.
-- The multiplier is still cut to a whole number (SCORE-7).
 
 **NEW-6 in detail.**
 
