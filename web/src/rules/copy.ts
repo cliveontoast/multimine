@@ -113,7 +113,7 @@ export class GameCopy {
 
   /**
    * The recursion of the specification, written with a list of frames so that a huge empty
-   * board can't run out of stack (BOARD-10). The order of opening and paying is the same.
+   * board can't run out of stack (BUG-27). The order of opening and paying is the same.
    */
   private openAround(c: Cell, who: number, sheet: Sheet): void {
     interface Frame {

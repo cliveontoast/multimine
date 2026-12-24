@@ -31,7 +31,7 @@ For WebRTC, write a new `Transport` (`src/program/transport.ts`) and pass it to 
 
 ## Different from v27 on purpose
 
-- **Crashes and security holes are closed:** BUG-9, 12, 13, 16, 17, 18, 23 and BOARD-10, and messages are checked on both sides.
+- **Crashes and security holes are closed:** BUG-9, 12, 13, 16, 17, 18, 23 and 27, and messages are checked on both sides.
 - **Also changed:** a full server says so (BUG-6) and you can try again (BUG-20). Joiners see a multiplier such as 1.5 (BUG-21). The right name leaves the player list (BUG-22). A board too big for the screen scrolls (BUG-19).
 - **Every other listed bug is kept.**
 - **Not v27 bytes:** messages have v27's numbers and order, but travel as objects. This can't play with the old program.
