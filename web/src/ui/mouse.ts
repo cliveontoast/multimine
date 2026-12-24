@@ -1,4 +1,4 @@
-import { Action, LEFT, MIDDLE } from "../rules/copy.ts";
+import { Action, LEFT, MIDDLE } from "../rules/game.ts";
 import type { SmileyEvent } from "./smiley.ts";
 
 /** The parts of a browser MouseEvent that matter. */

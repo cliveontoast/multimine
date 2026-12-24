@@ -23,9 +23,9 @@ test("number displays", () => {
   expect(digits(-5, 3)).toBe("-05");
 });
 
-test("the strip left of the field counts as the first column (BUG-11)", () => {
+test("left of or above the field is no cell (BUG-11)", () => {
   expect(cellAt(12, 9)).toBe(0);
-  expect(cellAt(-3, 9)).toBe(0);
+  expect(cellAt(11, 9)).toBe(-1);
   expect(cellAt(-4, 9)).toBe(-1);
   expect(cellAt(28, 9)).toBe(1);
 });

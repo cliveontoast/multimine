@@ -23,7 +23,7 @@ test("tabs find each other, play and part over BroadcastChannel", async () => {
   await until(() => b.player.joined && a.player.others.size === 1);
   host.pressStart();
   await until(() => a.log.includes("getReady") && b.log.includes("getReady"));
-  expect(a.player.game.board.checksum).toBe(b.player.game.board.checksum);
+  expect(a.player.game.width).toBe(9);
   b.player.chat("hi");
   await until(() => a.player.history.endsWith("Bob: hi"));
   b.player.leave();

@@ -68,5 +68,5 @@ export function digits(value: number, places: number): string {
   return (value < 0 ? "-" : "") + text;
 }
 
-/** Column or row under the pointer. Cutting towards zero is BUG-11. */
-export const cellAt = (mouse: number, field: number): number => Math.trunc((mouse - field - 3) / CELL) | 0;
+/** Column or row under the pointer. Outside the field it is no real one (BUG-11). */
+export const cellAt = (mouse: number, field: number): number => Math.floor((mouse - field - 3) / CELL);
