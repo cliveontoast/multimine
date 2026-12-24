@@ -44,7 +44,7 @@ export function makePlayer(transport: Transport, clock: Clock, name: string, col
       accepted: note("accepted"),
       getReady: note("getReady"),
       play: note("play"),
-      end: note("end"),
+      end: (won) => void log.push(`end ${won}`),
       cancelled: note("cancelled"),
       left: note("left"),
       otherLeft: note("otherLeft"),
