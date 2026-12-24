@@ -183,6 +183,7 @@ void GameControllerServer::playerClicked(int player, Network::mmpMSG_client_mine
 	if(allowed && 0 <= p.X && p.X < mf->getSizeX() && 0 <= p.Y && p.Y < mf->getSizeY())
 		mf->mouseEvent(player, &p, click->ma, 0, &score);
 
+	checkFirstClick(player, click, &score);
 	sendChangedCells();
 
 	// every click gets an answer, even if it did nothing. the player may have thought that it did.
@@ -203,6 +204,35 @@ void GameControllerServer::playerClicked(int player, Network::mmpMSG_client_mine
 
 	if(mf->isEndOfGame())
 		finishGame();
+}
+
+void GameControllerServer::checkFirstClick(int player, Network::mmpMSG_client_minefield_click* click, Score::scoreSheet* score){
+	if(freeMines[player] == 0 || changedCells.empty() || click->ma == GUI::ma_right_down)
+		return;
+
+	Point p = click->p;
+	if(click->ma != GUI::ma_left_up || !mf->cells(&p)->isBomb){
+		freeMines[player] = 0; // opened something safe, or chorded, which is never a first guess
+		return;
+	}
+
+	score->cp_score = 0; // all that a click on a mine does to the score is the penalty
+	freeMines[player]--;
+
+	Network::mmpMSG_chat_message msg;
+	memset(&msg, 0, sizeof(msg));
+	string text = "That mine cost you nothing. ";
+	if(freeMines[player] == 0)
+		text += "The next one will.";
+	else {
+		stringstream ss;
+		ss << "Free mines left until you open a safe cell: " << freeMines[player];
+		text += ss.str();
+	}
+	strcpy(msg.text, text.c_str());
+	msg.length_of_text = text.length()+1;
+	msg.player = 0; // from the system
+	net->sendMessage(player, Network::mmp_server_broadcast_chat_message, &msg);
 }
 
 void GameControllerServer::finishGame(){
@@ -478,6 +508,7 @@ void GameControllerServer::beginNewGame(){
 
 		for(int i=0;i<maxPlayers;i++)
 			playerStates[i] = net->myConnections[i]->n != NULL ? ps_asked : ps_waiting;
+		freeMines.assign(maxPlayers+1, FREE_MINES);
 		net->broadcastMessage(Network::mmp_server_broadcast_begin_game, &msg);
 		
 		starting = true;

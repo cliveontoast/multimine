@@ -33,6 +33,7 @@
 #define DEFAULT_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY 30
 #define DEFAULT_REVEAL_MINE 20
 #define DEFAULT_MULTIPLIER 1
+#define FREE_MINES 5	// mines a player can open for nothing before their first safe cell
 #define MULTIPLIER_TEXT_LENGTH 3
 
 #define CHAT_MAX 100
