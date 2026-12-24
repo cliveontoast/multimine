@@ -67,7 +67,7 @@ Several players share one minefield over the network and all click at the same t
 | CLICK-10 | Opening a mine only costs points. You keep playing. | Score.cpp:21 | Run |
 | CLICK-11 | If two players go for one cell, the first click to reach the server gets it. | GameControllerServer.cpp:154 | Run |
 | CLICK-12 | Your own click shows on your screen at once, before the server answers. | GameControllerClient.cpp:299-312 | Run |
-| CLICK-17 † | The spread goes left to right, and top to bottom within each column. It finishes each empty neighbour completely before moving to the next. This order decides who is paid what (SCORE-4, BUG-24). | Minefield.cpp:356-366 | Read |
+| CLICK-17 † | The spread goes left to right, and top to bottom within each column. It finishes each empty neighbour completely before moving to the next. This order decides who is paid what (SCORE-4). | Minefield.cpp:356-366 | Read |
 | CLICK-18 † | There are no question marks and no double click. | whole source | Read |
 
 **Check: does the spread open cells that opponents have flagged, and pay for them?** Asked by Clive on 24 December 2026. **No.** The original rule code was run in all three modes, with player 2's flags on one empty cell and one number inside the area that player 1 opens.
@@ -119,7 +119,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
  1 1 0 0 0
 ```
 
-**SCORE-6 in practice.** Clicking a number on the edge of an empty area takes that area's point. A number touching two areas uses up both for one point. Over 400 random boards cleared with left clicks, the total matched the true 3BV on 301 and was lower on 99. It was never higher. Part of the shortfall is BUG-24.
+**SCORE-6 in practice.** Clicking a number on the edge of an empty area takes that area's point. A number touching two areas uses up both for one point. Over 400 random boards cleared with left clicks, the total matched the true 3BV on 301 and was lower on 99. It was never higher.
 
 ## 5. Start and end of a game
 
@@ -212,7 +212,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-21 † | A multiplier such as 1.5 shows as "1." to someone who joins, and changing it to 1.5 is not sent at all. The scoring itself is right. | GameControllerServer.cpp:264, multimine.cpp:627 | Read | Show the real value. |
 | BUG-22 † | When a player leaves, the wrong name may go from the player list. The version 20 notes report the same thing. | GameControllerClient.cpp:143 | Likely | Remove the right name. |
 | BUG-23 † | A player limit of 0 is accepted, and the host crashes as it joins itself. | GameControllerServer.cpp:80, Network.cpp:289, 322 | Likely | Require at least 1. |
-| BUG-24 † | In 3BV, opening an empty area can use up a second area nearby without paying for it, depending on which you open first. On one board, opening the two areas paid 2 in one order and 1 in the other. | Score.cpp:71-73 | Run (new) | Pay each area once. |
 | BUG-25 † | The flag counter is not put right if another player opens your flagged cell, or beats you to the flag. | GameControllerClient.cpp:315 | Run (new), Run | Recount. |
 | BUG-26 † | The board check can pass two different boards (BOARD-7). Mines in the first row or column add nothing, and different boards can add up to the same sum: a mine at (2,3) counts the same as one at (3,2). A player with the wrong board could then stay in the game. | Minefield.cpp:105-111, GameControllerServer.cpp:437 | Run (the sum), Read | Compare every mine position. |
 
@@ -222,8 +221,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 |---|---|---|---|---|
 | BUG-28 | Names and chat text from another computer are trusted to have an end, and the space for a chat line is one byte too small. A made-up message, or a 31 letter name, writes past the end of memory. | GameController.cpp:256, Network.cpp:501 | Read | Always end them, and measure the text. |
 | BUG-29 | A message that arrives in pieces can end the connection, and messages that Windows can't take yet can get stuck. | MMPSocket.cpp:218, 329 | Read | Wait for the rest, and send everything once Windows can. |
-
-**BUG-24 in detail.** Score.cpp:71 has an `if` without braces. The line that marks nearby areas as used is indented as if it belongs to the `if`, but it always runs. The matching code for a plain click, at line 77, does have braces. The board was 4x3 with mines at (3,0) and (0,2).
 
 ## 9. Where the documents and the code disagree
 
@@ -242,7 +239,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | "An unknown type ends the connection." | On the server it stops the server for everyone (BUG-17). |
 | UI-6: a board too big for the screen is refused. | The player is not refused. They stay in the game without a board (BUG-19). |
 | UI-1: before joining you can play the practice board. | True only until you first join a server (BUG-15). |
-| SCORE-6: the 3BV shortfall comes from numbers touching two areas. | That is one cause. BUG-24 is another. |
 
 Everything else checked in that document agreed with the code.
 
