@@ -14,7 +14,13 @@
 class GameControllerServer : public GameController {
 public:
 
-	bool* clientHashReplies;
+	enum PlayerState {
+		ps_waiting,	/**< in the server, but not in this game */
+		ps_asked,	/**< the game has been sent to them, and they have not answered with the right board yet */
+		ps_playing,
+	};
+
+	PlayerState* playerStates;	/**< player 1 is at 0 */
 
 	bool starting;	/**< a new game has been sent to the players, but clicks do not count yet */
 
@@ -57,6 +63,7 @@ public:
 	void GameOn();
 
 	void setMaxPlayers(int maxPlayers);
+	bool isPlaying(int player);
 	void checkClientHash(int player, int hash);
 
 	void CARGameOff();
