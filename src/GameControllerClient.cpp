@@ -427,7 +427,7 @@ void GameControllerClient::countFlags(){
 	int flags = 0;
 	for(int x=0;x<mf->getSizeX();x++){
 		for(int y=0;y<mf->getSizeY();y++){
-			if(mf->cells(x, y)->cState == Cell::flagged && mf->cells(x, y)->player == 0)
+			if((mf->cells(x, y)->cState == Cell::flagged || mf->cells(x, y)->cState == Cell::wrongFlag) && mf->cells(x, y)->player == 0)
 				flags++;
 		}
 	}

@@ -14,12 +14,14 @@ public:
 	   <br><b>pressed</b>, the cell has been pressed down
 	   <br><b>flagged</b>, the cell has been flagged by a player
 	   <br><b>revealed</b>, the cell has been revealed (and is therefore depressed too)
+	   <br><b>wrongFlag</b>, the game is over, and this flag was on a cell without a bomb
 	   <br><b>untouched</b>, none of the othe values, it's undepressed, not flagged, and not revealed. */
 	enum STATE {
 		untouched, 
 		pressed, 
 		flagged, 
 		revealed,
+		wrongFlag,
 	};
 
 	/**	Clears a cell of all its attributes so it can be used in a new game
