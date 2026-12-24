@@ -168,7 +168,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 
 | Id | Rule | Where | Sure |
 |---|---|---|---|
-| UI-1 | On starting the program you get a 10x10 board with 20 mines. You can open cells, but there is no score, timer, flags or end. | GameControllerClient.cpp:23 | Run (score, flag), Read (rest) |
+| UI-1 | On starting the program you get a 10x10 board with 20 mines. You can open cells, but there is no score, timer, flags or end. It comes back when you leave a server. | GameControllerClient.cpp:23 | Run (score, flag), Read (rest) |
 | UI-2 | The counter goes **up** with your own flags. It does not show mines left. | GameControllerClient.cpp:315-323 | Run |
 | UI-3 | The timer counts up in seconds from the start of play. Each computer runs its own. | GameController.cpp:158, 224 | Read |
 | UI-4 | Scores show 4 digits, the timer and counter 3. Higher digits are cut off. A minus sign takes the first place. | DigitalDisplayGUI.cpp:20, Topbar.cpp:26, GameController.cpp:24 | Read |
@@ -194,7 +194,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-3 | If you flag, unflag and flag again before the server answers, your screen shows no flag while others see one. | Cell.cpp:23-50 | Run | The server's answer wins. |
 | BUG-4 | If you chord just as another player removes a flag, your screen opens cells that stay closed for everyone else. The same happens if your spread runs just as another player places a flag in that area: your screen shows the cell open, while everyone else sees the flag. | Minefield.cpp:255, Cell.cpp:56 | Run, Run (new) | The server's answer wins. |
 | BUG-14 † | If you are holding left (or a chord) on a cell when another player flags it, your screen never shows the flag. | Cell.cpp:23-49 | Run (new) | Show the flag. |
-| BUG-15 † | Once you have joined a server, the practice board stops responding, and it stays dead after you leave. | GameControllerClient.cpp:280, 441-453 | Read | Give a working practice board. |
 | BUG-25 † | The flag counter is not put right if another player opens your flagged cell, or beats you to the flag. | GameControllerClient.cpp:315 | Run (new), Run | Recount. |
 
 **Found while fixing the others** in the C++, on 24 December 2026:
@@ -212,14 +211,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | Where to start a server | `HOW_TO_PLAY.txt`: File menu. | The menu is called Game (Script1.rc). |
 | Scoring boxes in Death match | v25 notes: version 26 will lock them. | Only partly done (NET-9). |
 | Capture the flag | Named in the code. | Commented out. Never playable. |
-
-**Against the earlier v27 document**
-
-| Earlier text | Correction |
-|---|---|
-| UI-1: before joining you can play the practice board. | True only until you first join a server (BUG-15). |
-
-Everything else checked in that document agreed with the code.
 
 ## 10. How the rules changed
 
