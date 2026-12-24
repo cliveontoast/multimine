@@ -100,6 +100,9 @@ MMPSocket::~MMPSocket(){
 void MMPSocket::Construct(Network* _n, int _player){
 	n = _n;
 	playerNo = _player;
+	// send every message at once, instead of holding small ones back to send them together
+	BOOL noDelay = TRUE;
+	setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char*)&noDelay, sizeof(noDelay));
 	memset(&currentMSG, 0, sizeof(currentMSG));
 }
 
