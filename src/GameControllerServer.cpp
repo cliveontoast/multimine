@@ -82,6 +82,10 @@ bool GameControllerServer::preloadChecks(HWND hWnd, int* port, int* maxPlayers){
 		MessageBox(hWnd, "bad input", "Please enter a valid number", MB_OK | MB_ICONEXCLAMATION);
 		return false;
 	}
+	if(*maxPlayers < 1){
+		MessageBox(hWnd, "Please allow at least 1 player", "bad input", MB_OK | MB_ICONEXCLAMATION);
+		return false;
+	}
 	if(*port >= 65536){
 		MessageBox(hWnd, "bad input", "Please enter a valid port (0 - 65535)", MB_OK | MB_ICONEXCLAMATION);
 		return false;

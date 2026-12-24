@@ -160,7 +160,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | NET-15 † | A player who leaves loses their score. If they come back they are a new player with 0. The old total stays stored under their number until a new player takes it, which sets it to 0. | GameController.cpp:193 | Read |
 | NET-16 † | There is no check for a player who has gone silent. A lost connection is only noticed when Windows reports it, or at the next start. | GameControllerServer.cpp:400 | Read |
 | NET-17 † | Messages go out in player number order, so the host and low numbers are sent each click slightly earlier. A shuffle was planned but is commented out. | Network.cpp:654-662 | Read |
-| NET-18 † | Port 0 to 65535 is accepted when hosting. An empty player limit is refused. | GameControllerServer.cpp:76-90 | Read |
+| NET-18 † | Port 0 to 65535 is accepted when hosting. A player limit that is empty or 0 is refused. | GameControllerServer.cpp:76-90 | Read |
 
 ## 7. Practice board and display
 
@@ -204,7 +204,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-20 † | After being turned away as full, the Join button does nothing until the program is restarted or that server closes. After any refusal with a message, it does nothing until the program is restarted. | GameControllerClient.cpp:191, Network.cpp:418, 423 | Likely | Let them try again. |
 | BUG-21 † | A multiplier such as 1.5 shows as "1." to someone who joins, and changing it to 1.5 is not sent at all. The scoring itself is right. | GameControllerServer.cpp:264, multimine.cpp:627 | Read | Show the real value. |
 | BUG-22 † | When a player leaves, the wrong name may go from the player list. The version 20 notes report the same thing. | GameControllerClient.cpp:143 | Likely | Remove the right name. |
-| BUG-23 † | A player limit of 0 is accepted, and the host crashes as it joins itself. | GameControllerServer.cpp:80, Network.cpp:289, 322 | Likely | Require at least 1. |
 | BUG-25 † | The flag counter is not put right if another player opens your flagged cell, or beats you to the flag. | GameControllerClient.cpp:315 | Run (new), Run | Recount. |
 | BUG-26 † | The board check can pass two different boards (BOARD-7). Mines in the first row or column add nothing, and different boards can add up to the same sum: a mine at (2,3) counts the same as one at (3,2). A player with the wrong board could then stay in the game. | Minefield.cpp:105-111, GameControllerServer.cpp:437 | Run (the sum), Read | Compare every mine position. |
 
