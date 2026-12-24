@@ -8,7 +8,16 @@ export interface Store {
 
 /** Player.nfo and Servers.nfo, kept in browser storage with the same contents. */
 export class Files {
-  constructor(private store: Store, private folder = "") {}
+  /** `home` is offered first when joining. */
+  constructor(private store: Store, private folder = "", private home = "localhost") {}
+
+  /** Lets this browser in again without asking for the password. */
+  readPass(): string {
+    return this.read("Pass.nfo");
+  }
+  writePass(token: string): void {
+    this.write("Pass.nfo", token);
+  }
 
   private read(name: string): string {
     try {
@@ -38,7 +47,7 @@ export class Files {
   /** The list offered when joining. */
   places(): string[] {
     const saved = this.read("Servers.nfo").split(/\r?\n/).filter((s) => s !== "");
-    return [...new Set(["localhost", ...saved, "toast.hopto.org"])];
+    return [...new Set([this.home, ...saved, "toast.hopto.org"])];
   }
   rememberPlace(chosen: string): boolean {
     const list = this.places();

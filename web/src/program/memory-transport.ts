@@ -15,10 +15,7 @@ export class MemoryNetwork implements Transport {
     if (!isThisComputer(host)) throw new Error("Host not found");
     const accept = this.listeners.get(port);
     if (!accept) throw new Error("Connection refused");
-    const a = new MemoryEnd(this.pending);
-    const b = new MemoryEnd(this.pending);
-    a.other = b;
-    b.other = a;
+    const [a, b] = pair((run) => void this.pending.push(run));
     accept(b);
     return a;
   }
@@ -38,22 +35,31 @@ export class MemoryNetwork implements Transport {
   }
 }
 
+/** Two joined ends. `later` runs each delivery, in order, but never at once. */
+export function pair(later: (run: () => void) => void): [Connection, Connection] {
+  const a = new MemoryEnd(later);
+  const b = new MemoryEnd(later);
+  a.other = b;
+  b.other = a;
+  return [a, b];
+}
+
 class MemoryEnd implements Connection {
   other!: MemoryEnd;
   readonly inbox = new Inbox();
   private open = true;
-  constructor(private pending: (() => void)[]) {}
+  constructor(private later: (run: () => void) => void) {}
 
   send(message: object): void {
     if (!this.open) return;
     const copy = structuredClone(message);
-    this.pending.push(() => this.other.inbox.message(copy));
+    this.later(() => this.other.inbox.message(copy));
   }
   close(): void {
     if (!this.open) return;
     this.open = false;
     this.inbox.stop();
-    this.pending.push(() => {
+    this.later(() => {
       this.other.open = false;
       this.other.inbox.closed("closed");
     });
