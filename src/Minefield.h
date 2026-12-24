@@ -84,7 +84,7 @@ public:
 	*	@param player the player's number. This should be set to the game controllers current_player
 	*	@return True if it sucessfully revealed the cell, false otherwise.
 	*/
-	bool reveal(Point* cell, int player, bool revealing_surroundings, Score::scoreSheet* score, bool first_revealer);
+	bool reveal(Point* cell, int player, Score::scoreSheet* score);
 
 	/**	Flag or unflags a cell.
 	*	@param cell point of the cell, not pointer to the cell
@@ -161,7 +161,15 @@ private:
 
 
 
-	/** Reveals the surroundings of the current cell.
+	/** An empty cell whose neighbours are being revealed. */
+	struct Spreading {
+		Point cell;
+		int neighbour;	/**< the next neighbour to look at, 0 to 8. 9 when they are all done */
+	};
+
+	/** Reveals the surroundings of the current cell, and carries on around every empty
+	*	cell it finds. It keeps those cells in a list instead of calling itself for each one,
+	*	because a large empty area would use up all the stack and crash the game.
 	*	@param cell the cell to reveal its neighbours
 	*	@param player, the player's number that is doing the revealing.
 	*/

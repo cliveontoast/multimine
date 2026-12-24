@@ -3,9 +3,6 @@
 
 
 
-SLList* revealedCells;
-bool revealingCells = false;
-
 Minefield::Minefield(Point* size, GameController* gc){
 	Minefield(size->X, size->Y, gc);
 }
@@ -121,14 +118,14 @@ bool Minefield::undepress(Point* cell){
 	return cells(cell)->undepress();
 }
 
-bool Minefield::reveal(Point* cell, int player, bool revealing_surroundings, Score::scoreSheet* score, bool first_revealer){
+bool Minefield::reveal(Point* cell, int player, Score::scoreSheet* score){
 	int n=-1;
-	bool r = cells(cell)->reveal(player, &n, revealing_surroundings, gc->players[0].playerNo, score);
+	bool r = cells(cell)->reveal(player, &n, false, gc->players[0].playerNo, score);
 	if(n == 0){
 		revealSurroundings(cell, player, score);
 	}
 	if(r){
-		Score::getPointsFromRevealing(this, gc->gameType, cell, revealing_surroundings, first_revealer, score);
+		Score::getPointsFromRevealing(this, gc->gameType, cell, false, false, score);
 	}
 	return r;
 }
@@ -154,16 +151,26 @@ void Minefield::changeScoreAvailability(Point* p)
 
 void Minefield::setScoreToUnavailableToNeighbours(int x, int y)
 {
+	// a list of the empty cells still to do. calling this function again for each of them
+	// would run out of stack on a large empty area.
+	vector<Point> toDo;
 	cells(x, y)->scoreAvailable = false;
-	for(int i=MAX(0,x-1);i<=MIN(size->X-1,x+1);i++)
+	toDo.push_back(Point(x, y));
+
+	while(!toDo.empty())
 	{
-		for(int j=MAX(0,y-1);j<=MIN(size->Y-1,y+1);j++)
+		Point p = toDo.back();
+		toDo.pop_back();
+		for(int i=MAX(0,p.X-1);i<=MIN(size->X-1,p.X+1);i++)
 		{
-			if (cells(i,j)->neighbourBombs == 0 && cells(i, j)->scoreAvailable)
+			for(int j=MAX(0,p.Y-1);j<=MIN(size->Y-1,p.Y+1);j++)
 			{
-				setScoreToUnavailableToNeighbours(i, j);
+				if (cells(i,j)->neighbourBombs == 0 && cells(i, j)->scoreAvailable)
+				{
+					toDo.push_back(Point(i, j));
+				}
+				cells(i, j)->scoreAvailable = false;
 			}
-			cells(i, j)->scoreAvailable = false;
 		}
 	}
 }
@@ -242,7 +249,7 @@ Minefield::mfReturnMessage Minefield::mouseEvent(int player, Point* p, GUI::Mous
 			break;
 		}
 		case GUI::ma_left_up:{
-			if(reveal(p, player, false, score, false)){
+			if(reveal(p, player, score)){
 				gc->redrawMinefieldCell(p);
 				r = mfrm_reveal_point;
 			}
@@ -344,42 +351,49 @@ void Minefield::deUnpressSet(Point* p, bool dep){
 }
 
 void Minefield::revealSurroundings(Point* cell, int player, Score::scoreSheet* score){
-	int x=cell->X;
-	int y=cell->Y;
-	bool firstRevealer = false;
-	if(!revealingCells){
-		revealedCells = new SLList();
-		revealingCells = true;
-		firstRevealer = true;
-	}
-	
-	for(int i=MAX(0,x-1);i<=MIN(size->X-1,x+1);i++){
-		cell->X = i;
-		for(int j=MAX(0,y-1);j<=MIN(size->Y-1,y+1);j++){
-			cell->Y = j;
-			if(reveal(cell, player, true, score, firstRevealer)){
-				Point* temp = new Point(cell->X, cell->Y);
-				revealedCells->AddANode();
-				revealedCells->Tail->Data = (long)temp;
+	SLList revealedCells;	// what has to be drawn
+	vector<Spreading> spreading;	// the empty cells being worked on, the latest one at the back
+
+	Spreading first = {*cell, 0};
+	spreading.push_back(first);
+
+	while(!spreading.empty()){
+		Spreading* s = &spreading.back();
+
+		if(s->neighbour == 9){ // all its neighbours are done
+			Point done = s->cell;
+			spreading.pop_back();
+			// only the neighbours of the first cell can score
+			if(!spreading.empty())
+				Score::getPointsFromRevealing(this, gc->gameType, &done, true, spreading.size() == 1, score);
+			continue;
+		}
+
+		// down the left column, then the middle one, then the right one
+		Point next(s->cell.X-1 + s->neighbour/3, s->cell.Y-1 + s->neighbour%3);
+		s->neighbour++;
+		if(next.X < 0 || next.Y < 0 || next.X >= size->X || next.Y >= size->Y)
+			continue;
+
+		int n=-1;
+		if(cells(&next)->reveal(player, &n, true, gc->players[0].playerNo, score)){
+			revealedCells.AddANode();
+			revealedCells.Tail->Data = (long)new Point(next);
+
+			if(n == 0){
+				Spreading more = {next, 0};
+				spreading.push_back(more);
+			}
+			else {
+				Score::getPointsFromRevealing(this, gc->gameType, &next, true, spreading.size() == 1, score);
 			}
 		}
 	}
-	if(firstRevealer){
-		gc->revealCells(revealedCells);
-		revealingCells = false;
-		
-		List* temp = revealedCells->Head;
-		revealedCells->CurrentPtr = revealedCells->Head;
-		
-		while(revealedCells->CurrentPtr != NULL){
-			revealedCells->CurrentPtr = revealedCells->CurrentPtr->Next;
-			delete (Point*)temp->Data;
-			temp=revealedCells->CurrentPtr;
-		}
-		delete revealedCells;
-	}
-	cell->X = x;
-	cell->Y = y;
+
+	gc->revealCells(&revealedCells);
+
+	for(List* temp = revealedCells.Head->Next; temp != NULL; temp = temp->Next)
+		delete (Point*)temp->Data;
 }
 
 int Minefield::getHash(){
