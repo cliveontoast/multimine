@@ -10,6 +10,8 @@ GameController(_hWnd){
 
 	hWnd = _hWnd;
 	hWndClient = NULL;
+	hWndGameBeginning = NULL;
+	gameBeginning = false;
 
 	s = new Smilie(this);
 	gui = new GUI(hWnd, this, bMenu, dwStyle, dwExStyle);
@@ -437,6 +439,7 @@ void GameControllerClient::PlayerHasLeft(int player){
 }
 
 void GameControllerClient::leaveServer(){
+	closeGameBeginningDialog();
 	delete net;
 	net = NULL;
 	changeMaxPlayers(1);
@@ -478,8 +481,10 @@ void GameControllerClient::oneSecondHasPassed(){
 void GameControllerClient::ServerHashTest(bool accepted){
 	if(accepted){
 		gui->adjusted = false;
-		if(gui->paint() == 0)//passed the painting test
+		if(gui->paint() == 0){//passed the painting test
+			gameBeginning = true;
 			PostMessage(hWnd, CREATE_GAME_BEGINNING_DIALOG, 0, 0);
+		}
 	}
 	else {
 		MessageBox(NULL, "Hash not accepted, expect to leave soon", "boob tube", MB_OK | MB_ICONERROR);
@@ -500,13 +505,21 @@ void GameControllerClient::GameOn(){
 	}
 	s->state = Smilie::Smile;
 	gui->redrawSmilie();
-	EndDialog(hWndGameBeginning, 0);
+	closeGameBeginningDialog();
 	SendDlgItemMessage(hWndChat, IDC_STATIC_GAME_ON, WM_SETTEXT, 0, (LPARAM)"Game On!");
 	SetForegroundWindow(hWnd);
 }	
 
+void GameControllerClient::closeGameBeginningDialog(){
+	gameBeginning = false;
+	if(hWndGameBeginning != NULL)
+		EndDialog(hWndGameBeginning, 0);
+	hWndGameBeginning = NULL;
+}
+
 void GameControllerClient::CARGameOff(){
 	GameController::CARGameOff();
+	closeGameBeginningDialog();
 	SendDlgItemMessage(hWndChat, IDC_STATIC_GAME_ON, WM_SETTEXT, 0, (LPARAM)"");
 	s->state = Smilie::Shades;
 	gui->redrawSmilie();

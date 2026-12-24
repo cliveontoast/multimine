@@ -707,7 +707,7 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 					break;
 				}
 				case IDB_START_STOP_GAME:
-					if(gcs->endGame){
+					if(gcs->endGame && !gcs->starting){
 						// game not on
 						gcs->beginNewGame();
 					}
@@ -986,6 +986,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			break;
 
 		case CREATE_GAME_BEGINNING_DIALOG:
+			if(!gcc->gameBeginning) // the game was stopped, or has begun already
+				break;
 			DialogBox(g_hInstance, (LPCTSTR)IDD_CLIENT_WAITING, gcc->hWnd, ClientWaitingProc);
 			ShowWindow(gcc->hWndGameBeginning, SW_SHOW);
 			break;
