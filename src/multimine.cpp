@@ -992,6 +992,10 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			gcc->showRefusal();
 			break;
 
+		case CLIENT_BOARD_TOO_LARGE:
+			gcc->unableToDisplayMinefield();
+			break;
+
 		case CREATE_GAME_BEGINNING_DIALOG:
 			if(!gcc->gameBeginning) // the game was stopped, or has begun already
 				break;

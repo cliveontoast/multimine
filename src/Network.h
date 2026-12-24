@@ -154,6 +154,7 @@ public:
 
 	typedef struct mmpMSG_client_returns_minefield_hash {
 		int hash;
+		bool canPlay;	// false if the board does not fit on the player's screen
 	};
 
 	typedef struct mmpMSG_server_hash_reply {
