@@ -99,13 +99,16 @@ int Minefield::populate(int _srand, int _bombs){
 
 		}
 	}
-	hash=0;
-	for(int i=1;i<=size->X;i++){
-		for(int j=1;j<=size->Y;j++){
-			if(cells(i,j)->isBomb)
-				hash += i*j;
+	// every cell changes the hash, and its position matters (this is the FNV-1a hash)
+	unsigned int h = 2166136261u;
+	h = (h ^ size->X) * 16777619u;
+	h = (h ^ size->Y) * 16777619u;
+	for(int i=0;i<size->X;i++){
+		for(int j=0;j<size->Y;j++){
+			h = (h ^ (cells(i,j)->isBomb ? 1 : 0)) * 16777619u;
 		}
 	}
+	hash = (int)h;
 
 	return ARRAY_POPULATED;
 }

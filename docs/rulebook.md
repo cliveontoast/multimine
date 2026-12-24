@@ -31,12 +31,12 @@ Several players share one minefield over the network and all click at the same t
 | BOARD-4 | There is no first-click safety. | Minefield.cpp:66 | Run |
 | BOARD-5 | A number is the count of mines in the 8 cells around it. | Minefield.cpp:93 | Run |
 | BOARD-6 | Every computer builds the board itself from the same seed. The seed is the server's Windows tick count. | GameControllerServer.cpp:335, GameControllerClient.cpp:459 | Read |
-| BOARD-7 | Boards are compared with a checksum: the sum of x times y over all mines, counting from 0. Mines in the first row or column add nothing, so differences there can be missed (BUG-26). | Minefield.cpp:105-111 | Run |
+| BOARD-7 | Boards are compared with a checksum of every cell, so that any two different boards should give different sums. It is the 32 bit FNV-1a hash of the width, the height, and a 1 or 0 for each cell, column by column. | Minefield.cpp, getHash | Run (v29) |
 | BOARD-8 † | The field has a hidden border one cell wide, already open, so edge cells need no special handling. It never holds mines. | Minefield.cpp:43-56 | Read |
 | BOARD-9 † | One extra position is always drawn after the last mine. It is not used, but a remake that shares the random stream must allow for it. | Minefield.cpp:98 | Read |
 | BOARD-10 † | Opening an empty area works through a list, so a board of any size opens without running out of stack. | Minefield.cpp, revealSurroundings | Run (v29) |
 
-**Random numbers.** To build the same boards, use Microsoft's old `rand()`: `state = state * 214013 + 2531011` (32 bit), result `(state >> 16) & 0x7fff`. Then x is `rand() % width` and y is `rand() % height`. Test value: seed 12345, 9x9, 10 mines gives checksum 102 and mines at (3,0) (6,1) (1,3) (6,3) (0,4) (1,4) (2,4) (5,5) (4,6) (2,7).
+**Random numbers.** To build the same boards, use Microsoft's old `rand()`: `state = state * 214013 + 2531011` (32 bit), result `(state >> 16) & 0x7fff`. Then x is `rand() % width` and y is `rand() % height`. Test value: seed 12345, 9x9, 10 mines gives mines at (3,0) (6,1) (1,3) (6,3) (0,4) (1,4) (2,4) (5,5) (4,6) (2,7).
 
 **When BOARD-3 fails.** It never failed in 20,000 tries for each preset. On 16x16 it failed about 0.5% of the time at 50% mines, 26% at 70%, 74% at 80% and nearly always at 90%.
 
@@ -197,7 +197,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-15 † | Once you have joined a server, the practice board stops responding, and it stays dead after you leave. | GameControllerClient.cpp:280, 441-453 | Read | Give a working practice board. |
 | BUG-19 † | A player whose screen is too small for the board stays in the game with no board, because the checksum was sent first. | GameControllerClient.cpp:467, 480, 649 | Read | Check the size first. |
 | BUG-25 † | The flag counter is not put right if another player opens your flagged cell, or beats you to the flag. | GameControllerClient.cpp:315 | Run (new), Run | Recount. |
-| BUG-26 † | The board check can pass two different boards (BOARD-7). Mines in the first row or column add nothing, and different boards can add up to the same sum: a mine at (2,3) counts the same as one at (3,2). A player with the wrong board could then stay in the game. | Minefield.cpp:105-111, GameControllerServer.cpp:437 | Run (the sum), Read | Compare every mine position. |
 
 **Found while fixing the others** in the C++, on 24 December 2026:
 
