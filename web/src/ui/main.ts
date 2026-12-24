@@ -2,8 +2,9 @@ import { BroadcastTransport } from "../program/broadcast-transport.ts";
 import { Files } from "../program/files.ts";
 import { Host } from "../program/host.ts";
 import { Player } from "../program/player.ts";
+import { RelayTransport } from "../program/relay-transport.ts";
 import { ChatWindow } from "./chat-window.ts";
-import { JoinWindow, about, contact, getReady, luigi, playerSettings } from "./dialogs.ts";
+import { JoinWindow, about, askPassword, contact, getReady, luigi, playerSettings } from "./dialogs.ts";
 import { Painter, Pictures } from "./draw.ts";
 import { cellAt } from "./layout.ts";
 import { LuigiKeys } from "./luigi-keys.ts";
@@ -13,8 +14,13 @@ import { Win, make, messageBox, type Dialog } from "./windows.ts";
 
 // The original kept its files in the folder it was started from. ?folder=x is that folder.
 const folder = new URLSearchParams(location.search).get("folder") ?? "";
-const files = new Files(localStorage, folder && `${folder}/`);
-const transport = new BroadcastTransport();
+// With a server behind the page, players can be anywhere. Without one, they are tabs of this browser.
+const online = await RelayTransport.offered();
+const files = new Files(localStorage, folder && `${folder}/`, online ? location.hostname : undefined);
+// The password is for the whole browser, whichever folder is used.
+const passes = new Files(localStorage);
+const relay = online ? new RelayTransport(() => passes.readPass()) : null;
+const transport = relay ?? new BroadcastTransport();
 
 let smiley: Smiley = "smile";
 let host: Host | null = null;
@@ -167,14 +173,18 @@ main.element.addEventListener("keydown", (e) => {
 // ----------------------------------------------------------------------------------------
 
 window.addEventListener("pagehide", () => {
+  relay?.leave();
   host?.stop();
   player.leave();
 });
 setInterval(refresh, 200); // the timer
 const next = make("p", { className: "note" }, document.body);
+if (relay) next.append("One person: Game, Create Server, Start Server. Everyone else: Game, Join Server, Join. Then press Start game. ");
 const other = folder === "" ? "2" : String((parseInt(folder, 10) || 1) + 1);
 next.append("To play against yourself, ");
 make("a", { href: `?folder=${other}`, target: "_blank", textContent: "open another player" }, next);
 next.append(" in a new tab.");
-main.element.focus();
 refresh();
+if (relay && !(await relay.allowed()))
+  await askPassword(async (password) => passes.writePass(await RelayTransport.enter(password)));
+main.element.focus();

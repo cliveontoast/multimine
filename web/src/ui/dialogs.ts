@@ -48,6 +48,35 @@ export function playerSettings(player: Player): void {
   name.select();
 }
 
+/** Stays until the right password is given. `enter` fails with a message to show. */
+export function askPassword(enter: (password: string) => Promise<void>): Promise<void> {
+  return new Promise((done) => {
+    const d = new Dialog({ title: "Multimine", modal: true }, 181, 66);
+    d.text("This game is private. Type the 12 letter password.", [7, 7, 168, 8]);
+    const box = d.box("Password", [7, 22, 111, 13], 40);
+    Object.assign(box, { autocapitalize: "off", spellcheck: false });
+    const problem = d.text("", [7, 42, 168, 18]);
+    const ok = async () => {
+      if (button.disabled) return;
+      button.disabled = true;
+      problem.textContent = "Checking...";
+      try {
+        await enter(box.value);
+        d.close();
+        done();
+      } catch (e) {
+        problem.textContent = e instanceof TypeError ? "The server is not answering. Try again." : (e as Error).message;
+        button.disabled = false;
+        box.select();
+      }
+    };
+    const button = d.button("OK", [130, 22, 44, 13], () => void ok());
+    button.classList.add("default");
+    onEnter(box, () => void ok());
+    box.focus();
+  });
+}
+
 export class JoinWindow {
   private d: Dialog;
   private join: HTMLButtonElement;
