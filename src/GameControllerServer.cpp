@@ -468,9 +468,14 @@ bool GameControllerServer::isPlaying(int player){
 	return playerStates[player-1] == ps_playing;
 }
 
-void GameControllerServer::checkClientHash(int player, int hash){
+void GameControllerServer::checkClientHash(int player, int hash, bool canPlay){
 	if(playerStates[player-1] != ps_asked)
 		return;
+
+	if(!canPlay){
+		playerStates[player-1] = ps_waiting;
+		return;
+	}
 
 	Network::mmpMSG_server_hash_reply msg;
 

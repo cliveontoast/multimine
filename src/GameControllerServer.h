@@ -64,7 +64,7 @@ public:
 
 	void setMaxPlayers(int maxPlayers);
 	bool isPlaying(int player);
-	void checkClientHash(int player, int hash);
+	void checkClientHash(int player, int hash, bool canPlay);
 
 	void CARGameOff();
 

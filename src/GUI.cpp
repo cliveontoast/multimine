@@ -273,7 +273,7 @@ bool GUI::addTopbar(){
 }
 
 
-bool GUI::adjustClientArea(){
+void GUI::measureClientArea(){
 	//get the right size of the client area	
 	int tbmin = tb->getMinWidth();
 	int mfmin = mfgui->fieldSize_plusBorder->X;
@@ -286,7 +286,24 @@ bool GUI::adjustClientArea(){
 	
 	clientArea->X = pTopbar->X + tb->size->X + spacing->X;
 	clientArea->Y = pTopbar->Y + tb->size->Y + spacing->Y + mfgui->fieldSize_plusBorder->Y + spacing->X; //please note that this last spacing->X is in fact correct.. and it SHOULD NOT be a Y
-	
+}
+
+bool GUI::fitsScreen(){
+	measureClientArea();
+
+	RECT window = {0, 0, clientArea->X, clientArea->Y};
+	AdjustWindowRectEx(&window, dwStyle, bMenu, dwExStyle);
+
+	RECT workArea;
+	SystemParametersInfo(SPI_GETWORKAREA, 0, &workArea, 0);
+
+	return window.right - window.left <= workArea.right - workArea.left
+		&& window.bottom - window.top <= workArea.bottom - workArea.top;
+}
+
+bool GUI::adjustClientArea(){
+	measureClientArea();
+
 	if(!adjustWindowSize())
 		return false;
 

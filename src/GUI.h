@@ -158,6 +158,8 @@ public:
 	*	@return True if the window changes size, false otherwise.
 	*/
 	bool adjustWindowSize();
+	void measureClientArea();
+	bool fitsScreen();	/**< does the current minefield fit on the screen? */
 
 	bool adjustClientArea();
 

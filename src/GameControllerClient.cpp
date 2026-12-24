@@ -480,10 +480,13 @@ bool GameControllerClient::beginNewGame(int x, int y, int bombs, int seed, int g
 	gui->mfgui->mfChange();
 	
 	if(net != NULL){
-		playing = true;
+		playing = gui->fitsScreen();
 		Network::mmpMSG_client_returns_minefield_hash msg;
 		msg.hash = mf->getHash();
+		msg.canPlay = playing;
 		net->sendMessage(Network::mmp_client_returns_minefield_hash, &msg);
+		if(!playing)
+			PostMessage(hWnd, CLIENT_BOARD_TOO_LARGE, 0, 0);
 	}
 	return true;
 }

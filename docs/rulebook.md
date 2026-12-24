@@ -173,7 +173,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | UI-3 | The timer counts up in seconds from the start of play. Each computer runs its own. | GameController.cpp:158, 224 | Read |
 | UI-4 | Scores show 4 digits, the timer and counter 3. Higher digits are cut off. A minus sign takes the first place. | DigitalDisplayGUI.cpp:20, Topbar.cpp:26, GameController.cpp:24 | Read |
 | UI-5 | Every player has a colour. The green background of the cell pictures is a marker and must never be seen: an open cell shows the opener's colour there, as a light tint one sixth of the way from the window's grey. The red of the flag picture is a marker too, and is replaced by the flag owner's full colour. | MinefieldGUI.cpp:56, 138 | Read |
-| UI-6 | Cells are 16x16 pixels. If the board does not fit the screen, the player gets a message and an empty board. See BUG-19. | GUI.cpp:250, 328, GameControllerClient.cpp:649 | Read |
+| UI-6 | Cells are 16x16 pixels. If the board does not fit the screen, the player gets a message and sits that game out. They stay on the server. | GUI.cpp, fitsScreen; GameControllerClient.cpp, beginNewGame | Run (v29) |
 | UI-7 | The smiley only reacts to the mouse. It never restarts a game. The "dead" face is never used. | Smilie.cpp:15 | Read |
 | UI-8 | Name and colour are kept in `Player.nfo`, recent places in `Servers.nfo`. A new player is called "Player" plus the tick count, with a random colour. | GameControllerClient.cpp:32-86, GameController.cpp:241-254 | Read |
 | UI-9 | Typing l, u, i, g, i in the main window opens the Luigi vote. Yes and No each open a web page. | multimine.cpp:990, 332 | Read |
@@ -195,7 +195,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-4 | If you chord just as another player removes a flag, your screen opens cells that stay closed for everyone else. The same happens if your spread runs just as another player places a flag in that area: your screen shows the cell open, while everyone else sees the flag. | Minefield.cpp:255, Cell.cpp:56 | Run, Run (new) | The server's answer wins. |
 | BUG-14 † | If you are holding left (or a chord) on a cell when another player flags it, your screen never shows the flag. | Cell.cpp:23-49 | Run (new) | Show the flag. |
 | BUG-15 † | Once you have joined a server, the practice board stops responding, and it stays dead after you leave. | GameControllerClient.cpp:280, 441-453 | Read | Give a working practice board. |
-| BUG-19 † | A player whose screen is too small for the board stays in the game with no board, because the checksum was sent first. | GameControllerClient.cpp:467, 480, 649 | Read | Check the size first. |
 | BUG-25 † | The flag counter is not put right if another player opens your flagged cell, or beats you to the flag. | GameControllerClient.cpp:315 | Run (new), Run | Recount. |
 
 **Found while fixing the others** in the C++, on 24 December 2026:
@@ -218,7 +217,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 
 | Earlier text | Correction |
 |---|---|
-| UI-6: a board too big for the screen is refused. | The player is not refused. They stay in the game without a board (BUG-19). |
 | UI-1: before joining you can play the practice board. | True only until you first join a server (BUG-15). |
 
 Everything else checked in that document agreed with the code.

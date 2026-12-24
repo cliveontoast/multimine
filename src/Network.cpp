@@ -582,7 +582,7 @@ void Network::processPendingMessage(mmpMSG head, int player){
 				case mmp_client_returns_minefield_hash:
 				{
 					mmpMSG_client_returns_minefield_hash* msg = (mmpMSG_client_returns_minefield_hash*)head.data;
-					gcs->checkClientHash(player, msg->hash);
+					gcs->checkClientHash(player, msg->hash, msg->canPlay);
 					break;
 				}
 				case mmp_client_minefield_click:
