@@ -65,7 +65,8 @@
 "use strict";
 const STUN = "stun:stun.cloudflare.com:3478";
 const GATHER_MS = 10000; // stop waiting for addresses after this
-const CONNECT_MS = 30000; // the first computer gives up after this
+const CONNECT_MS = 90000; // the first computer gives up after this
+const RETRY_MS = 4000; // offer the browser the other side's addresses again this often
 const MESSAGES = 20;
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => { $(id).hidden = !on; };
@@ -74,6 +75,10 @@ let pc = null;
 let first = false;
 let finished = false;
 let timer = 0;
+let retry = 0;
+let history = []; // what the browser said about the connection, and when
+let started = 0;
+const note = (text) => history.push(`${text} ${Math.round((performance.now() - started) / 1000)}s`);
 let run = 0; // goes up on "Start again", so that old answers are ignored
 let otherPlace = "unknown";
 let ours = [];
@@ -137,9 +142,32 @@ function open() {
   channel.onopen = () => { if (pc === mine) measure(mine, channel); };
   pc.onconnectionstatechange = () => {
     if (pc !== mine || finished) return;
+    note(pc.connectionState);
     if (pc.connectionState === "failed" && first) failed();
   };
   return pc;
+}
+
+/**
+ * Uses the other side's code. Firefox gives up for good about 11 seconds after the last
+ * address it was given stops answering, often before the reply code has been pasted. So
+ * the addresses are held back from the description and given again every few seconds.
+ */
+async function useCode(connection, code) {
+  const lines = code.sdp.split("\r\n");
+  const candidates = lines.filter((l) => l.startsWith("a=candidate:")).map((l) => l.slice(2));
+  const sdpMid = lines.find((l) => l.startsWith("a=mid:"))?.slice(6) ?? "0";
+  const sdp = lines.filter((l) => !l.startsWith("a=candidate:") && l !== "a=end-of-candidates").join("\r\n");
+  await connection.setRemoteDescription({ type: code.type, sdp });
+  let turn = 0;
+  const give = () => {
+    if (connection.connectionState === "connected" || connection.signalingState === "closed") return clearInterval(retry);
+    turn++;
+    // A new label each time, so that the browser doesn't skip it as one it already has.
+    for (const c of candidates)
+      connection.addIceCandidate({ candidate: c.replace(/^candidate:\S+/, `candidate:${turn}${candidates.indexOf(c)}`), sdpMid }).catch(() => {});
+  };
+  return () => { give(); clearInterval(retry); retry = setInterval(give, RETRY_MS); };
 }
 
 function gathered(connection) {
@@ -183,6 +211,7 @@ $("second").onclick = () => {
 };
 
 function begin() {
+  started = performance.now();
   open();
   show("setup", false);
   show("again");
@@ -197,8 +226,10 @@ $("use").onclick = async () => {
   if (code.type !== wanted)
     return status(first ? "That is a first code. Paste the one they made after using yours." : "That is a reply code. Ask for the one made with button 1.", "bad");
   $("use").disabled = true;
+  note("pasted");
+  let connect;
   try {
-    await pc.setRemoteDescription({ type: code.type, sdp: code.sdp });
+    connect = await useCode(pc, code);
   } catch {
     $("use").disabled = false;
     return status("The browser didn't accept that code. Press Start again on both computers.", "bad");
@@ -206,13 +237,15 @@ $("use").onclick = async () => {
   otherPlace = code.place.slice(0, 40);
   others = kinds(code.sdp);
   if (first) {
-    status("Connecting...");
+    connect();
+    status("Connecting. This can take a minute. Keep this page open on both computers.");
     timer = setTimeout(failed, CONNECT_MS);
     return;
   }
   await pc.setLocalDescription(await pc.createAnswer());
+  connect();
   if (!(await makeCode("Step 2: send this code back to them")) || finished) return;
-  status("Waiting for them to paste your code. Send it soon: if it takes more than a minute or two, it may need a new try.");
+  status("Waiting for them to paste your code. On a phone, come straight back to this page after sending it.");
   show("giveUp");
 };
 $("giveUp").onclick = () => failed();
@@ -241,6 +274,7 @@ async function path(connection) {
 /** Sends messages both ways. The other side sends each one back. */
 async function measure(connection, channel) {
   clearTimeout(timer);
+  clearInterval(retry);
   show("giveUp", false);
   status("Connected. Sending test messages...");
   const times = [];
@@ -287,6 +321,7 @@ function failed() {
 function finish(message, kind, lines) {
   finished = true;
   clearTimeout(timer);
+  clearInterval(retry);
   show("giveUp", false);
   show("theirs", false);
   show("ours", false);
@@ -298,6 +333,8 @@ function finish(message, kind, lines) {
     `This computer: ${$("place").value}`,
     `Other computer: ${otherPlace}`,
     ...lines,
+    `Button pressed here: ${first ? 1 : 2}`,
+    `Steps: ${history.join(", ")}`,
     `Found here: ${list(ours)}`,
     `Found there: ${list(others)}`,
     `Browser: ${/(Edg|Firefox|Chrome|Version)\/(\d+)/.exec(navigator.userAgent.replace(/Chrome(?=.*Edg)/, ""))?.slice(1).join(" ").replace("Version", "Safari") ?? "unknown"}`,
@@ -331,6 +368,8 @@ $("again").onclick = () => {
   otherPlace = "unknown";
   ours = [];
   others = [];
+  history = [];
+  clearInterval(retry);
   $("paste").value = $("code").value = $("result").value = "";
   $("use").disabled = false;
   for (const id of ["theirs", "ours", "done", "status", "giveUp", "again"]) show(id, false);
