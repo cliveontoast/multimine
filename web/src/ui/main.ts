@@ -2,6 +2,7 @@ import { BroadcastTransport } from "../program/broadcast-transport.ts";
 import { Files } from "../program/files.ts";
 import { Host } from "../program/host.ts";
 import { Player } from "../program/player.ts";
+import { Action } from "../rules/game.ts";
 import { RelayTransport } from "../program/relay-transport.ts";
 import { ChatWindow } from "./chat-window.ts";
 import { JoinWindow, about, askPassword, contact, getReady, luigi, playerSettings } from "./dialogs.ts";
@@ -9,6 +10,7 @@ import { Painter, Pictures } from "./draw.ts";
 import { cellAt } from "./layout.ts";
 import { LuigiKeys } from "./luigi-keys.ts";
 import { translate, type MouseFacts } from "./mouse.ts";
+import { Phone } from "./phone.ts";
 import { nextSmiley, type Smiley } from "./smiley.ts";
 import { Win, make, messageBox, type Dialog } from "./windows.ts";
 
@@ -54,6 +56,8 @@ const player = new Player(transport, files, {
     closeReady();
     smiley = "smile";
     main.raise();
+    refresh();
+    phone.look();
     main.element.focus();
   },
   end() {
@@ -135,12 +139,13 @@ item(help, "Find other Multiminers", contact);
 // Mouse and keys -------------------------------------------------------------------------
 
 let captured = false;
-function mouse(e: MouseEvent): void {
-  if (e.type === "mousedown") captured = true;
-  const m = translate(e as unknown as MouseFacts);
+function mouse(e: MouseFacts & { clientX: number; clientY: number }): void {
+  const m = translate(e);
   if (m) {
     const box = canvas.getBoundingClientRect();
-    const [x, y] = [Math.floor(e.clientX - box.left), Math.floor(e.clientY - box.top)];
+    // On a phone the picture may be shown larger or smaller.
+    const scale = box.width / canvas.width;
+    const [x, y] = [Math.floor((e.clientX - box.left) / scale), Math.floor((e.clientY - box.top) / scale)];
     const l = painter.layout;
     const inside = x >= l.smileyX && x < l.smileyX + 24 && y >= l.smileyY && y < l.smileyY + 24;
     const event = m.smiley(inside);
@@ -148,17 +153,21 @@ function mouse(e: MouseEvent): void {
     player.mouse(cellAt(x, l.fieldX), cellAt(y, l.fieldY), m.action, m.buttons);
     refresh();
   }
+}
+function realMouse(e: MouseEvent): void {
+  if (e.type === "mousedown") captured = true;
+  mouse(e as MouseEvent & MouseFacts);
   if (e.buttons === 0) captured = false;
 }
 canvas.addEventListener("mousedown", (e) => {
   e.preventDefault(); // no text selection, no scrolling with the middle button
   main.raise();
   main.element.focus();
-  mouse(e);
+  realMouse(e);
 });
 for (const type of ["mousemove", "mouseup"] as const)
   window.addEventListener(type, (e) => {
-    if (captured || e.target === canvas) mouse(e);
+    if (captured || e.target === canvas) realMouse(e);
   });
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 window.addEventListener("contextmenu", (e) => {
@@ -184,6 +193,25 @@ const other = folder === "" ? "2" : String((parseInt(folder, 10) || 1) + 1);
 next.append("To play against yourself, ");
 make("a", { href: `?folder=${other}`, target: "_blank", textContent: "open another player" }, next);
 next.append(" in a new tab.");
+
+const HELD = [1, 4, 2]; // what `buttons` says while that button is down
+let smileyBefore: Smiley = smiley;
+const phone = new Phone(main, next, {
+  over: (target) => target === canvas,
+  press(button, clientX, clientY) {
+    smileyBefore = smiley;
+    main.raise();
+    mouse({ type: "mousedown", button, buttons: HELD[button]!, shiftKey: false, ctrlKey: false, clientX, clientY });
+  },
+  cancel() {
+    smiley = smileyBefore;
+    player.mouse(-1, -1, Action.Move, 0);
+    refresh();
+  },
+  release(button, clientX, clientY) {
+    mouse({ type: "mouseup", button, buttons: 0, shiftKey: false, ctrlKey: false, clientX, clientY });
+  },
+});
 refresh();
 if (relay && !(await relay.allowed()))
   await askPassword(async (password) => passes.writePass(await RelayTransport.enter(password)));

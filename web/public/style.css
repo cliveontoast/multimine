@@ -88,3 +88,26 @@ textarea { resize: none; }
 .message button { width: 75px; height: 23px; }
 .one-line { display: flex; white-space: nowrap; }
 .list div { white-space: nowrap; }
+
+.desk { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+/* Fingers. See src/ui/phone.ts. */
+.phone { position: fixed; inset: 0; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.phone canvas { image-rendering: pixelated; }
+.phone .desk .list, .phone textarea { touch-action: pan-y; }
+.phone .note { left: 0; right: 0; top: 0; z-index: 100000; padding: max(6px, env(safe-area-inset-top)) 8px 6px; background: #3a6ea5; font-size: 13px; line-height: 16px; }
+.phone input, .phone textarea { -webkit-user-select: text; user-select: text; }
+.modes {
+  position: fixed;
+  z-index: 200000;
+  inset: auto 0 0;
+  display: flex;
+  gap: 6px;
+  padding: 6px 6px max(6px, env(safe-area-inset-bottom));
+  background: #f0f0f0;
+  border-top: 1px solid #fff;
+  touch-action: none;
+}
+.modes button { flex: 1; min-height: 52px; font-size: 13px; line-height: 17px; }
+.modes button b, .modes button span { display: block; }
+.modes button[aria-checked="true"] { background: #0a246a; color: #fff; border-color: #696969 #fff #fff #696969; box-shadow: none; }
