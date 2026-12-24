@@ -14,6 +14,11 @@ export function make<K extends keyof HTMLElementTagNameMap>(
   return e;
 }
 
+/** Holds every window that isn't in front of all the others. A phone moves and zooms it as a whole. */
+export const desk = make("div", { className: "desk" }, document.body);
+const watchers: ((win: Win) => void)[] = [];
+export const onOpened = (run: (win: Win) => void) => void watchers.push(run);
+
 let top = 1;
 let cascade = 0;
 
@@ -51,7 +56,7 @@ export class Win {
       this.shade = make("div", { className: "shade" }, document.body);
       this.shade.append(element);
       this.shade.style.zIndex = String(100000 + ++top);
-    } else document.body.append(element);
+    } else desk.append(element);
     if (options.modal && !options.at) {
       element.classList.add("centred");
     } else {
@@ -61,8 +66,14 @@ export class Win {
     }
     this.raise();
     element.focus();
+    // After the window has its contents.
+    queueMicrotask(() => watchers.forEach((run) => run(this)));
   }
 
+  /** In front of everything, and not on the desk. */
+  get modal(): boolean {
+    return this.shade !== null;
+  }
   set title(text: string) {
     if (this.titleText) this.titleText.textContent = text;
     this.element.setAttribute("aria-label", text);
@@ -76,14 +87,17 @@ export class Win {
 
   private draggable(bar: HTMLElement): void {
     bar.addEventListener("pointerdown", (e) => {
-      if (e.target instanceof HTMLButtonElement) return;
+      // A finger moves the whole view instead, except for boxes in front of everything.
+      if (e.target instanceof HTMLButtonElement || (e.pointerType === "touch" && !this.shade)) return;
       const box = this.element.getBoundingClientRect();
       const [dx, dy] = [e.clientX - box.left, e.clientY - box.top];
       bar.setPointerCapture(e.pointerId);
       const move = (m: PointerEvent) => {
         this.element.classList.remove("centred");
-        this.element.style.left = `${m.clientX - dx + (this.shade ? 0 : scrollX)}px`;
-        this.element.style.top = `${Math.max(0, m.clientY - dy + (this.shade ? 0 : scrollY))}px`;
+        const base = this.shade ? { left: 0, top: 0 } : desk.getBoundingClientRect();
+        const scale = box.width / this.element.offsetWidth;
+        this.element.style.left = `${(m.clientX - dx - base.left) / scale}px`;
+        this.element.style.top = `${Math.max(0, (m.clientY - dy - base.top) / scale)}px`;
       };
       bar.addEventListener("pointermove", move);
       bar.addEventListener("lostpointercapture", () => bar.removeEventListener("pointermove", move), { once: true });

@@ -45,6 +45,10 @@ For WebRTC, write a new `Transport` (`src/program/transport.ts`) and pass it to 
 
 A six-player game used about 2 KB of the daily allowance per click on a test PC, before Azure adds its own headers.
 
+## On a phone
+
+The first touch turns this on. Tap to click, slide one finger to move the view, and use two fingers to zoom and move. Three buttons at the bottom choose what a tap does: left click (open), middle click (open around) or right click (flag). A slide or a zoom never clicks.
+
 ## Different from v27 on purpose
 
 Clive decided on 24 December 2026 that this version need not match v27, so its bugs are fixed. That covers BUG-1 to BUG-27 in the rulebook.
