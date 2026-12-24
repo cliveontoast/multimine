@@ -11,7 +11,7 @@ export interface Cell {
   state: "closed" | "flagged" | "open";
   /** Who flagged or opened it. 0 is nobody, or the one player of a practice board. */
   owner: number;
-  /** 3BV: opening this cell can still earn a point. */
+  /** 3BV: the empty area that this cell is in has not been paid for yet. */
   payable: boolean;
 }
 
@@ -78,9 +78,9 @@ export class Board {
     return around(this.cells, this.width, this.height, c);
   }
 
-  /** True when no cell is both closed and safe. */
+  /** True when every safe cell is open. In v27 a flag on one counted too, even though it was wrong (NEW-8). */
   get cleared(): boolean {
-    return !this.cells.some((c) => c.state === "closed" && !c.mine);
+    return !this.cells.some((c) => c.state !== "open" && !c.mine);
   }
 }
 

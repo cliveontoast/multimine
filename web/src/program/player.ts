@@ -6,7 +6,7 @@ import {
   BOXES, Control, T, cleanChat, cleanName, readToPlayer,
   type Box, type Details, type Identity, type ToPlayer, type ToServer,
 } from "./messages.ts";
-import { DEFAULT_PORT, MESSAGES, PRESETS, SCORING_TEXT, VERSION, beforeConnecting, networkError, refusal } from "./texts.ts";
+import { DEFAULT_PORT, MESSAGES, PRESETS, SCORING_TEXT, VERSION, beforeConnecting, networkError, refusal, won } from "./texts.ts";
 import type { Connection, Transport } from "./transport.ts";
 
 export interface PlayerHooks {
@@ -20,7 +20,7 @@ export interface PlayerHooks {
   /** Clicks now count. */
   play(): void;
   /** The game this player was in is over. */
-  end(): void;
+  end(won: boolean): void;
   /** The host stopped the game before it began. */
   cancelled(): void;
   /** Not in a server any more. */
@@ -159,7 +159,7 @@ export class Player {
     this.timerBase = 0;
     this.timerFrom = null;
     this.write("System: Left server");
-    if (playing) this.hooks.end();
+    if (playing) this.hooks.end(false);
     this.hooks.left();
     this.hooks.changed();
   }
@@ -260,8 +260,10 @@ export class Player {
         break;
       case T.End: {
         const playing = !game.over;
-        game.end();
-        if (playing) this.hooks.end();
+        game.end(m.wrongFlags);
+        for (const [n, total] of m.totals) game.setTotal(n, total);
+        for (const n of m.winners) this.write(`System: ${won(this.nameOf(n), game.totals[n === game.me ? 0 : n]!, m.winners.length > 1)}`);
+        if (playing) this.hooks.end(m.winners.includes(game.me));
         else if (!this.gameOn) this.hooks.cancelled();
         this.gameOn = false;
         this.stopTimer();

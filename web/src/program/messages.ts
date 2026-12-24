@@ -88,7 +88,8 @@ export type ToPlayer =
   | ({ type: 12; answered: number } & Change)
   | { type: 13; width: number; height: number; board: { mines: number; seed: number } | null }
   | { type: 14 }
-  | { type: 15 }
+  /** Nobody wins when the game never began or the server stops. */
+  | { type: 15; wrongFlags: number[]; totals: Change["totals"]; winners: number[] }
   | { type: 18; player: number }
   | { type: 22; player: number; text: string }
   | { type: 24; control: number; value: number | string }
@@ -135,6 +136,7 @@ export function readToPlayer(raw: unknown, playerLimit: number): ToPlayer | null
   if (typeof raw !== "object" || raw === null) return null;
   const m = raw as Record<string, any>;
   const player = (v: unknown): v is number => int(v) && v >= 1 && v <= playerLimit;
+  const totals = (v: unknown) => Array.isArray(v) && v.every((t: unknown) => ints(t) && t.length === 2 && player(t[0]));
   const ok = (good: boolean) => (good ? (raw as ToPlayer) : null);
   switch (m.type) {
     case T.Refused:
@@ -143,8 +145,9 @@ export function readToPlayer(raw: unknown, playerLimit: number): ToPlayer | null
       return ok(int(m.serverNumber) && int(m.playerLimit) && m.playerLimit >= 1 && m.playerLimit <= 99);
     case T.Full:
     case T.ClicksCount:
-    case T.End:
       return ok(true);
+    case T.End:
+      return ok(ints(m.wrongFlags) && totals(m.totals) && ints(m.winners) && m.winners.every(player));
     case T.Accepted:
     case T.NewPlayer:
     case T.AnotherPlayer:
@@ -157,7 +160,7 @@ export function readToPlayer(raw: unknown, playerLimit: number): ToPlayer | null
       return ok(
         int(m.answered) && player(m.player) && ["closed", "flagged", "open"].includes(m.state) && ints(m.cells) && ints(m.numbers) &&
           m.numbers.length === (m.state === "open" ? m.cells.length : 0) && m.numbers.every((n) => n >= 0 && n <= 9) &&
-          Array.isArray(m.totals) && m.totals.every((t: unknown) => ints(t) && t.length === 2 && player(t[0])),
+          totals(m.totals),
       );
     case T.NewGame:
       return ok(

@@ -22,6 +22,7 @@ const NAMES = [
   ...NUMBERS.map((n) => `cell_${n}`),
   "cell_bomb",
   "cell_flagged",
+  "cell_wrong_bomb",
   ...DIGITS,
   "dash",
   "smile",
@@ -112,7 +113,7 @@ export class Painter {
 
     cells.forEach((c, i) => {
       const colour = c.state === "flagged" || c.state === "open" ? player.colourOf(c.owner) : null;
-      const look = `${c.state} ${colour} ${c.state === "open" ? (c.mine ? "*" : c.number) : ""}`;
+      const look = `${c.state} ${colour} ${c.state === "open" ? (c.mine ? "*" : c.number) : c.wrongFlag ? "x" : ""}`;
       if (this.drawn[i] === look) return;
       this.drawn[i] = look;
       this.cell(c, colour === null ? null : fromColour(colour));
@@ -183,7 +184,8 @@ export class Painter {
     this.fill(x, y, CELL, CELL, FACE);
     if (c.state === "closed" || c.state === "flagged") {
       this.raised(x, y, CELL, CELL, 2);
-      if (c.state === "flagged") this.g.drawImage(this.pictures.get("cell_flagged", owner ?? GREY, cellPixel), x + 4, y + 3);
+      if (c.wrongFlag) this.g.drawImage(this.pictures.get("cell_wrong_bomb", owner ?? GREY, cellPixel), x + 2, y + 2);
+      else if (c.state === "flagged") this.g.drawImage(this.pictures.get("cell_flagged", owner ?? GREY, cellPixel), x + 4, y + 3);
       return;
     }
     this.pressed(x, y, CELL, CELL);

@@ -25,6 +25,7 @@ test("random games match v27 until a spread reaches another player's flag, excep
   let lost = 0;
   let reached = 0;
   let ended = 0;
+  let early = 0;
   let clicks = 0;
   for (let seed = 1; seed <= 1500; seed++) {
     const r = new Random(seed);
@@ -37,6 +38,7 @@ test("random games match v27 until a spread reaches another player's flag, excep
     if (!board) continue;
     old.begin();
     const game = new Game(board, mode, SCORES, 4);
+    game.freeMines.fill(0); // v27 had none (NEW-7)
     const penalty = mode === Mode.DeathMatch ? 30 : SCORES.wrongFlagPenalty;
     const missing = [0, 0, 0, 0, 0];
     let players = [1, 2, 3, 4];
@@ -69,13 +71,20 @@ test("random games match v27 until a spread reaches another player's flag, excep
         break;
       }
       expect(board.cells.map((c) => `${c.state} ${c.owner}`)).toEqual(cells.map((c) => `${c.state} ${c.owner}`));
-      expect(game.over).toBe(old.over);
+      // v27 also ended when the last safe cells had wrong flags (NEW-8).
+      const wrong = board.cells.some((c) => c.state === "flagged" && !c.mine);
+      expect(game.over).toBe(old.over && !wrong);
+      if (old.over) {
+        game.end(players);
+        if (wrong) early++;
+      }
       if (mode !== Mode.ThreeBV) for (const n of players) expect(game.totals[n]).toBe(old.totals[n]! + missing[n]!);
     }
     if (game.over) ended++;
   }
   expect(lost).toBeGreaterThan(20);
   expect(ended).toBeGreaterThan(100);
+  expect(early).toBeGreaterThan(20);
   expect(reached).toBeGreaterThan(100);
   expect(clicks).toBeGreaterThan(20_000);
 }, 60_000);
@@ -112,6 +121,94 @@ describe("fixed scoring", () => {
       }
       expect(game.totals[1]).toBe(areas);
     }
+  });
+});
+
+describe("version 29's rules", () => {
+  const board3BV = (board: Board) => {
+    // Counted another way: areas by joining cells, then the numbers beside none of them.
+    const area = board.cells.map((_, i) => i);
+    const root = (i: number): number => (area[i] === i ? i : root(area[i]!));
+    const empty = board.cells.filter((c) => c.number === 0);
+    for (const c of empty) for (const d of board.around(c)) if (d.number === 0) area[root(d.index)] = root(c.index);
+    const lone = board.cells.filter((c) => !c.mine && c.number > 0 && !board.around(c).some((d) => d.number === 0));
+    return new Set(empty.map((c) => root(c.index))).size + lone.length;
+  };
+
+  test("3BV pays exactly the board's 3BV, in any order, by clicks and chords (NEW-5)", () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const board = Board.make(10, 8, 12, seed);
+      if (!board) continue;
+      const game = new Game(board, Mode.ThreeBV, { ...SCORES, multiplier: 2.9 }, 3);
+      const r = new Random(seed);
+      game.freeMines.fill(0);
+      for (const c of board.cells) if (c.mine) game.click(1, Action.Flag, c.x, c.y);
+      const flagged = game.totals[1]!;
+      while (!game.over) game.click(1 + (r.next() % 2), r.next() % 3 ? Action.Open : Action.Chord, r.next() % 10, r.next() % 8);
+      const opened = board.cells.filter((c) => c.mine && c.state === "open").length;
+      expect(game.totals[1]! + game.totals[2]! - flagged).toBe(2 * board3BV(board) - 7 * opened);
+    }
+  });
+
+  test("the first mines are free, up to 5, until a safe cell is opened (NEW-7)", () => {
+    const row = () => new Game(draw("*******.", "........"), Mode.DeathMatch, SCORES, 4);
+    let game = row();
+    expect([0, 1, 2, 3, 4].map((x) => game.click(1, Action.Open, x, 0)!.freeMinesLeft)).toEqual([4, 3, 2, 1, 0]);
+    expect(game.totals[1]).toBe(0);
+    expect(game.click(1, Action.Open, 5, 0)!.freeMinesLeft).toBeUndefined();
+    expect(game.totals[1]).toBe(-20);
+
+    game = row();
+    game.click(1, Action.Open, 0, 0);
+    game.click(1, Action.Flag, 1, 0); // doesn't use it up
+    expect(game.click(1, Action.Open, 2, 0)!.freeMinesLeft).toBe(3);
+    game.click(1, Action.Open, 0, 1); // safe
+    const before = game.totals[1]!;
+    game.click(1, Action.Open, 3, 0);
+    expect(game.totals[1]).toBe(before - 20);
+    expect(game.click(2, Action.Open, 1, 0)!.freeMinesLeft).toBe(4); // each player has their own, and it opens a right flag
+    expect(game.totals.slice(1, 3)).toEqual([before - 20, 0]);
+  });
+
+  test("a chord that opens a mine is charged (NEW-7)", () => {
+    const game = new Game(draw("*..", "...", "..."), Mode.DeathMatch, SCORES, 4);
+    game.click(1, Action.Open, 1, 1);
+    game.click(2, Action.Flag, 1, 0); // wrong
+    const out = game.click(3, Action.Chord, 1, 1)!;
+    expect(out.cells.some((c) => c.mine)).toBe(true);
+    expect(game.totals[3]).toBeLessThan(0);
+    expect(game.freeMines[3]).toBe(0);
+  });
+
+  test("a wrong flag on the last safe cell doesn't end the game (NEW-8)", () => {
+    // Clive's board of 24 December 2026: the mine in the corner was closed, the flag beside it wrong.
+    const game = new Game(draw(
+      "..*.*.*..", ".........", ".........", "*........", ".........", "..*.*....", "..*......", "...*.....", "*...*....",
+    ), Mode.DeathMatch, SCORES, 4);
+    const { cells } = game.board;
+    game.click(1, Action.Flag, 1, 8);
+    for (const c of cells) if (!c.mine && c.state === "closed") game.click(1, Action.Open, c.x, c.y);
+    expect(cells.filter((c) => !c.mine && c.state !== "open").map((c) => [c.x, c.y])).toEqual([[1, 8]]);
+    expect(game.over).toBe(false);
+    game.click(2, Action.Flag, 0, 8);
+    expect(game.over).toBe(false);
+    game.click(2, Action.Open, 1, 8);
+    expect(game.over).toBe(true);
+    expect(game.end([1, 2]).wrongFlags).toEqual([]);
+  });
+
+  test("the end: wrong flags, penalties and winners, ties too (NEW-3, NEW-4, NEW-6)", () => {
+    const game = new Game(draw("*..", "...", "..."), Mode.DeathMatch, SCORES, 4);
+    game.click(1, Action.Flag, 0, 0);
+    game.click(2, Action.Flag, 1, 0);
+    game.click(3, Action.Flag, 2, 0);
+    game.playerLeft(3);
+    const { wrongFlags, totals, winners } = game.end([1, 2, 4]);
+    expect(wrongFlags.map((c) => c.x)).toEqual([1, 2]);
+    expect(totals).toEqual([[1, 5], [2, 5 - 40], [4, 0]]);
+    expect(winners).toEqual([1]);
+    const tie = new Game(draw("*.."), Mode.DeathMatch, SCORES, 4);
+    expect(tie.end([1, 2]).winners).toEqual([1, 2]);
   });
 });
 
@@ -195,10 +292,14 @@ test(`${trust ? "full" : "zero"} trust: screens always agree with the host, howe
     const r = new Random(seed);
     const pending = (t.net as any).pending as (() => void)[];
     expect(t.net).toBeInstanceOf(MemoryNetwork);
-    for (let i = 0; i < 300; i++) {
+    for (let i = 0; i < 500; i++) {
       const p = t.players[r.next() % 3]!;
       // Few cells and many clicks, so that players get in each other's way.
-      p.mouse(r.next() % 9, r.next() % 9, [0, 1, 2, 2, 3, 4, 5, 5, 6][r.next() % 9]!, r.next() % 4);
+      // Later on everybody takes their flags back, because a wrong one keeps the game going (NEW-8).
+      const flag = i > 150 && p.game.cells.find((c) => c.state === "flagged" && c.owner === p.game.me);
+      const actions = i > 150 ? [0, 1, 2, 2, 3, 4, 2, 2, 6] : [0, 1, 2, 2, 3, 4, 5, 5, 6];
+      if (flag) p.mouse(flag.x, flag.y, Action.Flag, 0);
+      else p.mouse(r.next() % 9, r.next() % 9, actions[r.next() % 9]!, r.next() % 4);
       if (p.game.cells.some((c, i) => c.state === "open" && t.board().cells[i]!.state !== "open")) guessed++;
       for (let n = r.next() % 4; n > 0; n--) pending.shift()?.();
     }

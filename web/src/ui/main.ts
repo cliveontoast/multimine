@@ -60,8 +60,8 @@ const player = new Player(transport, files, {
     phone.look();
     main.element.focus();
   },
-  end() {
-    smiley = "shades";
+  end(won) {
+    smiley = won ? "shades" : "smile";
   },
   cancelled: closeReady,
   left: closeReady,

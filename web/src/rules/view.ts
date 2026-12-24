@@ -9,6 +9,8 @@ export interface SeenCell {
   owner: number;
   mine: boolean;
   number: number;
+  /** The game is over, and this flag was on a safe cell (NEW-4). */
+  wrongFlag?: boolean;
 }
 
 /** What travels from the host. A mine is number 9. */
@@ -69,7 +71,10 @@ export class View {
   static practice(width: number, height: number, mines: number, seed: () => number): View {
     const view = new View(width, height, 1);
     const board = Board.random(width, height, mines, seed);
-    if (board) view.practice = new Game(board, Mode.DeathMatch, DEATH_MATCH, 1);
+    if (board) {
+      view.practice = new Game(board, Mode.DeathMatch, DEATH_MATCH, 1);
+      view.practice.freeMines.fill(0); // only for games on a server, as in version 29
+    }
     return view;
   }
 
@@ -198,11 +203,12 @@ export class View {
   }
 
   /** The host ended the game. Clicks it didn't answer in time never happened. */
-  end(): void {
+  end(wrongFlags: number[] = []): void {
     this.over = true;
     this.hold([]);
     if (this.guess) this.showGuess(this.takeBack(this.guess));
     this.guess = null;
+    for (const index of wrongFlags) if (this.cells[index]?.state === "flagged") this.cells[index].wrongFlag = true;
   }
 
   private showGuess(cells: Iterable<Cell>): void {
