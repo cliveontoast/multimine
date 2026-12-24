@@ -145,10 +145,16 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | END-2 | A wrong flag on the last safe cell ends the game. Its owner then pays the end penalty. | Minefield.cpp:183 | Run |
 | END-3 | At the end, clicks stop, then the wrong-flag penalties are taken, then final scores are sent. | GameControllerServer.cpp:182-196 | Run |
 | END-4 | "Stop game" ends the game **without** the wrong-flag penalties. **New versions change this: see NEW-6.** | multimine.cpp:712 | Read |
-| END-5 | No winner is announced. Leftover mines and wrong flags are not shown. The smiley wears sunglasses for everyone, not only the winner. **New versions change this: see NEW-3 and NEW-4.** | GameControllerClient.cpp:510, MinefieldGUI.cpp:159 | Read |
+| END-5 | Wrong flags are shown at the end, on every screen. Leftover mines are not. No winner is announced. The smiley wears sunglasses for everyone, not only the winner. **New versions change this: see NEW-3.** | Minefield.cpp, markWrongFlags; MinefieldGUI.cpp, drawCell | Run (v29) |
 | END-6 | There is no time limit and no penalty for doing nothing. | whole source | Read |
 | END-7 † | The end is only checked after a click reaches the server. If a player leaves, that alone never ends a game. | GameControllerServer.cpp:182 | Read |
 | END-8 † | Players who left pay no end penalty. | GameControllerServer.cpp:188 | Read |
+
+**Wrong flags at the end (NEW-4).** Asked for by Clive on 24 December 2026.
+
+- It covers every wrong flag, whoever placed it. The picture is `cell_wrong_bomb.bmp` in the flag owner's colour, or grey if the owner left.
+- Right flags and unopened mines stay as they are.
+- The order at the end is: clicks stop, wrong flags are shown, penalties are taken, final scores are sent, the winner is named.
 
 ## 6. Hosting, joining and leaving
 
@@ -254,7 +260,6 @@ Asked for by Clive on 24 December 2026. The browser version has NEW-1 and NEW-2.
 | Id | Rule |
 |---|---|
 | NEW-3 | **The winner is announced.** After the final scores, the host's program names the player with the highest score. Replaces the winner part of END-5. |
-| NEW-4 | **Wrong flags are shown at the end.** Every flag on a safe cell changes to the crossed-out mine, on every screen. Replaces the wrong-flag part of END-5. |
 | NEW-6 | **"Stop game" takes the wrong-flag penalties.** It ends the game in the same way as opening the last safe cell. Replaces END-4. |
 | NEW-7 | **Your first click is safe.** Left clicks that open mines cost nothing until you open a safe cell, for 5 mines at most. |
 
@@ -263,12 +268,6 @@ Asked for by Clive on 24 December 2026. The browser version has NEW-1 and NEW-2.
 - The chat says "System: Alice wins with 45 points". On a tie, each of them "shares first place with 45 points".
 - Only the winners' smileys wear sunglasses. The others smile.
 - Only players who started the game and are still there count. A negative score can win.
-
-**NEW-4 in detail.**
-
-- It covers every wrong flag, whoever placed it. The picture is `cell_wrong_bomb.bmp` in the flag owner's colour, or grey if the owner left.
-- Right flags and unopened mines stay as they are.
-- The order at the end is: clicks stop, wrong flags are shown, penalties are taken, final scores are sent, the winner is named.
 
 **NEW-6 in detail.**
 
