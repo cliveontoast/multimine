@@ -18,6 +18,10 @@ All tabs must use the same address: `localhost` and `127.0.0.1` can't see each o
 
 `?folder=2` in the address stands for the folder the old program was started from. Each folder has its own `Player.nfo` and `Servers.nfo` in browser storage.
 
+## Can two computers connect?
+
+[connection-test.html](connection-test.html) checks whether two computers can connect straight to each other over WebRTC. It is one file, separate from the game. Open it from disk on two different networks and swap the two codes by chat. Two tabs on one computer only show that the page works.
+
 ## Where things are
 
 | Folder | Holds |
