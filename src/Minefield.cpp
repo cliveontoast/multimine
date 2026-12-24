@@ -129,7 +129,7 @@ bool Minefield::reveal(Point* cell, int player, Score::scoreSheet* score){
 		Score::getPointsFromRevealing(this, gc->gameType, cell, false, false, score);
 	}
 	if(n == 0){
-		revealSurroundings(cell, player, score);
+		revealSurroundings(cell, player, false, score);
 	}
 	return r;
 }
@@ -280,7 +280,7 @@ Minefield::mfReturnMessage Minefield::mouseEvent(int player, Point* p, GUI::Mous
 				p->X=x;
 				p->Y=y;
 				if(flag_count == cells(p)->neighbourBombs){
-					revealSurroundings(p, player, score);
+					revealSurroundings(p, player, true, score);
 					r = mfrm_reveal_surroundings_of_point;
 				}
 				else{
@@ -356,7 +356,7 @@ void Minefield::deUnpressSet(Point* p, bool dep){
 	p->Y = py;
 }
 
-void Minefield::revealSurroundings(Point* cell, int player, Score::scoreSheet* score){
+void Minefield::revealSurroundings(Point* cell, int player, bool chord, Score::scoreSheet* score){
 	SLList revealedCells;	// what has to be drawn
 	vector<Spreading> spreading;	// the empty cells being worked on, the latest one at the back
 
@@ -378,12 +378,14 @@ void Minefield::revealSurroundings(Point* cell, int player, Score::scoreSheet* s
 			continue;
 
 		int n=-1;
-		if(cells(&next)->reveal(player, &n, true, score)){
+		bool nextToFirst = spreading.size() == 1;
+		bool flagged = cells(&next)->cState == Cell::flagged;
+		if(cells(&next)->reveal(player, &n, chord && nextToFirst, score)){
 			revealedCells.AddANode();
 			revealedCells.Tail->Data = (long)new Point(next);
 
-			// only the neighbours of the first cell can score
-			Score::getPointsFromRevealing(this, gc->gameType, &next, true, spreading.size() == 1, score);
+			// only the neighbours of the first cell can score, and flagged cells
+			Score::getPointsFromRevealing(this, gc->gameType, &next, !flagged, nextToFirst, score);
 
 			if(n == 0){
 				Spreading more = {next, 0};

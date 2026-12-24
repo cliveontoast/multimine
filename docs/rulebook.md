@@ -63,23 +63,21 @@ Several players share one minefield over the network and all click at the same t
 | CLICK-6 | Only the owner can remove a flag. A right click on someone else's flag does nothing. | Cell.cpp:41 | Run |
 | CLICK-7 | A chord works on an open, safe cell when the flags plus open mines around it equal its number. Anyone's flags count. | Minefield.cpp:255-272 | Run |
 | CLICK-8 | A chord opens every unflagged cell around it. If a flag was wrong this opens mines, and each one costs you. | Minefield.cpp:346 | Run |
-| CLICK-9 | Opening a cell with no mines around it opens its neighbours, and spreads. It never opens flagged cells, whoever owns the flag. See the check below. | Minefield.cpp:124-129, Cell.cpp:56 | Run |
+| CLICK-9 | Opening a cell with no mines around it opens its neighbours, and spreads. It also opens cells that other players have flagged, but never your own flags. See below. | Minefield.cpp, revealSurroundings | Run (v29) |
 | CLICK-10 | Opening a mine only costs points. You keep playing. | Score.cpp:21 | Run |
 | CLICK-11 | If two players go for one cell, the first click to reach the server gets it. | GameControllerServer.cpp:154 | Run |
 | CLICK-12 | Your own click shows on your screen at once, before the server answers. If the answer is different, your screen is put right. | GameControllerClient.cpp, catchUpWithServer | Run (v29) |
 | CLICK-17 † | The spread goes left to right, and top to bottom within each column. It finishes each empty neighbour completely before moving to the next. This order decides who is paid what (SCORE-4). | Minefield.cpp:356-366 | Read |
 | CLICK-18 † | There are no question marks and no double click. | whole source | Read |
 
-**Check: does the spread open cells that opponents have flagged, and pay for them?** Asked by Clive on 24 December 2026. **No.** The original rule code was run in all three modes, with player 2's flags on one empty cell and one number inside the area that player 1 opens.
+**Spreading over flags (NEW-1).** Asked for by Clive on 24 December 2026. In version 27 a spread left every flag alone, so a row of flags worked as a wall.
 
-| Player 1 does | Player 2's flag | Player 1 gets | Player 2 loses |
-|---|---|---|---|
-| Opens an empty cell, and the spread reaches the flags | Both stay | Nothing for the flagged cells | Nothing |
-| Then left clicks the flagged empty cell | Goes | 0, because everything around it is open or flagged | 30 |
-| Then left clicks the flagged number, a 3 | Goes | 3 (in 3BV 0, because that area was already paid) | 30 |
-| Left clicks the flagged empty cell first, before anything is open | Goes, and the area opens | The usual spread points | 30 |
-
-So in v27 an opponent's flag is only opened by clicking that cell directly. **New versions change this: see NEW-1 in section 12.** Flags also stop the spread: a full column of flags kept everything behind it closed. The 30 is the Death match value, and the default in the other modes. The check is [flag-spread-check.cpp](multimine-v27/flag-spread-check.cpp).
+- The flag's owner pays the wrong-flag penalty for each flag opened: 30 in Death match. A spread only ever reaches safe cells, so these flags are always wrong.
+- The player who opened the area gets the number under each flag, at any distance from the click. Other cells still pay as in SCORE-4. In 3BV the area is paid once (SCORE-6).
+- The spread carries on through a flagged empty cell, so flags no longer work as a wall.
+- Your own flags stay, as in CLICK-4, and still block the spread.
+- Nobody pays for the flag of a player who left.
+- A chord still leaves every flag beside it alone (CLICK-8). If it opens an empty cell, the spread from that cell follows this rule.
 
 ## 4. Scoring
 
@@ -243,22 +241,12 @@ Asked for by Clive on 24 December 2026. The browser version has NEW-1 and NEW-2.
 
 | Id | Rule |
 |---|---|
-| NEW-1 | **A spread opens other players' flags.** When opening an empty cell spreads to a cell that another player has flagged, that cell is opened too, and scored as if the player had clicked on it. |
 | NEW-2 | **The host chooses who knows where the mines are.** In a **zero-trust** game only the host's program knows. In a **full-trust** game every player's program knows, so your own clicks show at once, however slow the connection is. |
 | NEW-3 | **The winner is announced.** After the final scores, the host's program names the player with the highest score. Replaces the winner part of END-5. |
 | NEW-4 | **Wrong flags are shown at the end.** Every flag on a safe cell changes to the crossed-out mine, on every screen. Replaces the wrong-flag part of END-5. |
 | NEW-5 | **3BV pays the true 3BV.** Opening the whole board pays exactly the board's 3BV, times the multiplier. Replaces SCORE-6. |
 | NEW-6 | **"Stop game" takes the wrong-flag penalties.** It ends the game in the same way as opening the last safe cell. Replaces END-4. |
 | NEW-7 | **Your first click is safe.** Left clicks that open mines cost nothing until you open a safe cell, for 5 mines at most. |
-
-**NEW-1 in detail.**
-
-- The flag's owner pays the wrong-flag penalty for each flag opened: 30 in Death match. A spread only ever reaches safe cells, so these flags are always wrong.
-- The player who opened the area gets the number under each flag, at any distance from the click. Other cells still pay as in SCORE-4. In 3BV the area is paid once (SCORE-6, or NEW-5 where that is used).
-- The spread carries on through a flagged empty cell, so flags no longer work as a wall.
-- Your own flags stay, as in CLICK-4, and still block the spread.
-- Nobody pays for the flag of a player who left.
-- A chord still leaves every flag beside it alone (CLICK-8). If it opens an empty cell, the spread from that cell follows NEW-1.
 
 **NEW-2 in detail.**
 
