@@ -19,7 +19,7 @@ Ids from the earlier document (`multimine-v27-rules.md`) are kept. Ids marked �
 
 ## 1. The game in short
 
-Several players share one minefield over the network and all click at the same time. There are no turns and nobody dies. Points come from opening numbered cells and, in Death match, from placing flags. Opening mines and leaving wrong flags cost points. The game ends when no safe cell is still closed and unflagged. The highest score wins, and the game names the winner.
+Several players share one minefield over the network and all click at the same time. There are no turns and nobody dies. Points come from opening numbered cells and, in Death match, from placing flags. Opening mines and leaving wrong flags cost points. The game ends when every safe cell is open. The highest score wins, and the game names the winner.
 
 ## 2. The board
 
@@ -97,7 +97,7 @@ The server keeps the scores and sends new totals with each click, so everyone se
 | Remove your flag | -5 | - *Flagged Cell* | same as Tournament |
 | Open a mine | -20 | - *Revealed Mine Cell* (default 20) | same as Tournament |
 | Another player opens your wrong flag | you lose 30 | you lose *Previous Player Incorrectly Flagged Cell Penalty* (default 30) | same as Tournament |
-| Each wrong flag of yours at the end | -40 | - *Incorrectly Flagged Cell at End of Game* (default 40) | same as Tournament |
+| Each wrong flag of yours when the host stops the game (END-2) | -40 | - *Incorrectly Flagged Cell at End of Game* (default 40) | same as Tournament |
 | Open a cell with number n | +n | n x *Multiplier* (default 1) | see SCORE-6 |
 
 All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults are in multimine.h:25-29 and GameControllerServer.cpp:114-118.
@@ -151,14 +151,16 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | START-3 † | Players whose checksum matches see "The server will begin in a few moments. Get ready...". Its Cancel button leaves the server. | GameControllerClient.cpp:480, multimine.cpp:361 | Read |
 | START-4 † | The wait is always 5 seconds, even if everyone has answered. Then anyone without a matching checksum is dropped and clicks start to count. "Stop game" or "Stop Server" during the wait cancels the start. | multimine.h:35, GameControllerServer.cpp:382, 397 | Read |
 | START-5 † | At the start, scores show 0, the smiley smiles, "Game On!" appears and the game window comes to the front. | GameControllerClient.cpp:491 | Read |
-| END-1 | The game ends when no safe cell is still closed and unflagged. Mines need not be flagged. | Minefield.cpp:181 | Run |
-| END-2 | A wrong flag on the last safe cell ends the game. Its owner then pays the end penalty. | Minefield.cpp:183 | Run |
+| END-1 | The game ends when every safe cell is open. Mines need not be flagged. | Minefield.cpp, isEndOfGame | Run (v29) |
+| END-2 | A safe cell under a wrong flag still has to be opened, so a wrong flag never ends the game. The end penalty is therefore only paid when the host presses "Stop game". | Minefield.cpp, isEndOfGame | Run (v29) |
 | END-3 | At the end, clicks stop, then the wrong-flag penalties are taken, then final scores are sent. | GameControllerServer.cpp:182-196 | Run |
 | END-4 | "Stop game" takes the wrong-flag penalties too. It ends the game in the same way as opening the last safe cell. | GameControllerServer.cpp, finishGame | Run (v29) |
 | END-5 | Wrong flags are shown at the end, on every screen. Leftover mines are not. The winner is named in the chat. | Minefield.cpp, markWrongFlags; GameControllerServer.cpp, announceWinner | Run (v29) |
 | END-6 | There is no time limit and no penalty for doing nothing. | whole source | Read |
 | END-7 † | The end is only checked after a click reaches the server. If a player leaves, that alone never ends a game. | GameControllerServer.cpp:182 | Read |
 | END-8 † | Players who left pay no end penalty. | GameControllerServer.cpp:188 | Read |
+
+**Wrong flags don't end the game (NEW-8).** Clive reported on 24 December 2026 that a game ended while a closed cell was left that someone could have clicked. In version 27 a flagged cell counted as done, even when the flag was wrong.
 
 **Wrong flags at the end (NEW-4).** Asked for by Clive on 24 December 2026.
 
@@ -261,6 +263,7 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 
 - A new version need not match v27 or play against it, and should fix its bugs.
 - The C++ is fixed one bug at a time, and becomes the new reference version.
+- The game carries on until every safe square is really open, in the C++ and the online version (NEW-8).
 - The game offers both trust modes (NEW-2).
 
 **Chosen by Claude while building it.** Clive has seen these and can change them:
@@ -272,4 +275,4 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 
 ## 12. New ideas
 
-None are waiting. NEW-1 to NEW-7 are in the game, and are described with the rules above.
+None are waiting. NEW-1 to NEW-8 are in the game, and are described with the rules above.
