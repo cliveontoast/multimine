@@ -193,7 +193,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-4 | If you chord just as another player removes a flag, your screen opens cells that stay closed for everyone else. The same happens if your spread runs just as another player places a flag in that area: your screen shows the cell open, while everyone else sees the flag. | Minefield.cpp:255, Cell.cpp:56 | Run, Run (new) | The server's answer wins. |
 | BUG-5 | A player who joins during a game is told to wait, but their clicks count on the real board while they see a different one. | GameControllerClient.cpp:280 | Read | They wait for the next game. |
 | BUG-6 | A full server never tells the player it is full. | Network.cpp:568, 423 | Read | Tell them. |
-| BUG-8 | On the practice board a right click lowers the counter below zero and places no flag. | Cell.cpp:24 | Run | Nothing happens. |
 | BUG-10 | Pressing "Stop game" during the 5 second wait starts another new game. | multimine.cpp:707 | Read | Cancel the start. |
 | BUG-12 | Changing the multiplier to a whole number sends a number where other players' games expect text, which probably crashes them. | GameControllerServer.cpp:69, GameControllerClient.cpp:426 | Likely | Send text. |
 | BUG-14 † | If you are holding left (or a chord) on a cell when another player flags it, your screen never shows the flag. | Cell.cpp:23-49 | Run (new) | Show the flag. |
@@ -247,7 +246,7 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 | v22, October 2003 | No rule changes. |
 | v25, October 2006 | Tournament mode. The game ends once the safe cells are done. |
 | v27, November 2006 | 3BV mode. Port 14988. Accepts version 26 and later. |
-| v27, April 2007 | Only BUG-8 changed. |
+| v27, April 2007 | One change to right clicks on the practice board. |
 | v29, December 2026 | Version 27 with its bugs fixed and new rules added. Only plays with version 29 or later. |
 
 ## 11. Questions and decisions
