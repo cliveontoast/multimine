@@ -194,7 +194,8 @@ bool Minefield::flag(Point* cell, int player, Score::scoreSheet* score){
 
 bool Minefield::isEndOfGame(){
 	for(int i=0;i<(size->X+2)*(size->Y+2);i++){
-		if(field[i].cState == Cell::untouched && !field[i].isBomb){
+		// a flag on a safe cell is wrong, so that cell still has to be opened
+		if(field[i].cState != Cell::revealed && !field[i].isBomb){
 			return false;
 		}
 	}

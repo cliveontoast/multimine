@@ -332,6 +332,12 @@ if d is closed, or (flag and e.spreads):
 
 - **Full trust (NEW-2):** send the seed and mines when the game starts, and give each player's program its own copy. Number each click a player sends. The host answers every click with its number, even when it did nothing. The player's program keeps what the host has said, and shows its unanswered clicks on top. When an answer comes: undo the unanswered clicks, apply the answer, drop the clicks it covers, and play the rest again. When the game ends, undo them all.
 - **Zero trust (NEW-2):** send neither. A click shows when the host answers.
+- **When it ends (NEW-8):** a flagged safe cell is not done yet. After every click:
+
+```text
+over = every cell that is not a mine is open
+```
+
 - **The end (NEW-3, 4 and 6):** use one `endGame` for the last safe cell and for "Stop game". Don't call it in the countdown or for "Stop Server":
 
 ```text
@@ -362,4 +368,4 @@ otherwise: freeMines[p] = 0, and score as usual
 
 - **Everything else in sections 5 to 8 can stay**, until the rule questions in section 11 of the rulebook are answered.
 
-The browser version does all of this except NEW-3 to NEW-7, which were asked for in the C++ version. In 1,500 random games it scored the same as v27, apart from the penalty that BUG-1 lost. Each game was compared until a spread first reached another player's flag, where NEW-1 changes the result. In 3BV only the cells were compared, because BUG-24 changes the scores.
+The browser version does all of this. NEW-3 to NEW-8 were added to it last. Before that, in 1,500 random games, it scored the same as v27, apart from the penalty that BUG-1 lost. Each game was compared until a spread first reached another player's flag, where NEW-1 changes the result. In 3BV only the cells were compared, because BUG-24 changes the scores.
