@@ -37,6 +37,10 @@ public:
 	void revealCells(SLList* cells);
 
 	vector<Point> changedCells;	/**< the cells that the current click has changed */
+	vector<int> freeMines;	/**< mines each player can still open for nothing. 0 after their first safe cell */
+	/** Forgives a player's first click if it opened a mine, and the next ones, until they open a safe cell
+	*/
+	void checkFirstClick(int player, Network::mmpMSG_client_minefield_click* click, Score::scoreSheet* score);
 	void sendChangedCells();
 	void sendToPlaying(Network::MMP head, void* data);
 	void changeScore(int player, int points);

@@ -28,7 +28,7 @@ Several players share one minefield over the network and all click at the same t
 | BOARD-1 | Presets, as width x height / mines: Beginner 9x9/10, Intermediate 16x16/40, Expert 30x16/99, Super Duper 30x30/200. Beginner is selected first. | GameController.cpp:14, 106 | Run |
 | BOARD-2 | The host may type any width, height and mine count, up to 3 digits each. Width and height must be at least 1. Zero mines is allowed. | GameController.cpp:63-65, 133 | Run |
 | BOARD-3 | Each mine picks a random x, then a random y. If the spot is taken it picks again. Eleven taken spots in a row for one mine cancels the start with "Please choose a larger arena, or fewer mines". | Minefield.cpp:61-104, GameControllerServer.cpp:361 | Run |
-| BOARD-4 | There is no first-click safety. | Minefield.cpp:66 | Run |
+| BOARD-4 | Your first click is safe. Left clicks that open mines cost nothing until you open a safe cell, for 5 mines at most. The mines are not moved. See the end of section 4. | GameControllerServer.cpp, checkFirstClick | Run (v29) |
 | BOARD-5 | A number is the count of mines in the 8 cells around it. | Minefield.cpp:93 | Run |
 | BOARD-6 | The host chooses who knows where the mines are, in the box "Who knows where the mines are". In a **zero trust** game only the host's program knows. In a **full trust** game every program builds the board itself from the same seed, which is the server's Windows tick count. | GameControllerServer.cpp, beginNewGame | Run (v29) |
 | BOARD-7 | Boards are compared with a checksum of every cell, so that any two different boards should give different sums. It is the 32 bit FNV-1a hash of the width, the height, and a 1 or 0 for each cell, column by column. | Minefield.cpp, getHash | Run (v29) |
@@ -72,7 +72,7 @@ Several players share one minefield over the network and all click at the same t
 | CLICK-7 | A chord works on an open, safe cell when the flags plus open mines around it equal its number. Anyone's flags count. | Minefield.cpp:255-272 | Run |
 | CLICK-8 | A chord opens every unflagged cell around it. If a flag was wrong this opens mines, and each one costs you. | Minefield.cpp:346 | Run |
 | CLICK-9 | Opening a cell with no mines around it opens its neighbours, and spreads. It also opens cells that other players have flagged, but never your own flags. See below. | Minefield.cpp, revealSurroundings | Run (v29) |
-| CLICK-10 | Opening a mine only costs points. You keep playing. | Score.cpp:21 | Run |
+| CLICK-10 | Opening a mine only costs points, or nothing while your first click is safe (BOARD-4). You keep playing. | Score.cpp, getPointsFromRevealing | Run (v29) |
 | CLICK-11 | If two players go for one cell, the first click to reach the server gets it. | GameControllerServer.cpp:154 | Run |
 | CLICK-12 | In full trust your own click shows on your screen at once, before the server answers. If the answer is different, your screen is put right. In zero trust an opened cell shows when the answer arrives. Flags show at once in both. | GameControllerClient.cpp, tryClick, catchUpWithServer | Run (v29) |
 | CLICK-17 † | The spread goes left to right, and top to bottom within each column. It finishes each empty neighbour completely before moving to the next. This order decides who is paid what (SCORE-4). | Minefield.cpp:356-366 | Read |
@@ -131,6 +131,15 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 - A number that touches no empty cell pays the multiplier once.
 - A number that touches an empty cell pays nothing, even if it is opened first.
 - The multiplier is still cut to a whole number (SCORE-7).
+
+**Safe first click (NEW-7).** Asked for by Clive on 24 December 2026.
+
+- It applies to each player, in each game, in every mode.
+- It ends when that player opens a safe cell. The 6th mine costs as usual.
+- The mines don't move, and they open for everyone to see.
+- Placing flags doesn't use it up.
+- A chord that opens anything ends it, and is charged as usual.
+- The chat tells the player how many free mines are left.
 
 ## 5. Start and end of a game
 
@@ -244,10 +253,8 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 ## 11. Questions and decisions
 
 1. Should a remake pay the odd spread scoring as it is (SCORE-4), or all 8 neighbours as `SCORING.txt` says?
-3. Should a flag still pay straight away, before anyone knows if it is right?
-6. Should the first click be safe? **Answered: yes, free of charge (NEW-7).**
-7. Should pressing right first in a two-button chord still place a flag?
-8. Do you agree with each suggested fix in section 8? They are in the browser version now, so you can try them.
+2. Should a flag still pay straight away, before anyone knows if it is right?
+3. Should pressing right first in a two-button chord still place a flag?
 
 **Decided by Clive on 24 December 2026:**
 
@@ -262,19 +269,6 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 - The 5 free mines in NEW-7 include the first click, and the mines stay where they are.
 - "Stop game" also names a winner, and ties are shared (NEW-3, NEW-6).
 
-## 12. New rules, not in v27
+## 12. New ideas
 
-Asked for by Clive on 24 December 2026. The browser version has NEW-1 and NEW-2. NEW-3 to NEW-7 were asked for in the new C++ version, and the browser version doesn't have them.
-
-| Id | Rule |
-|---|---|
-| NEW-7 | **Your first click is safe.** Left clicks that open mines cost nothing until you open a safe cell, for 5 mines at most. |
-
-**NEW-7 in detail.**
-
-- It applies to each player, in each game, in every mode.
-- It ends when that player opens a safe cell. The 6th mine costs as usual.
-- The mines don't move, and they open for everyone to see.
-- Placing flags doesn't use it up.
-- A chord that opens anything ends it, and is charged as usual.
-- The chat tells the player how many free mines are left.
+None are waiting. NEW-1 to NEW-7 are in the game, and are described with the rules above.
