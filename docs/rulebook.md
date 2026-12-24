@@ -148,7 +148,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | NET-3 | A joiner must be version 26 or later. Any newer version is accepted. They get the lowest free player number. | Network.cpp:535, 548 | Read |
 | NET-4 | See START-2 to START-4. | | |
 | NET-5 | Scores go back to 0 at the start of each game, except as in BUG-2. | GameController.cpp:140 | Run |
-| NET-6 | If a player leaves during a game, their flags and open cells stay but belong to nobody. The flags turn grey and can't be removed, only opened. Their open cells lose their tint. | GameController.cpp:203, MinefieldGUI.cpp:59, 140 | Run (ownership), Read (display) |
+| NET-6 | If a player leaves during a game, their flags and open cells stay but belong to nobody. The flags turn grey and can't be removed, only opened. Their open cells lose their tint. Nobody pays when one of the wrong flags is opened. | GameController.cpp:203, MinefieldGUI.cpp:59, 140 | Run (ownership), Read (display) |
 | NET-7 | If the host leaves, the game is over for everyone. They see "Server closed", and so does the host's own player. | Network.cpp:240-248 | Read |
 | NET-8 | You can't change colour during a network game. You can change your name. Two players may share a name or colour. An empty name is refused. | GameControllerClient.cpp:89, 106, multimine.cpp:143 | Read |
 | NET-9 | The scoring boxes matter only in Tournament and 3BV. Picking Death match locks them, but starting the server or ending a game unlocks them. All settings lock while a game is on. | GameControllerServer.cpp:108, 124, 372, 423 | Read |
@@ -201,7 +201,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-10 | Pressing "Stop game" during the 5 second wait starts another new game. | multimine.cpp:707 | Read | Cancel the start. |
 | BUG-11 | Clicks up to 15 pixels left of or above the field count as the first column or row. | MinefieldGUI.cpp:179 | Read | Ignore them. |
 | BUG-12 | Changing the multiplier to a whole number sends a number where other players' games expect text, which probably crashes them. | GameControllerServer.cpp:69, GameControllerClient.cpp:426 | Likely | Send text. |
-| BUG-13 | Opening a wrong flag left by a player who has gone writes outside the score list. | GameControllerServer.cpp:163 | Run | No penalty to anyone. |
 | BUG-14 † | If you are holding left (or a chord) on a cell when another player flags it, your screen never shows the flag. | Cell.cpp:23-49 | Run (new) | Show the flag. |
 | BUG-15 † | Once you have joined a server, the practice board stops responding, and it stays dead after you leave. | GameControllerClient.cpp:280, 441-453 | Read | Give a working practice board. |
 | BUG-16 † | Each player refused or turned away as full holds one waiting place while their program stays open. When none are left, the next connection crashes the host. | Network.cpp:290-325, 568, 626, MMPSocket.cpp:204 | Likely | Close refused connections. |

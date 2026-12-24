@@ -159,15 +159,15 @@ void GameControllerServer::mouseEventMinefield(int player, Point* p,  GUI::Mouse
 		score.current_player = player;
 		Minefield::mfReturnMessage ret = mf->mouseEvent(player, p, mouse_action, button_state, &score);
 
+		// the flag belonged to someone who has left the game. player 0 is nobody on the server
+		if(score.previous_player == -1)
+			score.previous_player = 0;
+
 		players[score.current_player].score += score.cp_score;
 		players[score.previous_player].score += score.pp_score;
 		score.cp_score = players[score.current_player].score;
 		score.pp_score = players[score.previous_player].score;
 		
-		// handles when players leave during the game.
-		if(score.previous_player == -1)
-			score.previous_player = 0;
-
 		if(ret != Minefield::mfrm_nothing){
 			Network::mmpMSG_server_broadcast_minefield_click msg;
 			msg.click.p.X = p->X;
