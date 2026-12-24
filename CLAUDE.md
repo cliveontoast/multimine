@@ -8,6 +8,23 @@ while the minefield has focus) are built in.
 This file is a reminder of where the project stands. Read it before changing
 anything.
 
+## Rule changes go everywhere
+
+Clive's standing rule, 24 December 2026: every change to the game's rules must
+be made in **both** the C++ version and the web version, and the text must
+always be updated with it. A rule change is not done until all of these match:
+
+1. The C++ game (`src/`), with the scoring text in `GameControllerClient.cpp`.
+2. The web game (`web/src/rules/`), with the scoring text in
+   `web/src/program/texts.ts`.
+3. The rulebook, `docs/rulebook.md`, where the rule gets its number (NEW-9 and
+   so on), and the differences listed in `web/README.md`.
+4. A test of the new rule.
+
+If one thread can only change one version, it must hand the other half over,
+with the exact wording, and tell Clive which version is still missing the rule.
+Notes that record what v27 really did keep the old rule.
+
 ## History
 
 - **2003 (early): conceived.** The bundled README says the game was conceived
