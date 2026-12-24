@@ -152,6 +152,9 @@ public:
 	*/
 	int getHash(bool withMines);
 	bool isEndOfGame();
+	/** Changes every flag on a cell without a bomb to wrongFlag, at the end of the game
+	*/
+	void markWrongFlags();
 	void getEndScoreForPlayer(Score::scoreSheet* score);
 	
 	/** New for 3BV

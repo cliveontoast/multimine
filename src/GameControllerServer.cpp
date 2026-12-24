@@ -202,6 +202,10 @@ void GameControllerServer::playerClicked(int player, Network::mmpMSG_client_mine
 	}
 
 	if(mf->isEndOfGame()){
+		changedCells.clear();
+		mf->markWrongFlags();
+		sendChangedCells();
+
 		CARGameOff();
 
 		for(int i=1;i<=maxPlayers;i++){

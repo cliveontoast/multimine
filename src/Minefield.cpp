@@ -201,9 +201,20 @@ bool Minefield::isEndOfGame(){
 	return true;
 }
 
+void Minefield::markWrongFlags(){
+	for(int x=0;x<size->X;x++){
+		for(int y=0;y<size->Y;y++){
+			if(cells(x, y)->cState == Cell::flagged && !cells(x, y)->isBomb){
+				cells(x, y)->cState = Cell::wrongFlag;
+				gc->redrawMinefieldCell(&Point(x, y));
+			}
+		}
+	}
+}
+
 void Minefield::getEndScoreForPlayer(Score::scoreSheet* score){
 	for(int i=0;i<(size->X+2)*(size->Y+2);i++){
-		if(!field[i].isBomb && field[i].cState == Cell::flagged && field[i].player == score->current_player){
+		if(field[i].cState == Cell::wrongFlag && field[i].player == score->current_player){
 			Score::getPointsFromBadFlagging(gc->gameType, score);
 		}
 	}

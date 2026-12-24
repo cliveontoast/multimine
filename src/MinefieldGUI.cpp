@@ -54,13 +54,14 @@ void MinefieldGUI::drawCell(Point* cell){
 			
 			break;
 		case Cell::flagged:
+		case Cell::wrongFlag:
 		{
 			Color colour;
 			if(c->player != -1)
 				colour.SetValue(gui->gcc->players[c->player].colour->GetValue());
 			else
 				colour.SetValue(Color::Gray);
-			cgui->drawPicture(cgui->flag, &colour, cellsBorderGUI->topLeft);
+			cgui->drawPicture(c->cState == Cell::wrongFlag ? cgui->falseBomb : cgui->flag, &colour, cellsBorderGUI->topLeft);
 			break;
 		}
 		case Cell::pressed:
