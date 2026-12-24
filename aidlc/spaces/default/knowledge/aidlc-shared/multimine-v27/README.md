@@ -12,7 +12,7 @@ Written on 24 December 2026 from the C++ version 27 source, commit 9f6607e.
 | 2 | [spec-rules.md](spec-rules.md) | Exact steps for the board, clicks and scoring |
 | 3 | [test-vectors](test-vectors/README.md) | 70 recorded games and 34 boards to check your version against |
 | 4 | [spec-program.md](spec-program.md) | Hosting, joining, game flow, chat, files and every message shown |
-| 5 | [network-protocol.md](network-protocol.md) | Every network message, byte by byte. Needed only to play with v27. |
+| 5 | [network-protocol.md](network-protocol.md) | Every network message. You need the message and control numbers for spec-program. The byte positions matter only for playing with v27. |
 | 6 | [spec-screens.md](spec-screens.md) | Layout, drawing, smiley, mouse and dialogs, with the [pictures](pictures) |
 
 [reference/multimine_rules.py](reference/multimine_rules.py) is the rules part already written again, in Python. It has no windows or network. Check it with `python reference/check_vectors.py`.
@@ -28,7 +28,7 @@ Written on 24 December 2026 from the C++ version 27 source, commit 9f6607e.
 | Message sizes and some positions | Printed by the compiler from the original header |
 | Program flow, texts, screens and other message positions | Read from the code only. The full game was not run. |
 
-The specification and the Python version have the same author, Claude, who had also read the old source. A stricter test is for someone who has not seen the old source to write a version from these documents.
+The specification and the Python version have the same author, Claude, who had also read the old source. So on the same day a separate Claude, which saw only these documents, wrote a playable TypeScript version. Its rules matched all 104 recordings on the first run. It listed 27 gaps, mostly in program flow and windows. They were answered from the old source and are now in these documents. No second blind test has been run since.
 
 ## How it was made
 

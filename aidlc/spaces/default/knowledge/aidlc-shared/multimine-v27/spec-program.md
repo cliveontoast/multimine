@@ -33,11 +33,13 @@ Line 1 is the name, up to 31 characters. Line 2 is the colour in hexadecimal: bl
 
 A random name is `Player ` followed by the number of milliseconds since Windows started. A random colour has red, green and blue each from 0 to 255.
 
-The file is rewritten whenever the name or colour changes.
+The file is rewritten whenever the player changes the name or colour. A random name or colour is not saved, so without a change the next start gives new ones.
 
 ### Servers.nfo
 
 One place per line, exactly as typed or picked, last used first, no line end after the last. It is rewritten when a server accepts the player: first the chosen place, then every place in the list from the top, leaving out the chosen one. If the chosen one was at the top of the list, it is written twice. That does no harm, because duplicates are skipped when reading.
+
+The host joining their own server does not touch this file.
 
 ## 3. Player settings
 
@@ -63,16 +65,16 @@ FF8040 FF8000 804000 808000 808040 004000 008000 00FF00
 
 ### The window before the server starts
 
-Name "A nameless server", 4 maximum players and port 14988 can be changed. Presets are Beginner, Intermediate, Expert and Super Duper. Game types are Death match, Tournament and 3BV. Both lists start on their first entry and are disabled. All other boxes are read-only.
+Name "A nameless server", 4 maximum players and port 14988 can be changed. Presets are Beginner, Intermediate, Expert and Super Duper. Game types are Death match, Tournament and 3BV. Both lists start on their first entry and are disabled. All other boxes are read-only and empty. "Start Server" is enabled as soon as the window opens.
 
 Character limits: name 31, port 5, maximum players 2, width, height and mines 3, each scoring box 3, chat 99.
 
 ### Start Server
 
-1. Read the port and maximum players. Refuse if maximum players is empty, or the port is 65536 or more.
+1. Read the port and maximum players. Refuse if maximum players is empty, or the port is 65536 or more. An empty port box counts as 0. Windows then picks a free port, and the host's own player fails to join. Refuse it in a new version.
 2. Listen on the port, on all IPv4 addresses.
 3. Pick the **server number**: the number of milliseconds since Windows started.
-4. Set the scoring boxes to 40, 0, 30, 20 and 1, and the board boxes to 9x9 with 10 mines.
+4. Set the scoring boxes to 40, 0, 30, 20 and 1, and the board boxes to 9x9 with 10 mines. The two lists keep whatever was picked before, so after a restart the list can say Expert over a 9x9 board. In a new version, set both back to their first entry.
 5. Lock name, port and maximum players. Unlock everything else and "Start game". The button now says "Stop Server".
 6. Join `localhost` on that port as a player, exactly as in section 5.
 
@@ -85,7 +87,7 @@ Character limits: name 31, port 5, maximum players 2, width, height and mines 3,
 
 ### Stop Server, or closing the window
 
-If a game is on, it ends first. Then every connection is closed. The boxes lock again and the button says "Start Server". Closing the window does the same and then closes it.
+If a game is on, it ends first. Then every connection is closed. The host's own player sees "Server closed", also when closing the window. The boxes lock again and the button says "Start Server". Closing the window does the same and then closes it.
 
 ## 5. Joining
 
@@ -102,9 +104,9 @@ Then the player answers messages:
 | 1 request | Sets the player limit from the message, which makes a fresh player list. Sends type 2 with colour, name, the same server number, and version 27. |
 | 0 refused | Shows a message from section 8 and stops listening. |
 | 3 full | Nothing (BUG-6). |
-| 4 accepted | Checks that colour and name are its own. If not, it does nothing more. Stores its player number as `me`. Rewrites `Servers.nfo`, opens the chat window, closes the join window, sends type 25, and writes the scoring text below into the chat history. |
+| 4 accepted | Checks that colour and name are its own. If not, it does nothing more. Stores its player number as `me`. Rewrites `Servers.nfo`, opens the chat window, closes the join window, sends type 25, and writes the scoring text below into the chat history, without a name in front. |
 | 5, 6 another player | Adds them to the player list and the top bar, unless the number is its own. |
-| 26 details | Fills in the boxes. Sets the title to `Connected to -= NAME =-`. Sets `over` from the message. If a game is on, shows "Game On!" and a message to wait. |
+| 26 details | Fills in the boxes. Sets the chat window's title to `Connected to -= NAME =-`. It stays until that window is closed. Sets `over` from the message. If a game is on, shows "Game On!" and a message to wait. |
 | 24 setting | Changes that box or list. A preset also fills in width, height and mines. |
 | 9, 10 | Changes that player's name or colour. |
 | 18 left | See spec-rules section 9. Takes them off the list and the top bar. If `over`, brings the chat window to the front. |
@@ -145,9 +147,13 @@ any other type from a waiting connection: ignore
 type 25 from a player: send type 26
 ```
 
-Version 27 and later are treated alike. Joining during a game is allowed (BUG-5).
+Version 27 and later are treated alike. Joining during a game is allowed (BUG-5). Someone who joins during the 5 second wait has no board, so they are disconnected when play starts.
+
+The extra number in "server full" is the number of players. v27 never manages to send it.
 
 "Close" is what a new server should do. v27 leaves the waiting place used up (BUG-16).
+
+A v27 player ignores type 3. If the server then closes, they see "Server closed". They must close the join window and open it again before joining, otherwise they are let in but no chat window appears. Type 0 is worse for a v27 player: it shows a message, but the Join button then does nothing until the program is restarted (BUG-20). So send type 3 and close.
 
 ## 6. A game
 
@@ -155,19 +161,19 @@ Version 27 and later are treated alike. Joining during a game is allowed (BUG-5)
 |---|---|---|
 | 1 | Host presses "Start game". Reads all boxes. An empty box counts as 0. The seed is the number of milliseconds since Windows started. | |
 | 2 | Makes the board. If that fails, tells the host and stops here. | |
-| 3 | Locks all settings. The button says "Stop game". Sends type 13. Starts a 5 second timer. | |
+| 3 | Forgets all checksum answers from the last game. Locks all settings. The button says "Stop game". Sends type 13. Starts a 5 second timer. | |
 | 4 | | Makes the same board and sends its checksum (type 19). If the board fails, sends nothing. |
 | 5 | Compares and sends type 20. | Accepted: resizes the window, draws the board, and shows "Get ready". Refused: shows a message. |
 | 6 | After 5 seconds, disconnects every player without a matching checksum and sends type 18 for each. Then `over` = no and sends type 14. | `over` = no. Closes "Get ready". Shows "Game On!". Smiley smiles. Timer starts. Own score shows 0. Window comes to the front. |
 | 7 | Handles clicks (spec-rules section 8). | Handles clicks (spec-rules section 9). |
 | 8 | At the end, sends type 15 and then the final scores. Unlocks the settings. The button says "Start game". | `over` = yes. "Game On!" goes. Smiley wears shades. Timer stops. |
 
-- **Multiplier text:** read as a decimal number from the start of the text. Reading stops at the first character that doesn't fit. No number at all counts as 0.
+- **Multiplier text:** read as a decimal number from the start of the text. Only the first 4 characters are read. Spaces in front and an exponent such as `1e2` are allowed. Reading stops at the first character that doesn't fit. No number at all counts as 0.
 - **Timer:** adds 1 every second from step 6 on each player's own computer.
 - **Resetting:** the timer and flag counter go back to 0 at step 4 only in Death match (BUG-7).
 - **Cancel** on "Get ready" leaves the server.
-- **Window too small for the board:** the player sees a message, gets an empty board, and stays in the game (BUG-19).
-- The host's button looks at `over`, which is still yes during step 5. So pressing "Stop game" then starts again from step 1 (BUG-10).
+- **Window too small for the board:** this means the whole window, with its borders and menu, is wider or taller than the screen without the taskbar. The player sees a message, gets an empty board, and stays in the game (BUG-19).
+- The host's button looks at `over`, which is still yes during step 5. So pressing "Stop game" then starts again from step 1 (BUG-10). The 5 seconds start again too: there is only one timer.
 
 ## 7. Chat, leaving and lost connections
 
@@ -179,7 +185,7 @@ Version 27 and later are treated alike. Joining during a game is allowed (BUG-5)
 
 Player number 0 is shown as `System`. Players see their own text only when it comes back.
 
-**Leaving.** Closing the chat window closes the connection. There is no goodbye message. The player goes back to a limit of 1 and gets a new board of the last size, which does not respond (BUG-15). The history gets `System: Left server`.
+**Leaving.** Closing the chat window closes the connection. There is no goodbye message. The player goes back to a limit of 1 and gets a new board of the last size and number of mines, which does not respond (BUG-15). The timer stops, and the timer and flag counter go to 0. If a game was on, the smiley wears shades, otherwise it stays as it was. The history gets `System: Left server`.
 
 **The server loses a player.** It frees the number, does "Player n leaves" from spec-rules section 8, and sends type 18.
 

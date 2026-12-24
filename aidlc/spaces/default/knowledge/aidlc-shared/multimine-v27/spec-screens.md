@@ -28,6 +28,8 @@ All pictures are in [pictures](pictures). They are used at their own size, one p
 | `icon1.ico` | 32x32 and 16x16 | Program and window icon |
 | `cell_wrong_bomb`, `dead`, `nothing` | | In the program but never shown |
 
+These are the colours a player sees today. In 2003 the usual ones were 212, 208, 200 for Face and 128, 128, 128 for Dark (from general knowledge of Windows, not from the source).
+
 ## 2. Edges
 
 Everything is built from rectangles with coloured edges. For a rectangle at (x, y), `w` wide and `h` high, with an edge `n` pixels thick, let `r = x + w - 1` and `b = y + h - 1`. For each i from 0 to n - 1, draw one-pixel lines, both ends included:
@@ -182,11 +184,19 @@ Each event goes to the smiley first, then to the board.
 
 Join Server and Create Server go grey while a server or chat window is open.
 
-Typing l, u, i, g, i in the main window opens the Luigi box. Each letter moves the sequence on only if the one before it was the last to count. Pressing l always starts again. Other keys are ignored.
+Typing l, u, i, g, i in the main window opens the Luigi box. Each letter moves the sequence on only if the one before it was the last to count. Pressing l always starts again. Other keys are ignored. Capitals count too. Nothing is reset when the box opens, so pressing i again afterwards opens it again.
 
 ## 8. Dialogs
 
-Sizes and positions are in Windows dialog units with the font MS Sans Serif, 8 point. One unit is a quarter of the average letter width across, and an eighth of the letter height down.
+Sizes and positions are in Windows dialog units with the font MS Sans Serif, 8 point. One unit is a quarter of the average letter width across, and an eighth of the letter height down. At normal screen scaling that letter is 6x13 pixels, so multiply across by 1.5 and down by 1.625 (from general knowledge of Windows).
+
+| Window | Blocks |
+|---|---|
+| Player Settings, About, Contact, Luigi, Get ready | the main window, but not the chat window |
+| Join, server and chat | nothing |
+| Message boxes | the window they belong to. Network errors, "Server closed" and "Hash not accepted" block nothing. |
+
+Each entry in the colour list is a block of that colour, 22 pixels high, with a thin white edge.
 
 ### Player settings
 

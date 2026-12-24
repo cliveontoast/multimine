@@ -172,6 +172,7 @@ act(who, p, action, buttons, sheet):          answers "nothing", "opened", "chor
     return result
 ```
 
+- `buttons` is what is held after the event, and only for the player's own mouse. The server and the replayed clicks always use no buttons.
 - "chorded" is the answer whenever the count matches, even if nothing was left to open.
 - If `last` is "none", skip the unpress steps.
 - `last` is also changed by other players' clicks arriving from the server.
@@ -241,7 +242,7 @@ serverClick(who, action, p):
 ```
 
 - `total[0]` belongs to nobody. It collects penalties lost through BUG-1, and its value is sent when `flagger` is 0. Clients ignore it.
-- `total[-1]` is outside the list in the original (BUG-13). Keep a spare value for it.
+- `total[-1]` is outside the list in the original (BUG-13). Keep a spare value for it: 0 when the server starts, never cleared. It is never shown to anyone.
 - A pressed cell counts as "not closed" in the end test (BUG-9). Real players never press cells on the server.
 
 ### Start, stop and leaving
@@ -250,7 +251,8 @@ serverClick(who, action, p):
 |---|---|
 | New game | Makes the board, sets totals 0 to (player limit - 1) to zero. The total of the last player number is **not** cleared (BUG-2). |
 | Host stops the game | `over` = yes and sends "the game has ended". No end penalties. |
-| Player n leaves | If not `over`: every cell owned by n gets owner -1. Then tells every player. |
+| Player n leaves | If not `over`: every cell owned by n gets owner -1. Then tells every player. `total[n]` is not changed. |
+| Player n joins | `total[n]` = 0. Every client that is told about the new player does the same. |
 
 ## 9. A client handles a click
 

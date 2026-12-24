@@ -133,7 +133,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | NET-4 | See START-2 to START-4. | | |
 | NET-5 | Scores go back to 0 at the start of each game, except as in BUG-2. | GameController.cpp:140 | Run |
 | NET-6 | If a player leaves during a game, their flags and open cells stay but belong to nobody. The flags turn grey and can't be removed, only opened. Their open cells lose their tint. | GameController.cpp:203, MinefieldGUI.cpp:59, 140 | Run (ownership), Read (display) |
-| NET-7 | If the host leaves, the game is over for everyone. They see "Server closed". | Network.cpp:240-248 | Read |
+| NET-7 | If the host leaves, the game is over for everyone. They see "Server closed", and so does the host's own player. | Network.cpp:240-248 | Read |
 | NET-8 | You can't change colour during a network game. You can change your name. Two players may share a name or colour. An empty name is refused. | GameControllerClient.cpp:89, 106, multimine.cpp:143 | Read |
 | NET-9 | The scoring boxes matter only in Tournament and 3BV. Picking Death match locks them, but starting the server or ending a game unlocks them. All settings lock while a game is on. | GameControllerServer.cpp:108, 124, 372, 423 | Read |
 | NET-10 | Chat messages are up to 99 characters and go to everyone, including the sender. The server fills in who sent it. | GameController.cpp:61, GameControllerServer.cpp:451 | Read |
@@ -141,7 +141,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | NET-12 † | The join list offers `localhost`, then recent places, then `toast.hopto.org`. | multimine.cpp:181-200 | Read |
 | NET-13 † | Before connecting, everyone (the host too) must close a leftover test message: "This client successfully connected to server (above)...". It appears before the connection is tried, so it can be wrong. | MMPSocket.cpp:184 | Read |
 | NET-14 † | The host's changes to size, mode and scores show live on other players' screens. The label "Score for each 3BV" does not, so joiners always see "Multiplier For Neighbouring Mines". | GameControllerServer.cpp:69, 136-141 | Read |
-| NET-15 † | A player who leaves loses their score. If they come back they are a new player with 0. | GameController.cpp:193 | Read |
+| NET-15 † | A player who leaves loses their score. If they come back they are a new player with 0. The old total stays stored under their number until a new player takes it, which sets it to 0. | GameController.cpp:193 | Read |
 | NET-16 † | There is no check for a player who has gone silent. A lost connection is only noticed when Windows reports it, or at the next start. | GameControllerServer.cpp:400 | Read |
 | NET-17 † | Messages go out in player number order, so the host and low numbers are sent each click slightly earlier. A shuffle was planned but is commented out. | Network.cpp:654-662 | Read |
 | NET-18 † | Port 0 to 65535 is accepted when hosting. An empty player limit is refused. | GameControllerServer.cpp:76-90 | Read |
@@ -192,7 +192,7 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-17 † | One message of an unknown type from anyone stops the whole server for everyone. Any program that connects and sends something else can do it. | Network.cpp:710, GameController.cpp:51 | Read | Drop only that connection. |
 | BUG-18 † | Pressing "Stop Server" during the 5 second wait leaves the timer running, and the host then crashes. | multimine.cpp:696-702, 729 | Likely | Cancel the timer. |
 | BUG-19 † | A player whose screen is too small for the board stays in the game with no board, because the checksum was sent first. | GameControllerClient.cpp:467, 480, 649 | Read | Check the size first. |
-| BUG-20 † | After being turned away as full, the Join button does nothing until the program is restarted or that server closes. | GameControllerClient.cpp:191, Network.cpp:423 | Likely | Let them try again. |
+| BUG-20 † | After being turned away as full, the Join button does nothing until the program is restarted or that server closes. After any refusal with a message, it does nothing until the program is restarted. | GameControllerClient.cpp:191, Network.cpp:418, 423 | Likely | Let them try again. |
 | BUG-21 † | A multiplier such as 1.5 shows as "1." to someone who joins, and changing it to 1.5 is not sent at all. The scoring itself is right. | GameControllerServer.cpp:264, multimine.cpp:627 | Read | Show the real value. |
 | BUG-22 † | When a player leaves, the wrong name may go from the player list. The version 20 notes report the same thing. | GameControllerClient.cpp:143 | Likely | Remove the right name. |
 | BUG-23 † | A player limit of 0 is accepted, and the host crashes as it joins itself. | GameControllerServer.cpp:80, Network.cpp:289, 322 | Likely | Require at least 1. |
