@@ -713,7 +713,7 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 						gcs->beginNewGame();
 					}
 					else {
-						gcs->CARGameOff();
+						gcs->finishGame();
 					}
 			}
 			break;
