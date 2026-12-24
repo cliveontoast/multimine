@@ -200,6 +200,11 @@ public:
 		char text[CHAT_MAX];
 	};
 
+	typedef struct mmpMSG_server_broadcast_winner {
+		int player;
+		int winners;	// more than 1 if players share the highest score. each of them gets a message
+	};
+
 	enum MMP {
 		// multimine protocol _ server/client sends message _ message type
 		
@@ -276,6 +281,9 @@ public:
 
 		// the cells that a click has changed, in as many messages as it takes
 		mmp_server_broadcast_cells,
+
+		// sent once the final scores are
+		mmp_server_broadcast_winner,
 
 		/*****************************************************
 		this stays at the end at all times
