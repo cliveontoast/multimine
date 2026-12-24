@@ -147,7 +147,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | NET-2 | Defaults: 4 players, port 14988, name "A nameless server". The player limit is 2 digits. | GameControllerServer.cpp:56-65, GameController.cpp:62 | Read |
 | NET-3 | A joiner must be version 26 or later. Any newer version is accepted. They get the lowest free player number. | Network.cpp:535, 548 | Read |
 | NET-4 | See START-2 to START-4. | | |
-| NET-5 | Scores go back to 0 at the start of each game, except as in BUG-2. | GameController.cpp:140 | Run |
+| NET-5 | Scores go back to 0 at the start of each game. | GameController.cpp:140 | Run |
 | NET-6 | If a player leaves during a game, their flags and open cells stay but belong to nobody. The flags turn grey and can't be removed, only opened. Their open cells lose their tint. Nobody pays when one of the wrong flags is opened. | GameController.cpp:203, MinefieldGUI.cpp:59, 140 | Run (ownership), Read (display) |
 | NET-7 | If the host leaves, the game is over for everyone. They see "Server closed", and so does the host's own player. | Network.cpp:240-248 | Read |
 | NET-8 | You can't change colour during a network game. You can change your name. Two players may share a name or colour. An empty name is refused. | GameControllerClient.cpp:89, 106, multimine.cpp:143 | Read |
@@ -190,7 +190,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | Id | What v27 does | Where | Sure | Suggested for a remake |
 |---|---|---|---|---|
 | BUG-1 | If your wrong flag is on an **empty** cell and another player opens it, you normally lose nothing. The spread overwrites who the flagger was. | Cell.cpp:68 | Run | Always take the penalty. |
-| BUG-2 | The player in the last slot keeps their score from the game before. | GameController.cpp:140 | Run | Everyone starts at 0. |
 | BUG-3 | If you flag, unflag and flag again before the server answers, your screen shows no flag while others see one. | Cell.cpp:23-50 | Run | The server's answer wins. |
 | BUG-4 | If you chord just as another player removes a flag, your screen opens cells that stay closed for everyone else. The same happens if your spread runs just as another player places a flag in that area: your screen shows the cell open, while everyone else sees the flag. | Minefield.cpp:255, Cell.cpp:56 | Run, Run (new) | The server's answer wins. |
 | BUG-5 | A player who joins during a game is told to wait, but their clicks count on the real board while they see a different one. | GameControllerClient.cpp:280 | Read | They wait for the next game. |
