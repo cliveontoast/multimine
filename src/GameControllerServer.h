@@ -41,6 +41,7 @@ public:
 	static bool preloadChecks(HWND hWnd, int* port, int* maxPlayers);
 	void postloadSettings(HWND hWndMain);
 	void variableChange(int variable, int value);
+	void multiplierChange();
 	void GameControllerServer::sendServerDetails(int playerNo);
 
 	void changePlayerName(int player, char* name);

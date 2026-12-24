@@ -194,7 +194,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-5 | A player who joins during a game is told to wait, but their clicks count on the real board while they see a different one. | GameControllerClient.cpp:280 | Read | They wait for the next game. |
 | BUG-6 | A full server never tells the player it is full. | Network.cpp:568, 423 | Read | Tell them. |
 | BUG-10 | Pressing "Stop game" during the 5 second wait starts another new game. | multimine.cpp:707 | Read | Cancel the start. |
-| BUG-12 | Changing the multiplier to a whole number sends a number where other players' games expect text, which probably crashes them. | GameControllerServer.cpp:69, GameControllerClient.cpp:426 | Likely | Send text. |
 | BUG-14 † | If you are holding left (or a chord) on a cell when another player flags it, your screen never shows the flag. | Cell.cpp:23-49 | Run (new) | Show the flag. |
 | BUG-15 † | Once you have joined a server, the practice board stops responding, and it stays dead after you leave. | GameControllerClient.cpp:280, 441-453 | Read | Give a working practice board. |
 | BUG-16 † | Each player refused or turned away as full holds one waiting place while their program stays open. When none are left, the next connection crashes the host. | Network.cpp:290-325, 568, 626, MMPSocket.cpp:204 | Likely | Close refused connections. |
@@ -202,7 +201,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-18 † | Pressing "Stop Server" during the 5 second wait leaves the timer running, and the host then crashes. | multimine.cpp:696-702, 729 | Likely | Cancel the timer. |
 | BUG-19 † | A player whose screen is too small for the board stays in the game with no board, because the checksum was sent first. | GameControllerClient.cpp:467, 480, 649 | Read | Check the size first. |
 | BUG-20 † | After being turned away as full, the Join button does nothing until the program is restarted or that server closes. After any refusal with a message, it does nothing until the program is restarted. | GameControllerClient.cpp:191, Network.cpp:418, 423 | Likely | Let them try again. |
-| BUG-21 † | A multiplier such as 1.5 shows as "1." to someone who joins, and changing it to 1.5 is not sent at all. The scoring itself is right. | GameControllerServer.cpp:264, multimine.cpp:627 | Read | Show the real value. |
 | BUG-25 † | The flag counter is not put right if another player opens your flagged cell, or beats you to the flag. | GameControllerClient.cpp:315 | Run (new), Run | Recount. |
 | BUG-26 † | The board check can pass two different boards (BOARD-7). Mines in the first row or column add nothing, and different boards can add up to the same sum: a mine at (2,3) counts the same as one at (3,2). A player with the wrong board could then stay in the game. | Minefield.cpp:105-111, GameControllerServer.cpp:437 | Run (the sum), Read | Compare every mine position. |
 

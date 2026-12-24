@@ -81,7 +81,7 @@ public:
 
 	typedef struct mmpMSG_server_details {
 		char serverTitle[NAME_MAX];
-		char cellMultiplier[MULTIPLIER_TEXT_LENGTH];
+		char cellMultiplier[MULTIPLIER_TEXT_LENGTH+1];
 		int port;
 		int combo_size;
 		int combo_game_type;
@@ -116,6 +116,7 @@ public:
 	typedef struct mmpMSG_server_variable_change {
 		int variable;
 		int value;
+		char text[MULTIPLIER_TEXT_LENGTH+1];	// the multiplier is text, because it can be 1.5
 	};
 
 	typedef struct mmpMSG_client_change_name {

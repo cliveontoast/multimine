@@ -427,7 +427,10 @@ void Network::processPendingMessage(mmpMSG head, int player){
 			case mmp_server_variable_change:
 			{
 				mmpMSG_server_variable_change* msg = (mmpMSG_server_variable_change*)head.data;
-				gcc->variableChange(msg->variable, msg->value);
+				if(msg->variable == IDC_EDIT_SCORE_MULTIPLIER)
+					gcc->variableChange(msg->variable, (int)msg->text);
+				else
+					gcc->variableChange(msg->variable, msg->value);
 				break;
 			}
 			case mmp_server_send_another_client: // fall through.
