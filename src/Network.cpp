@@ -314,6 +314,18 @@ void Network::denyClient(SOCKET s, sockaddr_in sockAddr, int adLen){
 	delete temp;
 }
 
+void Network::dropConnection(SOCKET s, UINT NETWORK_MSG){
+	MMPSocket* mmps = checkSocket(s, NETWORK_MSG);
+	if(mmps == NULL)
+		return;
+	int player = mmps->playerNo;
+	closesocket(mmps->sock); // the connection is broken already, so never mind if this fails
+	mmps->sock = INVALID_SOCKET;
+	mmps->Destruct();
+	if(player > 0) // not a player yet otherwise
+		gc->PlayerHasLeft(player);
+}
+
 void Network::closeSocket(int player){
 	if(isClient){
 		// i'm sure this will be 100% 0  :)
@@ -644,8 +656,20 @@ void Network::sendMessage(MMP head, void* data){
 }
 
 void Network::sendMessage(MMPSocket* mmps, MMP head, void* data){
-	if(mmps->n != NULL)
+	if(mmps->n == NULL)
+		return;
+	if(isClient){
 		mmps->queueMessage(head, data);
+		return;
+	}
+	try {
+		mmps->queueMessage(head, data);
+	}
+	catch(MMPSocket::SocketException e){
+		// one lost player must not stop the server. Windows reports the closed
+		// connection by itself, and the player is removed then.
+		delete[] e.msg;
+	}
 }
 
 int Network::messageSizes(MMP head){
