@@ -1,0 +1,154 @@
+import { describe, expect, test } from "bun:test";
+import { Board, GONE } from "../src/rules/board.ts";
+import { Action, Game, Mode, type ScoreSettings } from "../src/rules/game.ts";
+import { MemoryNetwork } from "../src/program/memory-transport.ts";
+import { Random } from "../src/rules/random.ts";
+import { ServerGame } from "./v27/server-game.ts";
+import { table } from "./helpers.ts";
+
+const SCORES: ScoreSettings = { flagPoints: 2, minePenalty: 7, wrongFlagPenalty: 11, endPenalty: 13, multiplier: 1.5 };
+
+/** A board from a picture. */
+function draw(...rows: string[]): Board {
+  const board = Board.make(rows[0]!.length, rows.length, 0, 0)!;
+  rows.forEach((row, y) =>
+    [...row].forEach((c, x) => {
+      if (c !== "*") return;
+      board.at(x, y)!.mine = true;
+      for (const d of board.around(board.at(x, y)!)) d.number++;
+    }),
+  );
+  return board;
+}
+
+test("random games match v27 exactly, except for the penalty that BUG-1 lost", () => {
+  let lost = 0;
+  let ended = 0;
+  let clicks = 0;
+  for (let seed = 1; seed <= 1500; seed++) {
+    const r = new Random(seed);
+    const [width, height] = [3 + (r.next() % 9), 3 + (r.next() % 9)];
+    const mines = r.next() % Math.ceil((width * height) / 4);
+    const mode = seed % 3;
+    const board = Board.make(width, height, mines, seed);
+    const old = new ServerGame(4);
+    expect(old.prepare(width, height, mines, seed, mode, SCORES)).toBe(board !== null);
+    if (!board) continue;
+    old.begin();
+    const game = new Game(board, mode, SCORES, 4);
+    const penalty = mode === Mode.DeathMatch ? 30 : SCORES.wrongFlagPenalty;
+    const missing = [0, 0, 0, 0, 0];
+    let players = [1, 2, 3, 4];
+    for (let i = 0; i < 400 && !game.over; i++) {
+      if (r.next() % 150 === 0 && players.length > 1) {
+        const gone = players.splice(r.next() % players.length, 1)[0]!;
+        game.playerLeft(gone);
+        old.playerLeft(gone);
+        missing[gone] = NaN;
+      }
+      const who = players[r.next() % players.length]!;
+      const action = [Action.Open, Action.Open, Action.Flag, Action.Chord][r.next() % 4]!;
+      const [x, y] = [r.next() % width, r.next() % height];
+      const p = board.at(x, y)!;
+      const flagger = action === Action.Open && p.state === "flagged" && p.owner !== who && !p.mine ? p.owner : GONE;
+      const news = old.click(who, action, x, y, players);
+      const sheet = news[0]?.kind === "click" ? news[0].sheet : null;
+      if (flagger !== GONE && sheet!.flagger !== flagger) {
+        missing[flagger]! -= penalty;
+        lost++;
+      }
+      game.click(who, action, x, y);
+      clicks++;
+      const cells = old.copy!.board.cells;
+      expect(board.cells.map((c) => `${c.state} ${c.owner}`)).toEqual(cells.map((c) => `${c.state} ${c.owner}`));
+      expect(game.over).toBe(old.over);
+      if (mode !== Mode.ThreeBV) for (const n of players) expect(game.totals[n]).toBe(old.totals[n]! + missing[n]!);
+    }
+    if (game.over) ended++;
+  }
+  expect(lost).toBeGreaterThan(100);
+  expect(ended).toBeGreaterThan(100);
+  expect(clicks).toBeGreaterThan(100_000);
+}, 60_000);
+
+describe("fixed scoring", () => {
+  test("a wrong flag on an empty cell costs its owner (BUG-1)", () => {
+    const game = new Game(draw("....*.", "....*.", "....*."), Mode.DeathMatch, SCORES, 4);
+    game.click(2, Action.Flag, 0, 0);
+    expect(game.click(1, Action.Open, 0, 0)!.totals).toEqual([[1, 0], [2, 5 - 30]]);
+  });
+
+  test("two areas pay once each, in either order (BUG-24)", () => {
+    const play = (...clicks: [number, number][]) => {
+      const game = new Game(draw("...*", "....", "*..."), Mode.ThreeBV, { ...SCORES, multiplier: 1 }, 4);
+      for (const [x, y] of clicks) game.click(1, Action.Open, x, y);
+      return game.totals[1];
+    };
+    expect(play([0, 0], [3, 2])).toBe(2);
+    expect(play([3, 2], [0, 0])).toBe(2);
+  });
+
+  test("on any board, opening every area pays one point per area", () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const board = Board.make(12, 12, 20, seed);
+      if (!board) continue;
+      const game = new Game(board, Mode.ThreeBV, { ...SCORES, multiplier: 1 }, 2);
+      const r = new Random(seed);
+      const empty = board.cells.filter((c) => c.number === 0).sort(() => (r.next() % 2) - 0.5);
+      let areas = 0;
+      for (const c of empty) {
+        if (c.state === "open") continue;
+        areas++;
+        game.click(1, Action.Open, c.x, c.y);
+      }
+      expect(game.totals[1]).toBe(areas);
+    }
+  });
+});
+
+describe("huge empty boards (BUG-27)", () => {
+  for (const mode of [Mode.DeathMatch, Mode.ThreeBV])
+    test(`one click opens all of 999x999 without running out of stack, mode ${mode}`, () => {
+      const game = new Game(Board.make(999, 999, 0, 1)!, mode, SCORES, 1);
+      expect(game.click(1, Action.Open, 0, 0)!.cells.length).toBe(998_001);
+      expect(game.over).toBe(true);
+    }, 30_000);
+});
+
+test("boards with no room for the mines are refused", () => {
+  let seed = 0;
+  expect(Board.random(9, 9, 81, () => seed++)).toBeNull();
+  expect(Board.random(0, 9, 0, () => seed++)).toBeNull();
+  expect(Board.random(30, 30, 200, () => seed++)!.cells.filter((c) => c.mine).length).toBe(200);
+});
+
+test("screens always agree with the host, however late the messages are (BUG-3, 4, 14, 25)", async () => {
+  let games = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const t = await table(["Ann", "Bob", "Cat"]);
+    t.host.pickMode(seed % 3);
+    await t.begin();
+    const r = new Random(seed);
+    const pending = (t.net as any).pending as (() => void)[];
+    expect(t.net).toBeInstanceOf(MemoryNetwork);
+    for (let i = 0; i < 300; i++) {
+      const p = t.players[r.next() % 3]!;
+      // Few cells and many clicks, so that players get in each other's way.
+      p.mouse(r.next() % 9, r.next() % 9, [0, 1, 2, 2, 3, 4, 5, 5, 6][r.next() % 9]!, r.next() % 4);
+      for (let n = r.next() % 4; n > 0; n--) pending.shift()?.();
+    }
+    await t.net.settle();
+    const host = t.board().cells.map((c) => `${c.state} ${c.owner}`);
+    const totals = (t.host as any).game.totals.slice(1, 4);
+    for (const p of t.players) {
+      p.mouse(-1, -1, Action.Move, 0); // lets go of any held cells
+      expect(p.game.cells.map((c) => `${c.state} ${c.owner}`)).toEqual(host);
+      expect([1, 2, 3].map((n) => p.game.totals[n === p.game.me ? 0 : n])).toEqual(totals);
+      expect(p.game.flagCounter).toBe(t.board().cells.filter((c) => c.state === "flagged" && c.owner === p.game.me).length);
+    }
+    if (isOver(t)) games++;
+  }
+  expect(games).toBeGreaterThan(5);
+}, 60_000);
+
+const isOver = (t: Awaited<ReturnType<typeof table>>) => t.players[0]!.game.over;

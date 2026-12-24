@@ -1,83 +1,87 @@
 import { Random } from "./random.ts";
 
-/** One cell (spec-rules section 2). */
-export type CellState = "closed" | "pressed" | "flagged" | "open";
-
+/** One cell of the real board, which only the host has. */
 export interface Cell {
+  readonly index: number;
   readonly x: number;
   readonly y: number;
   mine: boolean;
   /** Mines in the 3x3 block, the cell itself included, so a mine is never 0. */
   number: number;
-  state: CellState;
-  before: CellState;
-  /** 0 nobody (or "me, not confirmed yet" on a client), n player n, -1 a player who left. */
+  state: "closed" | "flagged" | "open";
+  /** Who flagged or opened it. 0 is nobody, or the one player of a practice board. */
   owner: number;
+  /** 3BV: opening this cell can still earn a point. */
   payable: boolean;
 }
 
+/** The owner of what a player who left has behind. */
 export const GONE = -1;
+
+/** The 3x3 block including the cell itself, x in the outer loop. The order decides scores. */
+export function around<C extends { x: number; y: number }>(cells: C[], width: number, height: number, c: C): C[] {
+  const found: C[] = [];
+  for (let x = Math.max(0, c.x - 1); x <= Math.min(width - 1, c.x + 1); x++)
+    for (let y = Math.max(0, c.y - 1); y <= Math.min(height - 1, c.y + 1); y++) found.push(cells[y * width + x]!);
+  return found;
+}
+
+export function at<C>(cells: C[], width: number, height: number, x: number, y: number): C | undefined {
+  return x >= 0 && y >= 0 && x < width && y < height ? cells[y * width + x] : undefined;
+}
 
 export class Board {
   readonly cells: Cell[] = [];
-  readonly mineCells: Cell[] = [];
 
-  private constructor(readonly width: number, readonly height: number) {
+  private constructor(readonly width: number, readonly height: number, readonly mines: number) {
     for (let y = 0; y < height; y++)
       for (let x = 0; x < width; x++)
-        this.cells.push({ x, y, mine: false, number: 0, state: "closed", before: "closed", owner: 0, payable: true });
+        this.cells.push({ index: this.cells.length, x, y, mine: false, number: 0, state: "closed", owner: 0, payable: true });
   }
 
-  /** Builds the board from a seed. Null when the board can't be made. */
+  /** The same board as v27 for the same seed. Null when 11 tries in a row hit a mine, as in v27. */
   static make(width: number, height: number, mines: number, seed: number): Board | null {
     if (!(width >= 1 && height >= 1)) return null;
-    const board = new Board(width, height);
+    const board = new Board(width, height, mines);
     const random = new Random(seed);
-    let px = 0;
-    let py = 0;
     const pick = () => {
-      px = random.next() % width;
-      py = random.next() % height;
+      const x = random.next() % width;
+      return board.at(x, random.next() % height)!;
     };
-    pick();
+    let cell = pick();
     for (let i = 0; i < mines; i++) {
-      let tries = 0;
-      while (board.at(px, py)!.mine) {
-        tries++;
-        pick();
+      for (let tries = 1; cell.mine; tries++) {
+        cell = pick();
         if (tries > 10) return null;
       }
-      const cell = board.at(px, py)!;
       cell.mine = true;
-      board.mineCells.push(cell);
       for (const d of board.around(cell)) d.number++;
-      pick();
+      cell = pick();
     }
     return board;
   }
 
+  /** Tries other seeds when one is unlucky. Null when there is no room for the mines. */
+  static random(width: number, height: number, mines: number, seed: () => number): Board | null {
+    if (mines >= width * height) return null;
+    for (let i = 0; i < 100; i++) {
+      const board = Board.make(width, height, mines, seed());
+      if (board) return board;
+    }
+    return null;
+  }
+
   at(x: number, y: number): Cell | undefined {
-    if (x < 0 || y < 0 || x >= this.width || y >= this.height) return undefined;
-    return this.cells[y * this.width + x];
+    return at(this.cells, this.width, this.height, x, y);
   }
-
-  /** The 3x3 block including the cell itself, x in the outer loop. The order decides scores. */
   around(c: Cell): Cell[] {
-    const found: Cell[] = [];
-    for (let x = c.x - 1; x <= c.x + 1; x++)
-      for (let y = c.y - 1; y <= c.y + 1; y++) {
-        const d = this.at(x, y);
-        if (d) found.push(d);
-      }
-    return found;
+    return around(this.cells, this.width, this.height, c);
   }
 
-  get checksum(): number {
-    return this.mineCells.reduce((sum, c) => sum + c.x * c.y, 0);
-  }
-
-  /** True when no cell is both closed and safe. A pressed cell counts as "not closed". */
+  /** True when no cell is both closed and safe. */
   get cleared(): boolean {
     return !this.cells.some((c) => c.state === "closed" && !c.mine);
   }
 }
+
+export const randomSeed = (): number => Math.floor(Math.random() * 2 ** 32);

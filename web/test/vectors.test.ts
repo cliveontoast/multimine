@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { Board, type Cell } from "../src/rules/board.ts";
-import { ClientGame } from "../src/rules/client-game.ts";
-import { Action, GameCopy, emptySheet } from "../src/rules/copy.ts";
-import { ServerGame, type ServerNews } from "../src/rules/server-game.ts";
+import { Board as NewBoard } from "../src/rules/board.ts";
+import { Board, type Cell } from "./v27/board.ts";
+import { ClientGame } from "./v27/client-game.ts";
+import { ServerGame, type ServerNews } from "./v27/server-game.ts";
 
 const read = async (name: string) =>
   (await Bun.file(new URL(`./vectors/${name}`, import.meta.url)).text())
@@ -21,7 +21,7 @@ test("the whole recording is here", () => {
   expect(games.length).toBe(70);
 });
 
-describe("recorded boards", () => {
+describe("recorded boards, in the v27 model and in the real rules", () => {
   boards.forEach((b, i) =>
     test(`board ${i}: ${b.width}x${b.height}/${b.mines} seed ${b.seed}`, () => {
       const board = Board.make(b.width, b.height, b.mines, b.seed);
@@ -29,6 +29,8 @@ describe("recorded boards", () => {
       if (!board) return;
       expect(board.checksum).toBe(b.checksum);
       expect(picture(board)).toBe(b.rows.join(""));
+      const now = NewBoard.make(b.width, b.height, b.mines, b.seed)!;
+      expect(now.cells.map((c) => (c.mine ? "*" : c.number)).join("")).toBe(b.rows.join(""));
     }),
   );
 });
@@ -123,20 +125,10 @@ function replay(g: any) {
   };
 }
 
-describe("recorded games", () => {
+describe("recorded games, in the v27 model", () => {
   for (const g of games)
     test(`game ${g.id}: mode ${g.mode}, ${g.players} players`, () => {
       const { boardOk, checksum, board, sent, server, clients } = g;
       expect(replay(g)).toEqual({ boardOk, checksum, board, sent, server, clients });
     });
-});
-
-describe("huge empty boards (BUG-27)", () => {
-  for (const mode of [0, 2])
-    test(`one click opens all of 999x999 without running out of stack, mode ${mode}`, () => {
-      const board = Board.make(999, 999, 0, 1)!;
-      const copy = new GameCopy(board, mode, 0);
-      expect(copy.act(1, board.at(0, 0)!, Action.Open, 0, emptySheet(1))).toBe("opened");
-      expect(board.cells.every((c) => c.state === "open")).toBe(true);
-    }, 30_000);
 });

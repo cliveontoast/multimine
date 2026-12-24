@@ -1,6 +1,9 @@
-import type { Sheet } from "../rules/copy.ts";
+import type { Change } from "../rules/view.ts";
 
-/** Message numbers from network-protocol.md. Bodies travel as plain objects, not v27 bytes. */
+/**
+ * Message numbers from network-protocol.md. Bodies travel as plain objects, not v27 bytes.
+ * Players never get the seed or the mines, so v27's board check (19, 20) is not needed (BUG-26).
+ */
 export const T = {
   Refused: 0,
   Request: 1,
@@ -18,10 +21,7 @@ export const T = {
   NewGame: 13,
   ClicksCount: 14,
   End: 15,
-  Score: 16,
   Left: 18,
-  Checksum: 19,
-  ChecksumReply: 20,
   Chat: 21,
   Chatted: 22,
   Setting: 24,
@@ -80,13 +80,11 @@ export type ToPlayer =
   | ({ type: 4 | 5 | 6 } & NumberedIdentity)
   | { type: 9; player: number; name: string }
   | { type: 10; player: number; colour: number }
-  | { type: 12; action: number; x: number; y: number; sheet: Sheet }
-  | { type: 13; seed: number; height: number; width: number; mines: number; mode: number }
+  | ({ type: 12 } & Change)
+  | { type: 13; width: number; height: number }
   | { type: 14 }
   | { type: 15 }
-  | { type: 16; player: number; total: number }
   | { type: 18; player: number }
-  | { type: 20; accepted: boolean }
   | { type: 22; player: number; text: string }
   | { type: 24; control: number; value: number | string }
   | ({ type: 26 } & Details);
@@ -96,11 +94,11 @@ export type ToServer =
   | { type: 7; name: string }
   | { type: 8; colour: number }
   | { type: 11; action: number; x: number; y: number }
-  | { type: 19; checksum: number }
   | { type: 21; text: string }
   | { type: 25 };
 
 const int = (v: unknown): v is number => Number.isInteger(v);
+const ints = (v: unknown): v is number[] => Array.isArray(v) && v.every(int);
 const text = (v: unknown): v is string => typeof v === "string";
 
 /** Checks a message that came from outside. Null means unknown or damaged. */
@@ -118,8 +116,6 @@ export function readToServer(raw: unknown): ToServer | null {
       return int(m.colour) ? { type: 8, colour: m.colour & 0xffffff } : null;
     case T.Click:
       return int(m.action) && int(m.x) && int(m.y) ? { type: 11, action: m.action, x: m.x, y: m.y } : null;
-    case T.Checksum:
-      return int(m.checksum) ? { type: 19, checksum: m.checksum } : null;
     case T.Chat:
       return text(m.text) ? { type: 21, text: cleanChat(m.text) } : null;
     case T.AskDetails:
@@ -152,21 +148,16 @@ export function readToPlayer(raw: unknown, playerLimit: number): ToPlayer | null
       return ok(player(m.player) && text(m.name));
     case T.Colour:
       return ok(player(m.player) && int(m.colour));
-    case T.Clicked: {
-      const s = m.sheet ?? {};
+    case T.Clicked:
       return ok(
-        [2, 4, 5].includes(m.action) && int(m.x) && int(m.y) && player(s.clicker) && int(s.clickerPoints) &&
-          (s.flagger === 0 || player(s.flagger)) && int(s.flaggerPoints),
+        player(m.player) && ["closed", "flagged", "open"].includes(m.state) && ints(m.cells) && ints(m.numbers) &&
+          m.numbers.length === (m.state === "open" ? m.cells.length : 0) && m.numbers.every((n) => n >= 0 && n <= 9) &&
+          Array.isArray(m.totals) && m.totals.every((t: unknown) => ints(t) && t.length === 2 && player(t[0])),
       );
-    }
     case T.NewGame:
-      return ok([m.seed, m.height, m.width, m.mines, m.mode].every(int) && m.height <= 999 && m.width <= 999 && m.mines <= 999);
-    case T.Score:
-      return ok(player(m.player) && int(m.total));
+      return ok([m.width, m.height].every((v) => int(v) && v >= 1 && v <= 999));
     case T.Left:
       return ok(player(m.player));
-    case T.ChecksumReply:
-      return ok(typeof m.accepted === "boolean");
     case T.Chatted:
       return ok(int(m.player) && text(m.text));
     case T.Setting:

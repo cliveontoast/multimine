@@ -6,7 +6,7 @@ import { FakeClock, makeHost, makePlayer, memoryStore, table } from "./helpers.t
 
 /** What each player's screen shows of the board, with owners as real player numbers. */
 const screen = (p: Player) =>
-  p.game.board.cells.map((c) => `${c.state[0]}${c.state === "closed" ? "" : c.owner === 0 ? p.game.me : c.owner}`).join(" ");
+  p.game.cells.map((c) => `${c.state[0]}${c.state === "closed" ? "" : c.owner}${c.state === "open" ? (c.mine ? "*" : c.number) : ""}`).join(" ");
 const total = (viewer: Player, of: Player) => viewer.game.totals[viewer === of ? 0 : of.game.me];
 const titles = (log: string[]) => log.map((l) => l.split("|")[0]);
 
@@ -70,7 +70,7 @@ describe("joining", () => {
     expect(await two.host.start()).toBe(false);
     expect(two.log).toEqual(["Could not start server|Failed to Start Server"]);
 
-    for (const [version, number, reason] of [[25, 0, 1], [28, 1, 2]] as const) {
+    for (const [version, number, reason] of [[27, 0, 1], [28, 1, 2]] as const) {
       const got: any[] = [];
       const c = await net.connect("localhost", 14988);
       c.start({
@@ -111,13 +111,13 @@ describe("a full game", () => {
     for (const p of t.people) expect(p.log.at(-1)).toBe("getReady");
     ann.mouse(0, 0, 2, 0); // too early
     await t.net.settle();
-    expect(ann.game.board.at(0, 0)!.state).toBe("closed");
+    expect(ann.game.at(0, 0)!.state).toBe("closed");
     t.clock.pass(5000);
     await t.net.settle();
     for (const p of t.people) expect(p.log.at(-1)).toBe("play");
 
-    const board = ann.game.board;
-    expect(bob.game.board.checksum).toBe(board.checksum);
+    const board = t.board();
+    expect(ann.game.cells.some((c) => c.mine || c.number > 0)).toBe(false); // nobody is told where the mines are
     const safe = board.cells.filter((c) => !c.mine);
     const mines = board.cells.filter((c) => c.mine);
 
@@ -175,7 +175,7 @@ describe("a full game", () => {
     await t.net.settle();
     expect(dan.player.details).toMatchObject({ mode: 2, preset: 1, boxes: { width: "16", height: "16", mines: "40" } });
     await t.begin();
-    expect(dan.player.game.board.width).toBe(16);
+    expect(dan.player.game.width).toBe(16);
     expect(dan.player.game.totals).toEqual([0, 0, 0, 0, 0]);
     t.host.pressStart(); // now stops it
     await t.net.settle();
@@ -186,7 +186,7 @@ describe("a full game", () => {
     const t = await table(["Ann", "Bob"]);
     await t.begin();
     const [ann, bob] = t.players as [Player, Player];
-    const cell = ann.game.board.cells.find((c) => !c.mine && c.number > 0)!;
+    const cell = t.board().cells.find((c) => !c.mine && c.number > 0)!;
     bob.mouse(cell.x, cell.y, 2, 0);
     ann.mouse(cell.x, cell.y, 2, 0);
     await t.net.settle();
@@ -194,7 +194,7 @@ describe("a full game", () => {
     expect(total(bob, ann)).toBe(0);
   });
 
-  test("the timer counts seconds, and only Death match resets it (BUG-7)", async () => {
+  test("the timer counts seconds and starts again in every mode (BUG-7)", async () => {
     const t = await table(["Ann"]);
     await t.begin();
     const ann = t.players[0]!;
@@ -207,56 +207,111 @@ describe("a full game", () => {
     t.host.pickMode(1);
     await t.begin();
     t.clock.pass(3000);
-    expect(ann.seconds).toBe(15);
-    t.host.pressStart();
-    await t.net.settle();
-    t.host.pickMode(0);
-    await t.begin();
-    expect(ann.seconds).toBe(0);
+    expect(ann.seconds).toBe(3);
   });
 });
 
 describe("odd moments", () => {
-  test("a joiner during a game is told to wait; one during the wait is dropped", async () => {
+  test("a joiner in the wait plays; one during a game waits for the next (BUG-5)", async () => {
     const t = await table(["Ann"]);
     t.host.pressStart();
     await t.net.settle();
     const early = makePlayer(t.net, t.clock, "Early");
     await early.player.join("localhost");
     await t.net.settle();
-    expect(early.player.joined).toBe(true);
+    expect(early.log.at(-1)).toBe("getReady");
     t.clock.pass(5000);
     await t.net.settle();
-    expect(titles(early.log).at(-1)).toBe("server closed");
+    expect(early.log.at(-1)).toBe("play");
+    const cell = t.board().cells.find((c) => !c.mine && c.number > 0)!;
+    early.player.mouse(cell.x, cell.y, 2, 0);
+    await t.net.settle();
+    expect(screen(early.player)).toBe(screen(t.players[0]!));
+
     const late = makePlayer(t.net, t.clock, "Late");
     await late.player.join("localhost");
     await t.net.settle();
     expect(late.log).toContain("Game in progress|Wait a bit.. maybe the game will end.");
     expect(late.player.gameOn).toBe(true);
+    expect(total(late.player, early.player)).toBe(cell.number);
+    // Clicks stay on the late player's practice board, even ones sent by a cheating program.
+    const before = t.board().cells.map((c) => c.state).join();
+    for (const c of t.board().cells) {
+      late.player.mouse(c.x, c.y, 2, 0);
+      (late.player as any).connection.send({ type: 11, action: 2, x: c.x, y: c.y });
+    }
+    await t.net.settle();
+    expect(t.board().cells.map((c) => c.state).join()).toBe(before);
+    expect(late.player.game.cells.some((c) => c.state === "open")).toBe(true);
+    t.host.pressStart();
+    await t.net.settle();
+    await t.begin();
+    expect(late.log.at(-1)).toBe("play");
+    expect(late.player.game.cells.every((c) => c.state === "closed")).toBe(true);
   });
 
-  test("Stop game in the wait starts again (BUG-10); Stop Server cancels the timer (BUG-18)", async () => {
+  test("Stop game in the wait cancels it (BUG-10); so does Stop Server (BUG-18)", async () => {
     const t = await table(["Ann", "Bob"]);
     t.host.pressStart();
     await t.net.settle();
     t.clock.pass(3000);
     t.host.pressStart();
     await t.net.settle();
-    t.clock.pass(3000);
+    expect(t.people[1]!.log.at(-1)).toBe("cancelled");
+    expect(t.host.startLabel).toBe("Start game");
+    expect(t.host.settingsLocked).toBe(false);
+    t.clock.pass(9000);
     await t.net.settle();
     expect(t.players[0]!.game.over).toBe(true);
-    t.clock.pass(2000);
-    await t.net.settle();
-    expect(t.players[0]!.game.over).toBe(false);
-    t.host.pressStart();
     t.host.pressStart();
     t.host.stop();
     await t.net.settle();
     t.clock.pass(9000);
     await t.net.settle();
     expect(t.host.running).toBe(false);
-    for (const p of t.people) expect(p.log).toContain("server closed|Server closed");
+    for (const p of t.people) {
+      expect(p.log).toContain("server closed|Server closed");
+      expect(p.log).not.toContain("play");
+    }
     expect(await t.host.start()).toBe(true);
+  });
+
+  test("the practice board works, with flags, before joining and after leaving (BUG-8, BUG-15)", async () => {
+    const t = await table(["Ann", "Bob"]);
+    const bob = t.players[1]!;
+    const practise = () => {
+      expect(bob.game.flagCounter).toBe(0);
+      bob.mouse(0, 0, 5, 0);
+      expect(bob.game.at(0, 0)!.state).toBe("flagged");
+      expect(bob.game.flagCounter).toBe(1);
+      bob.mouse(0, 0, 5, 0);
+      expect(bob.game.flagCounter).toBe(0);
+      bob.mouse(5, 5, 2, 0);
+      expect(bob.game.at(5, 5)!.state).toBe("open");
+    };
+    practise();
+    await t.begin();
+    bob.leave();
+    practise();
+    await t.net.settle();
+    expect(t.host.players).toEqual([1]);
+  });
+
+  test("the flag counter follows the host (BUG-25), and a held cell shows a flag (BUG-14)", async () => {
+    const t = await table(["Ann", "Bob"]);
+    await t.begin();
+    const [ann, bob] = t.players as [Player, Player];
+    const cell = t.board().cells.find((c) => !c.mine && c.number > 0)!;
+    bob.mouse(cell.x, cell.y, 1, 0); // holds left
+    expect(bob.game.at(cell.x, cell.y)!.state).toBe("pressed");
+    ann.mouse(cell.x, cell.y, 5, 0);
+    await t.net.settle();
+    expect(ann.game.flagCounter).toBe(1);
+    expect(bob.game.at(cell.x, cell.y)!.state).toBe("flagged");
+    bob.mouse(cell.x, cell.y, 2, 0);
+    await t.net.settle();
+    expect(ann.game.flagCounter).toBe(0);
+    expect(screen(ann)).toBe(screen(bob));
   });
 
   test("a board that can't be made is reported to the host only", async () => {
@@ -276,7 +331,7 @@ describe("odd moments", () => {
     const t = await table(["Ann", "Bob"]);
     await t.begin();
     const raw = (t.players[1] as any).connection;
-    for (const c of t.players[0]!.game.board.cells) raw.send({ type: 11, action: 1, x: c.x, y: c.y });
+    for (const c of t.board().cells) raw.send({ type: 11, action: 1, x: c.x, y: c.y });
     raw.send({ type: 11, action: 2, x: -5, y: 999 });
     await t.net.settle();
     expect(t.players[0]!.game.over).toBe(false);
