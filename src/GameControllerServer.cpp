@@ -153,6 +153,11 @@ void GameControllerServer::comboGameTypeChange(int selectedGameType)
 		
 void GameControllerServer::mouseEventMinefield(int player, Point* p,  GUI::Mouse_Action mouse_action, int button_state){
 	
+	// opening, flagging and chording are all a player can ask for. anything else, like holding
+	// a button down, only changes that player's own screen.
+	if(mouse_action != GUI::ma_left_up && mouse_action != GUI::ma_right_down && mouse_action != GUI::ma_middle_up)
+		return;
+
 	if(!endGame && 0 <= p->X && p->X < mf->getSizeX() && 0 <= p->Y && p->Y < mf->getSizeY()){
 		Score::scoreSheet score(player);
 		Minefield::mfReturnMessage ret = mf->mouseEvent(player, p, mouse_action, button_state, &score);
