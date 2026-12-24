@@ -203,7 +203,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-19 † | A player whose screen is too small for the board stays in the game with no board, because the checksum was sent first. | GameControllerClient.cpp:467, 480, 649 | Read | Check the size first. |
 | BUG-20 † | After being turned away as full, the Join button does nothing until the program is restarted or that server closes. After any refusal with a message, it does nothing until the program is restarted. | GameControllerClient.cpp:191, Network.cpp:418, 423 | Likely | Let them try again. |
 | BUG-21 † | A multiplier such as 1.5 shows as "1." to someone who joins, and changing it to 1.5 is not sent at all. The scoring itself is right. | GameControllerServer.cpp:264, multimine.cpp:627 | Read | Show the real value. |
-| BUG-22 † | When a player leaves, the wrong name may go from the player list. The version 20 notes report the same thing. | GameControllerClient.cpp:143 | Likely | Remove the right name. |
 | BUG-25 † | The flag counter is not put right if another player opens your flagged cell, or beats you to the flag. | GameControllerClient.cpp:315 | Run (new), Run | Recount. |
 | BUG-26 † | The board check can pass two different boards (BOARD-7). Mines in the first row or column add nothing, and different boards can add up to the same sum: a mine at (2,3) counts the same as one at (3,2). A player with the wrong board could then stay in the game. | Minefield.cpp:105-111, GameControllerServer.cpp:437 | Run (the sum), Read | Compare every mine position. |
 

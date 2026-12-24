@@ -139,12 +139,15 @@ void GameControllerClient::addPlayerToList(int player){
 }
 
 void GameControllerClient::deletePlayerFromList(int player){
-	int playerInt = SendDlgItemMessage(hWndChat, IDC_LIST_PLAYERS, LB_FINDSTRINGEXACT, -1, (LPARAM)players[player].name);
-	//int playerInt1 = SendDlgItemMessage(hWndChat, IDC_LIST_PLAYERS, LB_FINDSTRINGEXACT, -1, (LPARAM)player);
-	int i = SendDlgItemMessage(hWndChat, IDC_LIST_PLAYERS, LB_DELETESTRING, playerInt, 0);
+	// the list holds player numbers and draws the names itself, so it can't be searched by name
+	int count = SendDlgItemMessage(hWndChat, IDC_LIST_PLAYERS, LB_GETCOUNT, 0, 0);
+	for(int i=0;i<count;i++){
+		if(SendDlgItemMessage(hWndChat, IDC_LIST_PLAYERS, LB_GETITEMDATA, i, 0) == player){
+			SendDlgItemMessage(hWndChat, IDC_LIST_PLAYERS, LB_DELETESTRING, i, 0);
+			break;
+		}
+	}
 }
-
-
 
 void GameControllerClient::changeMaxPlayers(int _maxPlayers){
 
