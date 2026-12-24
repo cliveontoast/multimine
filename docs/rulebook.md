@@ -187,11 +187,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 
 ## 8. Bugs that change the game
 
-The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the rest are mine. Clive asked for BUG-26 and BUG-27 to be listed on 24 December 2026, and for BUG-27 to be fixed with a list instead of recursion. **Later that day Clive decided that future versions need not match v27, and that its bugs should be fixed.** They have not commented on each suggestion. The browser version follows them all with two differences: its practice board takes real flags (BUG-8), and a board too big for the screen scrolls (BUG-19).
-
-| Id | What v27 does | Where | Sure | Suggested for a remake |
-|---|---|---|---|---|
-| BUG-25 † | The flag counter is not put right if another player opens your flagged cell, or beats you to the flag. | GameControllerClient.cpp:315 | Run (new), Run | Recount. |
+All of them are fixed. To read about one, search the history: `git log --grep="BUG-5[:,]"`.
 
 ## 9. Where the documents and the code disagree
 

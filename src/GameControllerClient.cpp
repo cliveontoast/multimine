@@ -328,15 +328,8 @@ void GameControllerClient::mouseEventMinefield(int player, Point* p,  GUI::Mouse
 				}
 			}
 		
-			if(ret == Minefield::mfrm_flag_point){
-				if(mf->cells(p)->cState == Cell::flagged){
-					ddbc->plusplus();
-				}
-				else{
-					ddbc->minusminus();
-				}
-				gui->redrawDigitalDisplayGUI(gui->bgui);
-			}
+			if(ret == Minefield::mfrm_flag_point)
+				countFlags();
 		}
 	}
 	else if(mouse_action == GUI::ma_mouse_move){
@@ -420,6 +413,21 @@ void GameControllerClient::catchUpWithServer(){
 	}
 	if(!changed.empty())
 		gui->repaintCells(&changed);
+	countFlags();
+}
+
+void GameControllerClient::countFlags(){
+	int flags = 0;
+	for(int x=0;x<mf->getSizeX();x++){
+		for(int y=0;y<mf->getSizeY();y++){
+			if(mf->cells(x, y)->cState == Cell::flagged && mf->cells(x, y)->player == 0)
+				flags++;
+		}
+	}
+	if(flags != ddbc->getInt()){
+		ddbc->setInt(flags);
+		gui->redrawDigitalDisplayGUI(gui->bgui);
+	}
 }
 
 void GameControllerClient::updatePlayerScore(int player, int score){

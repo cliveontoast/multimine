@@ -82,6 +82,8 @@ public:
 	*/
 	void catchUpWithServer();
 
+	void countFlags();	/**< sets the flag counter to the number of our flags on the board */
+
 	/**	i dont know why the fuck i need this, i should be able to have direct
 	*	access to the end game attribute, because i inherited it!!!
 	*	endGame' : cannot access public member declared in class 'GameController
