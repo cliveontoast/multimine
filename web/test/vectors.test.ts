@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Board, type Cell } from "../src/rules/board.ts";
 import { ClientGame } from "../src/rules/client-game.ts";
+import { Action, GameCopy, emptySheet } from "../src/rules/copy.ts";
 import { ServerGame, type ServerNews } from "../src/rules/server-game.ts";
 
 const read = async (name: string) =>
@@ -128,4 +129,14 @@ describe("recorded games", () => {
       const { boardOk, checksum, board, sent, server, clients } = g;
       expect(replay(g)).toEqual({ boardOk, checksum, board, sent, server, clients });
     });
+});
+
+describe("huge empty boards (BUG-27)", () => {
+  for (const mode of [0, 2])
+    test(`one click opens all of 999x999 without running out of stack, mode ${mode}`, () => {
+      const board = Board.make(999, 999, 0, 1)!;
+      const copy = new GameCopy(board, mode, 0);
+      expect(copy.act(1, board.at(0, 0)!, Action.Open, 0, emptySheet(1))).toBe("opened");
+      expect(board.cells.every((c) => c.state === "open")).toBe(true);
+    }, 30_000);
 });
