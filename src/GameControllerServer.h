@@ -75,10 +75,12 @@ public:
 	bool isPlaying(int player);
 	void checkClientHash(int player, int hash, bool canPlay);
 
-	/** Ends the game the way the players see it: wrong flags are shown and paid for.
+	/** Ends the game the way the players see it: wrong flags are shown and paid for,
+	*	and the winner is announced.
 	*	CARGameOff only stops it.
 	*/
 	void finishGame();
+	void announceWinner();
 	void CARGameOff();
 
 	void comboGameTypeChange(int selectedGameType);

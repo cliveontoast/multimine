@@ -486,6 +486,12 @@ void Network::processPendingMessage(mmpMSG head, int player){
 			case mmp_server_broadcast_end_game:
 				gcc->CARGameOff();
 				break;
+			case mmp_server_broadcast_winner:
+			{
+				mmpMSG_server_broadcast_winner* msg = (mmpMSG_server_broadcast_winner*)head.data;
+				gcc->announceWinner(msg->player, msg->winners);
+				break;
+			}
 			case mmp_server_broadcast_player_change_score:
 			{
 				mmpMSG_server_broadcast_player_change_score* msg = (mmpMSG_server_broadcast_player_change_score*)head.data;
@@ -705,6 +711,7 @@ int Network::messageSizes(MMP head){
 	case mmp_client_minefield_click:				return sizeof(mmpMSG_client_minefield_click);
 	case mmp_server_broadcast_minefield_click:		return sizeof(mmpMSG_server_broadcast_minefield_click);
 	case mmp_server_broadcast_cells:				return sizeof(mmpMSG_server_broadcast_cells);
+	case mmp_server_broadcast_winner:				return sizeof(mmpMSG_server_broadcast_winner);
 	case mmp_server_broadcast_player_change_score:	return sizeof(mmpMSG_server_broadcast_player_change_score);
 	case mmp_server_broadcast_end_game:				return 0;
 	

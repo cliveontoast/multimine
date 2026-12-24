@@ -73,6 +73,10 @@ public:
 	*/
 	void confirmCells(Network::mmpMSG_server_broadcast_cells* msg);
 
+	/** Says in the chat who won. The winner's smilie puts its shades on.
+	*/
+	void announceWinner(int player, int winners);
+
 	/** The server has dealt with a click, and has sent all the cells it changed
 	*/
 	void clickAnswered(int player, int serial);
