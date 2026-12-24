@@ -194,7 +194,6 @@ The last column of BUG-1 to BUG-13 is the earlier document's assumption, and the
 | BUG-5 | A player who joins during a game is told to wait, but their clicks count on the real board while they see a different one. | GameControllerClient.cpp:280 | Read | They wait for the next game. |
 | BUG-6 | A full server never tells the player it is full. | Network.cpp:568, 423 | Read | Tell them. |
 | BUG-8 | On the practice board a right click lowers the counter below zero and places no flag. | Cell.cpp:24 | Run | Nothing happens. |
-| BUG-9 | The server accepts any click type. A cheating program can send "button pressed" for each cell and end the game. | Network.cpp:601, Minefield.cpp:238 | Run | Accept only open, flag and chord. |
 | BUG-10 | Pressing "Stop game" during the 5 second wait starts another new game. | multimine.cpp:707 | Read | Cancel the start. |
 | BUG-11 | Clicks up to 15 pixels left of or above the field count as the first column or row. | MinefieldGUI.cpp:179 | Read | Ignore them. |
 | BUG-12 | Changing the multiplier to a whole number sends a number where other players' games expect text, which probably crashes them. | GameControllerServer.cpp:69, GameControllerClient.cpp:426 | Likely | Send text. |
