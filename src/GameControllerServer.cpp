@@ -70,6 +70,15 @@ void GameControllerServer::variableChange(int variable, int value){
 	Network::mmpMSG_server_variable_change msg;
 	msg.variable = variable;
 	msg.value = value;
+	msg.text[0] = '\0';
+	net->broadcastMessageBarSelfClient(Network::mmp_server_variable_change, &msg);
+}
+
+void GameControllerServer::multiplierChange(){
+	Network::mmpMSG_server_variable_change msg;
+	msg.variable = IDC_EDIT_SCORE_MULTIPLIER;
+	msg.value = 0;
+	GetDlgItemText(hWndChat, IDC_EDIT_SCORE_MULTIPLIER, msg.text, MULTIPLIER_TEXT_LENGTH+1);
 	net->broadcastMessageBarSelfClient(Network::mmp_server_variable_change, &msg);
 }
 
@@ -273,7 +282,7 @@ void GameControllerServer::sendServerDetails(int playerNo){
 	if(b == FALSE)
 		msg1.mines = 0;
 	
-	GetDlgItemText(hWnd, IDC_EDIT_SCORE_MULTIPLIER,msg1.cellMultiplier,MULTIPLIER_TEXT_LENGTH);
+	GetDlgItemText(hWnd, IDC_EDIT_SCORE_MULTIPLIER,msg1.cellMultiplier,MULTIPLIER_TEXT_LENGTH+1);
 	msg1.incorrectFlagPenalty = GetDlgItemInt(hWnd, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, &b, FALSE);
 	msg1.previousPlayerFlagPenalty = GetDlgItemInt(hWnd, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, &b, FALSE);
 	msg1.revealMine = GetDlgItemInt(hWnd, IDC_EDIT_SCORE_REVEAL_MINE, &b, FALSE);

@@ -615,6 +615,10 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 				case EN_UPDATE:
 				{
 					switch(LOWORD(wParam)){
+						case IDC_EDIT_SCORE_MULTIPLIER:
+							if(gcs != NULL)
+								gcs->multiplierChange();
+						break;
 						case IDC_EDIT_HEIGHT:
 						case IDC_EDIT_WIDTH:
 						case IDC_EDIT_MINES:
@@ -622,7 +626,6 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 						case IDC_EDIT_SCORE_FLAGGED_CELL:
 						case IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY:
 						case IDC_EDIT_SCORE_REVEAL_MINE:
-						case IDC_EDIT_SCORE_MULTIPLIER:
 							BOOL b;
 							int value = GetDlgItemInt(hWnd, LOWORD(wParam), &b, FALSE);
 							if(b == TRUE && gcs != NULL){
