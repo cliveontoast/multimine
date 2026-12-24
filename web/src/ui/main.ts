@@ -53,6 +53,7 @@ const player = new Player(transport, files, {
   end() {
     smiley = "shades";
   },
+  cancelled: closeReady,
   left: closeReady,
   otherLeft: () => chat?.raise(),
 });

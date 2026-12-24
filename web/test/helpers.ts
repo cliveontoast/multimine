@@ -1,9 +1,13 @@
+import type { Board } from "../src/rules/board.ts";
 import type { Clock } from "../src/program/clock.ts";
 import { Files, type Store } from "../src/program/files.ts";
 import { Host } from "../src/program/host.ts";
 import { MemoryNetwork } from "../src/program/memory-transport.ts";
 import { Player } from "../src/program/player.ts";
 import type { Transport } from "../src/program/transport.ts";
+
+/** Seeds that are the same in every run. */
+const seeds = (from: number) => () => from++;
 
 export class FakeClock implements Clock {
   now = 1000;
@@ -41,17 +45,19 @@ export function makePlayer(transport: Transport, clock: Clock, name: string, col
       getReady: note("getReady"),
       play: note("play"),
       end: note("end"),
+      cancelled: note("cancelled"),
       left: note("left"),
       otherLeft: note("otherLeft"),
     },
     clock,
+    seeds(name.length),
   );
   return { player, log, store };
 }
 
 export function makeHost(transport: Transport, clock: Clock) {
   const log: string[] = [];
-  const host = new Host(transport, { message: (title, text) => void log.push(`${title}|${text}`), changed() {} }, clock);
+  const host = new Host(transport, { message: (title, text) => void log.push(`${title}|${text}`), changed() {} }, clock, seeds(1000));
   return { host, log };
 }
 
@@ -73,5 +79,7 @@ export async function table(names: string[], limit = "4") {
     clock.pass(5000);
     await net.settle();
   };
-  return { net, clock, host, hostLog, people, players: people.map((p) => p.player), begin };
+  /** The real board, which players never get. */
+  const board = () => (host as any).game.board as Board;
+  return { net, clock, host, hostLog, board, people, players: people.map((p) => p.player), begin };
 }

@@ -1,5 +1,6 @@
-import { Action, type ScoreSettings } from "../rules/copy.ts";
-import { ServerGame } from "../rules/server-game.ts";
+import { Board, randomSeed } from "../rules/board.ts";
+import { Action, Game, type ScoreSettings } from "../rules/game.ts";
+import { toChange, type Change } from "../rules/view.ts";
 import { realClock, type Clock } from "./clock.ts";
 import {
   Control, T, cleanName, readToServer,
@@ -15,7 +16,8 @@ export interface HostHooks {
 
 interface Seat extends Identity {
   connection: Connection;
-  boardMatches: boolean;
+  /** False for someone who joined during the game: they wait for the next one (BUG-5). */
+  playing: boolean;
 }
 
 const START_BOXES: Boxes = {
@@ -47,20 +49,22 @@ export class Host {
   private limit = 0;
   private seats = new Map<number, Seat>();
   private waiting = new Set<Connection>();
-  private game = new ServerGame(1);
+  /** The last game, or the one about to start. */
+  private game: Game | null = null;
+  private gameOn = false;
   private cancelStart: (() => void) | null = null;
 
-  constructor(private transport: Transport, private hooks: HostHooks, private clock: Clock = realClock) {}
+  constructor(private transport: Transport, private hooks: HostHooks, private clock: Clock = realClock, private seed = randomSeed) {}
 
   get running(): boolean {
     return this.listener !== null;
   }
   /** During the 5 second wait and the game. */
   get settingsLocked(): boolean {
-    return !this.running || this.cancelStart !== null || !this.game.over;
+    return !this.running || this.cancelStart !== null || this.gameOn;
   }
   get startLabel(): string {
-    return this.cancelStart !== null || !this.game.over ? "Stop game" : "Start game";
+    return this.cancelStart !== null || this.gameOn ? "Stop game" : "Start game";
   }
   get players(): number[] {
     return [...this.seats.keys()].sort((a, b) => a - b);
@@ -91,7 +95,7 @@ export class Host {
     this.name = cleanName(this.name);
     this.serverNumber = this.clock.ticks();
     this.limit = limit;
-    this.game = new ServerGame(limit);
+    this.game = null;
     this.preset = 0;
     this.mode = 0;
     this.boxes = { ...START_BOXES };
@@ -102,9 +106,7 @@ export class Host {
 
   stop(): void {
     if (!this.running) return;
-    this.cancelStart?.(); // v27 left the timer running and crashed (BUG-18)
-    this.cancelStart = null;
-    if (!this.game.over) this.endGame();
+    if (this.settingsLocked) this.stopGame(); // the timer too, which crashed v27 (BUG-18)
     this.listener!.close();
     this.listener = null;
     for (const c of this.waiting) c.close();
@@ -154,9 +156,8 @@ export class Host {
   /** The "Start game" / "Stop game" button. */
   pressStart(): void {
     if (!this.running) return;
-    // `over` is still yes during the wait, so the button then starts another game (BUG-10).
-    if (this.game.over) this.startGame();
-    else this.endGame();
+    if (this.settingsLocked) this.stopGame();
+    else this.startGame();
   }
 
   private startGame(): void {
@@ -168,40 +169,41 @@ export class Host {
       endPenalty: box("endPenalty"),
       multiplier: parseFloat(this.boxes.multiplier) || 0,
     };
-    const seed = this.clock.ticks();
-    const [width, height, mines] = [box("width"), box("height"), box("mines")];
-    if (!this.game.prepare(width, height, mines, seed, this.mode, scores)) {
+    const board = Board.random(box("width"), box("height"), box("mines"), this.seed);
+    if (!board) {
       this.hooks.message(...MESSAGES.badBoard);
       return;
     }
-    for (const s of this.seats.values()) s.boardMatches = false;
-    this.cancelStart?.();
+    this.game = new Game(board, this.mode, scores, this.limit);
     this.cancelStart = this.clock.after(START_DELAY, () => this.beginGame());
-    this.tellAll({ type: 13, seed, height, width, mines, mode: this.mode });
+    for (const n of this.players) this.getReady(n);
     this.hooks.changed();
+  }
+
+  private getReady(n: number): void {
+    const { width, height } = this.game!.board;
+    this.tell(n, { type: 13, width, height });
   }
 
   private beginGame(): void {
     this.cancelStart = null;
-    for (const n of this.players) {
-      const seat = this.seats.get(n)!;
-      if (seat.boardMatches) continue;
-      seat.connection.close();
-      this.lost(n);
-    }
-    this.game.begin();
+    this.gameOn = true;
+    for (const s of this.seats.values()) s.playing = true;
     this.tellAll({ type: 14 });
     this.hooks.changed();
   }
 
-  /** The host's button. No end penalties are taken (END-4). */
-  private endGame(): void {
-    this.game.stop();
-    this.tellAll({ type: 15 });
+  /** The host's button, during the game (no end penalties, END-4) or the wait before it (BUG-10). */
+  private stopGame(): void {
+    this.cancelStart?.();
+    this.cancelStart = null;
     this.gameEnded();
   }
 
   private gameEnded(): void {
+    this.gameOn = false;
+    for (const s of this.seats.values()) s.playing = false;
+    this.tellAll({ type: 15 });
     this.scoresLocked = false; // whatever the mode (NET-9)
     this.hooks.changed();
   }
@@ -250,8 +252,8 @@ export class Host {
     if (n > this.limit) return turnAway({ type: 3 });
 
     const { colour, name } = m;
-    this.seats.set(n, { colour, name, connection: c, boardMatches: false });
-    this.game.totals[n] = 0; // a returning player starts at 0 (NET-15)
+    this.seats.set(n, { colour, name, connection: c, playing: false });
+    if (this.game) this.game.totals[n] = 0; // a returning player starts at 0 (NET-15)
     this.tell(n, { type: 4, colour, name, player: n });
     this.tellAll({ type: 5, colour, name, player: n });
     for (const other of this.players)
@@ -259,6 +261,8 @@ export class Host {
         const s = this.seats.get(other)!;
         this.tell(n, { type: 6, colour: s.colour, name: s.name, player: other });
       }
+    if (this.cancelStart !== null) this.getReady(n); // in time for this game
+    else if (this.gameOn) this.tell(n, { type: 12, ...onlyTotals(this.players.map((p) => [p, this.game!.totals[p]!])) });
     this.hooks.changed();
     return n;
   }
@@ -278,11 +282,6 @@ export class Host {
       case T.Click:
         this.clicked(n, m);
         break;
-      case T.Checksum:
-        if (this.cancelStart === null) break;
-        seat.boardMatches = m.checksum === this.game.copy!.board.checksum;
-        this.tell(n, { type: 20, accepted: seat.boardMatches });
-        break;
       case T.Chat:
         this.tellAll({ type: 22, player: n, text: m.text });
         break;
@@ -294,7 +293,7 @@ export class Host {
           preset: this.preset,
           mode: this.mode,
           boxes: { ...this.boxes },
-          noGameOn: this.game.over,
+          noGameOn: !this.gameOn || seat.playing,
         });
         break;
     }
@@ -303,18 +302,18 @@ export class Host {
   private clicked(n: number, m: Extract<ToServer, { type: 11 }>): void {
     // Any other action could be used to cheat (BUG-9).
     if (m.action !== Action.Open && m.action !== Action.Chord && m.action !== Action.Flag) return;
-    for (const news of this.game.click(n, m.action, m.x, m.y, this.players)) {
-      if (news.kind === "click") this.tellAll({ type: 12, action: news.action, x: news.x, y: news.y, sheet: news.sheet });
-      else if (news.kind === "end") {
-        this.tellAll({ type: 15 });
-        this.gameEnded();
-      } else this.tellAll({ type: 16, player: news.player, total: news.total });
-    }
+    if (!this.gameOn || !this.seats.get(n)!.playing) return;
+    const outcome = this.game!.click(n, m.action, m.x, m.y);
+    if (!outcome) return;
+    const change = toChange(outcome);
+    // Someone waiting for the next game sees the scores, but not a board they don't have.
+    for (const [player, seat] of this.seats) this.tell(player, { type: 12, ...(seat.playing ? change : onlyTotals(change.totals)) });
+    if (this.game!.over) this.gameEnded();
   }
 
   private lost(n: number): void {
     if (!this.seats.delete(n)) return;
-    this.game.playerLeft(n);
+    this.game?.playerLeft(n);
     this.tellAll({ type: 18, player: n });
     this.hooks.changed();
   }
@@ -326,6 +325,8 @@ export class Host {
     for (const n of this.players) this.tell(n, m);
   }
 }
+
+const onlyTotals = (totals: Change["totals"]): Change => ({ player: 1, state: "closed", cells: [], numbers: [], totals });
 
 /** Digits only; an empty box counts as 0. */
 const number = (text: string) => parseInt(text, 10) || 0;

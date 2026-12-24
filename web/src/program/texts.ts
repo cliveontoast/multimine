@@ -1,5 +1,6 @@
-export const VERSION = 27;
-export const OLDEST_VERSION = 26;
+/** One more than the last C++ version, because the messages are different. */
+export const VERSION = 28;
+export const OLDEST_VERSION = 28;
 export const DEFAULT_PORT = 14988;
 export const START_DELAY = 5000;
 
@@ -26,7 +27,6 @@ export const MESSAGES = {
   ],
   playing: ["Server is currently playing a game.. give it a few minutes", "Try again soon"],
   gameInProgress: ["Game in progress", "Wait a bit.. maybe the game will end."],
-  checksumRefused: ["boob tube", "Hash not accepted, expect to leave soon"],
   serverClosed: ["server closed", "Server closed"],
   serverBroke: ["Server stopped", "Server closed connection"],
   badLimit: ["Please enter a valid number", "bad input"],

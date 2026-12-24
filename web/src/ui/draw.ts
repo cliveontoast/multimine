@@ -1,4 +1,4 @@
-import type { Cell } from "../rules/board.ts";
+import type { SeenCell } from "../rules/view.ts";
 import type { Player } from "../program/player.ts";
 import { CELL, digits, layout, type Layout } from "./layout.ts";
 import type { Smiley } from "./smiley.ts";
@@ -92,13 +92,13 @@ export class Painter {
   }
 
   paint(player: Player, smiley: Smiley): void {
-    const { board, totals } = player.game;
+    const { width, height, cells, totals } = player.game;
     const others = [...player.others];
-    const key = `${board.width} ${board.height} ${others.length}`;
+    const key = `${width} ${height} ${others.length}`;
     if (key !== this.frameKey) {
       this.frameKey = key;
       this.drawn = [];
-      this.layout = layout(board.width, board.height, others.length);
+      this.layout = layout(width, height, others.length);
       this.canvas.width = this.layout.width;
       this.canvas.height = this.layout.height;
       this.frame();
@@ -113,7 +113,7 @@ export class Painter {
     this.display(l.flagsX, 17, player.game.flagCounter, 3, LIGHT_GREEN);
     this.smiley(smiley);
 
-    board.cells.forEach((c, i) => {
+    cells.forEach((c, i) => {
       const colour = c.state === "flagged" || c.state === "open" ? player.colourOf(c.owner) : null;
       const look = `${c.state} ${colour} ${c.state === "open" ? (c.mine ? "*" : c.number) : ""}`;
       if (this.drawn[i] === look) return;
@@ -180,7 +180,7 @@ export class Painter {
     this.g.drawImage(this.pictures.get(name, FACE, facePixel), x + at, y + at);
   }
 
-  private cell(c: Cell, owner: RGB | null): void {
+  private cell(c: SeenCell, owner: RGB | null): void {
     const x = this.layout.fieldX + 3 + CELL * c.x;
     const y = this.layout.fieldY + 3 + CELL * c.y;
     this.fill(x, y, CELL, CELL, FACE);

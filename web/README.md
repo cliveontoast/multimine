@@ -1,6 +1,6 @@
 # Multimine in a browser
 
-Multimine v27, written again in TypeScript from the written notes alone. Several tabs of one browser can play together. What the notes left open is in [GAPS.md](GAPS.md).
+Multimine, written again in TypeScript from the written notes about v27 alone. Several tabs of one browser can play together. What the notes left open is in [GAPS.md](GAPS.md).
 
 ## Run and test
 
@@ -8,7 +8,7 @@ You need [Bun](https://bun.sh) 1.4. There are no packages to install.
 
 | Command | Does |
 |---|---|
-| `bun test` | Runs every test, including the 70 recorded games and 34 recorded boards |
+| `bun test` | Runs every test, including v27's 70 recorded games and 34 recorded boards |
 | `bun serve.ts` | Builds the page and serves it at `http://127.0.0.1:8027`, to this computer only. `PORT` changes the port. |
 | `bun build.ts` | Makes `dist/`, a plain static site |
 
@@ -22,19 +22,25 @@ All tabs must use the same address: `localhost` and `127.0.0.1` can't see each o
 
 | Folder | Holds |
 |---|---|
-| `src/rules` | Random numbers, board, clicks, scores, server and client copies |
+| `src/rules` | Random numbers, board, the real game (`game.ts`) and what one player sees (`view.ts`) |
 | `src/program` | Hosting, joining, chat, files, and the two transports |
 | `src/ui` | Drawing, mouse, menu and dialogs |
 | `test/vectors` | The recorded data, unchanged |
+| `test/v27` | A model of v27 with its bugs, only for the tests |
 
 For WebRTC, write a new `Transport` (`src/program/transport.ts`) and pass it to `Host` and `Player` in `src/ui/main.ts`.
 
 ## Different from v27 on purpose
 
-- **Crashes and security holes are closed:** BUG-9, 12, 13, 16, 17, 18, 23 and 27, and messages are checked on both sides.
-- **Also changed:** a full server says so (BUG-6) and you can try again (BUG-20). Joiners see a multiplier such as 1.5 (BUG-21). The right name leaves the player list (BUG-22). A board too big for the screen scrolls (BUG-19).
-- **Every other listed bug is kept.**
-- **Not v27 bytes:** messages have v27's numbers and order, but travel as objects. This can't play with the old program.
+Clive decided on 24 December 2026 that this version need not match v27, so its bugs are fixed. That covers BUG-1 to BUG-27 in the rulebook.
+
+- **The host decides.** v27 sent everyone the board and each program replayed the clicks, so screens could drift apart. Here only the host has the board. It sends the cells that changed and the new scores. Only the host's own page knows where the mines are.
+- **The price:** your own click shows when the host answers, not at once.
+- **Scoring is otherwise v27's**, odd spread scoring included (SCORE-4). `test/rules.test.ts` plays 1,500 random games against a model of v27, kept in `test/v27`, to check it. In 3BV it compares only the cells, because BUG-24 changes the scores.
+- **Joining during the countdown** gets you into that game. Joining later means waiting, with a practice board that works.
+- **The practice board** takes flags, and works again after you leave a server.
+- **A board too big for the screen** scrolls (BUG-19).
+- **Its own messages:** this can't play with the old program, so its version number is 28.
 - **Hosting:** Start Server puts both lists back to their first entry. The host sees no "Server closed" message when closing the server window.
 - **Windows:** Join, "Get ready" and message boxes don't block the same windows as in v27.
 - **Luigi's buttons** only close the box. They don't open the old web page.

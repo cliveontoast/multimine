@@ -1,5 +1,5 @@
-import { Board } from "../rules/board.ts";
-import { ClientGame } from "../rules/client-game.ts";
+import { randomSeed } from "../rules/board.ts";
+import { View } from "../rules/view.ts";
 import { realClock, type Clock } from "./clock.ts";
 import type { Files } from "./files.ts";
 import {
@@ -15,11 +15,14 @@ export interface PlayerHooks {
   changed(): void;
   /** The server took us: open the chat window and close the join window. */
   accepted(): void;
-  /** The board was accepted: "Get ready". */
+  /** A game starts in a few seconds: "Get ready". */
   getReady(): void;
   /** Clicks now count. */
   play(): void;
+  /** The game this player was in is over. */
   end(): void;
+  /** The host stopped the game before it began. */
+  cancelled(): void;
   /** Not in a server any more. */
   left(): void;
   /** Somebody else left while no game was on. */
@@ -29,7 +32,7 @@ export interface PlayerHooks {
 /** One person's program without the windows (spec-program sections 3 and 5 to 7). */
 export class Player {
   me: Identity;
-  game: ClientGame;
+  game: View;
   /** Other players in the order they arrived. */
   readonly others = new Map<number, Identity>();
   details: Details | null = null;
@@ -48,10 +51,9 @@ export class Player {
     private files: Files,
     private hooks: PlayerHooks,
     private clock: Clock = realClock,
+    private seed = randomSeed,
   ) {
-    let board: Board | null = null;
-    for (let seed = clock.ticks(); !board; seed++) board = Board.make(10, 10, 20, seed);
-    this.game = new ClientGame(board, 0, 0, 1);
+    this.game = View.practice(10, 10, 20, seed);
     this.me = files.readPlayer(clock.ticks()); // a random name is not saved until it is changed
   }
 
@@ -150,11 +152,7 @@ export class Player {
       this.hooks.changed();
       return;
     }
-    const { width, height, mineCells } = this.game.board;
-    let board: Board | null = null;
-    for (let i = 0; i < 100 && !board; i++) board = Board.make(width, height, mineCells.length, this.clock.ticks() + i);
-    this.game = new ClientGame(board ?? Board.make(width, height, 0, 0)!, 0, 0, 1);
-    this.game.over = true; // the new board does not respond (BUG-15)
+    this.game = View.practice(10, 10, 20, this.seed); // it works, unlike v27's (BUG-15)
     this.others.clear();
     this.details = null;
     this.gameOn = false;
@@ -173,7 +171,7 @@ export class Player {
   // Playing ------------------------------------------------------------------------------
 
   mouse(x: number, y: number, action: number, buttons: number): void {
-    if (this.game.localClick(x, y, action, buttons)) this.send({ type: 11, action, x, y });
+    if (this.game.mouse(x, y, action, buttons)) this.send({ type: 11, action, x, y });
   }
 
   chat(text: string): void {
@@ -210,7 +208,7 @@ export class Player {
         break;
       case T.Accepted:
         if (this.joined || m.colour !== this.me.colour || m.name !== this.me.name) return;
-        game.copy.me = m.player;
+        game.me = m.player;
         if (this.place !== null && !this.files.rememberPlace(this.place)) void this.hooks.message(...MESSAGES.serversFile);
         this.hooks.accepted();
         this.send({ type: 25 });
@@ -224,7 +222,6 @@ export class Player {
         break;
       case T.Details:
         this.details = m;
-        game.over = m.noGameOn;
         if (!m.noGameOn) {
           this.gameOn = true;
           void this.hooks.message(...MESSAGES.gameInProgress);
@@ -246,24 +243,13 @@ export class Player {
       case T.Left:
         game.playerLeft(m.player);
         this.others.delete(m.player);
-        if (game.over) this.hooks.otherLeft();
+        if (!this.gameOn) this.hooks.otherLeft();
         break;
-      case T.NewGame: {
-        const board = Board.make(m.width, m.height, m.mines, m.seed);
-        if (!board) return;
-        game.newGame(board, m.mode);
-        if (m.mode === 0) {
-          // The other modes carry on from the last game (BUG-7).
-          game.flagCounter = 0;
-          this.timerBase = 0;
-          this.timerFrom = null;
-        }
-        this.send({ type: 19, checksum: board.checksum });
-        break;
-      }
-      case T.ChecksumReply:
-        if (m.accepted) this.hooks.getReady();
-        else void this.hooks.message(...MESSAGES.checksumRefused);
+      case T.NewGame:
+        game.newGame(m.width, m.height);
+        this.timerBase = 0; // in every mode (BUG-7)
+        this.timerFrom = null;
+        this.hooks.getReady();
         break;
       case T.ClicksCount:
         game.over = false;
@@ -271,17 +257,17 @@ export class Player {
         this.timerFrom = this.clock.ticks();
         this.hooks.play();
         break;
-      case T.End:
+      case T.End: {
+        const playing = !game.over;
         game.over = true;
+        if (playing) this.hooks.end();
+        else if (!this.gameOn) this.hooks.cancelled();
         this.gameOn = false;
         this.stopTimer();
-        this.hooks.end();
         break;
+      }
       case T.Clicked:
-        game.remoteClick(m.action, m.x, m.y, m.sheet);
-        break;
-      case T.Score:
-        game.setTotal(m.player, m.total);
+        game.change(m);
         break;
       case T.Chatted:
         this.write(`${this.nameOf(m.player)}: ${m.text}`);
