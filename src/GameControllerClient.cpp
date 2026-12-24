@@ -12,6 +12,7 @@ GameController(_hWnd){
 	hWndClient = NULL;
 	hWndGameBeginning = NULL;
 	gameBeginning = false;
+	playing = false;
 
 	s = new Smilie(this);
 	gui = new GUI(hWnd, this, bMenu, dwStyle, dwExStyle);
@@ -286,9 +287,11 @@ void GameControllerClient::ServerSendingDetails(char* _serverTitle, int port, in
 	variableChange(IDC_EDIT_SCORE_MULTIPLIER, (int)cellMultiplier);
 	
 
-	endGame = _endGame;
-	if(!endGame){
-		MessageBox(hWndChat, "Wait a bit.. maybe the game will end.", "Game in progress", MB_OK | MB_ICONINFORMATION);
+	// a game that is already being played has a different board from the one on this screen
+	endGame = true;
+	if(!_endGame){
+		char* wait = "A game is being played. You will be in the next one.";
+		incommingChatMessage(0, strlen(wait)+1, wait);
 		SendDlgItemMessage(hWndChat, IDC_STATIC_GAME_ON, WM_SETTEXT, 0, (LPARAM)"Game On!");
 	}
 		
@@ -477,6 +480,7 @@ bool GameControllerClient::beginNewGame(int x, int y, int bombs, int seed, int g
 	gui->mfgui->mfChange();
 	
 	if(net != NULL){
+		playing = true;
 		Network::mmpMSG_client_returns_minefield_hash msg;
 		msg.hash = mf->getHash();
 		net->sendMessage(Network::mmp_client_returns_minefield_hash, &msg);
@@ -503,6 +507,10 @@ void GameControllerClient::ServerHashTest(bool accepted){
 }
 
 void GameControllerClient::GameOn(){
+	SendDlgItemMessage(hWndChat, IDC_STATIC_GAME_ON, WM_SETTEXT, 0, (LPARAM)"Game On!");
+	if(!playing) // joined after the board was sent out
+		return;
+
 	GameController::GameOn();
 	gui->mfgui->drawCells();
 	players[0].score = 0;
@@ -517,7 +525,6 @@ void GameControllerClient::GameOn(){
 	s->state = Smilie::Smile;
 	gui->redrawSmilie();
 	closeGameBeginningDialog();
-	SendDlgItemMessage(hWndChat, IDC_STATIC_GAME_ON, WM_SETTEXT, 0, (LPARAM)"Game On!");
 	SetForegroundWindow(hWnd);
 }	
 
@@ -532,6 +539,9 @@ void GameControllerClient::CARGameOff(){
 	GameController::CARGameOff();
 	closeGameBeginningDialog();
 	SendDlgItemMessage(hWndChat, IDC_STATIC_GAME_ON, WM_SETTEXT, 0, (LPARAM)"");
+	if(!playing)
+		return;
+	playing = false;
 	s->state = Smilie::Shades;
 	gui->redrawSmilie();
 }

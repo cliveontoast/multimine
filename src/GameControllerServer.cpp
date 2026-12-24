@@ -4,7 +4,7 @@ GameControllerServer::GameControllerServer(HWND hWnd, int _maxPlayers, int port)
 GameController(hWnd){
 	hWndChat = hWnd;
 	realPlayer = 0;
-	clientHashReplies = NULL;
+	playerStates = NULL;
 	starting = false;
 	setMaxPlayers(_maxPlayers);
 	*currentPlayer = realPlayer;
@@ -23,13 +23,15 @@ GameController(hWnd){
 }
 
 void GameControllerServer::setMaxPlayers(int _maxPlayers){
-	delete[] clientHashReplies;
-	clientHashReplies = new bool[_maxPlayers];
+	delete[] playerStates;
+	playerStates = new PlayerState[_maxPlayers];
+	for(int i=0;i<_maxPlayers;i++)
+		playerStates[i] = ps_waiting;
 	GameController::setMaxPlayers(_maxPlayers);
 }
 
 GameControllerServer::~GameControllerServer(){
-	delete[] clientHashReplies;
+	delete[] playerStates;
 	delete net;
 	net = NULL;
 	SendDlgItemMessage(hWndChat, IDC_EDIT_MAX_PLAYERS, EM_SETREADONLY, (WPARAM)FALSE, 0);
@@ -172,7 +174,7 @@ void GameControllerServer::mouseEventMinefield(int player, Point* p,  GUI::Mouse
 	if(mouse_action != GUI::ma_left_up && mouse_action != GUI::ma_right_down && mouse_action != GUI::ma_middle_up)
 		return;
 
-	if(!endGame && 0 <= p->X && p->X < mf->getSizeX() && 0 <= p->Y && p->Y < mf->getSizeY()){
+	if(!endGame && isPlaying(player) && 0 <= p->X && p->X < mf->getSizeX() && 0 <= p->Y && p->Y < mf->getSizeY()){
 		Score::scoreSheet score(player);
 		Minefield::mfReturnMessage ret = mf->mouseEvent(player, p, mouse_action, button_state, &score);
 
@@ -207,7 +209,7 @@ void GameControllerServer::mouseEventMinefield(int player, Point* p,  GUI::Mouse
 						
 			Network::mmpMSG_server_broadcast_player_change_score msg;
 			for(int i=0;i<maxPlayers;i++){
-				if(net->myConnections[i]->n != NULL){
+				if(isPlaying(i+1)){
 					Score::scoreSheet endScore(i+1);
 					mf->getEndScoreForPlayer(&endScore);
 					players[i+1].score += endScore.cp_score;
@@ -244,6 +246,7 @@ void GameControllerServer::processErrorMessage(Exception e){
 }
 
 void GameControllerServer::addPlayer(COLORREF colour, char* name, short playerNo){
+	playerStates[playerNo-1] = ps_waiting;
 	GameController::addPlayer(colour, name, playerNo);
 	Network::mmpMSG_client_details msg;
 	
@@ -312,6 +315,7 @@ void GameControllerServer::changePlayerColour(int player, COLORREF colour){
 }
 
 void GameControllerServer::PlayerHasLeft(int player){
+	playerStates[player-1] = ps_waiting;
 	GameController::PlayerHasLeft(player);
 	
 	Network::mmpMSG_server_broadcast_client_leaving msg;
@@ -398,7 +402,8 @@ void GameControllerServer::beginNewGame(){
 		SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_MULTIPLIER, EM_SETREADONLY, (WPARAM)TRUE, 0);
 		
 
-		memset(clientHashReplies, 0, sizeof(bool)*maxPlayers);
+		for(int i=0;i<maxPlayers;i++)
+			playerStates[i] = net->myConnections[i]->n != NULL ? ps_asked : ps_waiting;
 		net->broadcastMessage(Network::mmp_server_broadcast_begin_game, &msg);
 		
 		starting = true;
@@ -422,7 +427,7 @@ void GameControllerServer::GameOn(){
 	starting = false;
 
 	for(int i=0;i<maxPlayers;i++){
-		if(!clientHashReplies[i]){
+		if(playerStates[i] == ps_asked){
 			if(net->myConnections[i]->n != NULL){
 				net->myConnections[i]->Destruct();
 				net->myConnections[i]->OnClose();
@@ -459,11 +464,18 @@ void GameControllerServer::CARGameOff(){
 
 }
 
+bool GameControllerServer::isPlaying(int player){
+	return playerStates[player-1] == ps_playing;
+}
+
 void GameControllerServer::checkClientHash(int player, int hash){
+	if(playerStates[player-1] != ps_asked)
+		return;
+
 	Network::mmpMSG_server_hash_reply msg;
 
 	if(hash == mf->getHash()){
-		clientHashReplies[player-1] = true;
+		playerStates[player-1] = ps_playing;
 		msg.accepted = true;
 	}
 	else {

@@ -23,6 +23,7 @@ public:
 	HWND hWndClient;
 	HWND hWndGameBeginning;
 	string refusalTitle, refusalReason;
+	bool playing;	/**< in the current game, or in the one about to start */
 	bool gameBeginning;	/**< the "Get ready" window should be showing */
 	//HWND hWnd;	//im not to sure if this is actually necessary
 	GUI* gui;	/**<	The GUI of this game controller */
