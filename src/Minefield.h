@@ -156,7 +156,9 @@ public:
 	
 	/** New for 3BV
 	*/
-	void changeScoreAvailability(Point* p);
+	bool isNextToEmptyCell(Point* p);
+	/** An empty area pays once. This marks every cell of the area as paid.
+	*/
 	void setScoreToUnavailableToNeighbours(int x, int y);
 
 	void removePlayer(int player);
