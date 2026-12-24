@@ -259,7 +259,7 @@ void GameControllerClient::requestServerInformation(){
 }
 
 void GameControllerClient::ServerSendingDetails(char* _serverTitle, int port, int combo_size,
-								int combo_game_type, int height, int width, int mines, bool _endGame,
+								int combo_game_type, int combo_trust, int height, int width, int mines, bool _endGame,
 								int incorrectFlagPenalty, int flaggedCell, int previousPlayerFlagPenalty, int revealMine, char* cellMultiplier){
 		
 	memcpy(serverTitle, _serverTitle, NAME_MAX);
@@ -273,6 +273,7 @@ void GameControllerClient::ServerSendingDetails(char* _serverTitle, int port, in
 	
 	variableChange(IDC_COMBO_SIZE, combo_size);
 	variableChange(IDC_COMBO_GAME_TYPE, combo_game_type);
+	variableChange(IDC_COMBO_TRUST, combo_trust);
 
 	// must be after combo change
 	variableChange(IDC_EDIT_HEIGHT, height);
@@ -311,8 +312,7 @@ void GameControllerClient::mouseEventMinefield(int player, Point* p,  GUI::Mouse
 		return; // the practice board has no flags
 
 	if((practice || !endGame) && 0 <= p->X && p->X < mf->getSizeX() && 0 <= p->Y && p->Y < mf->getSizeY()){
-		Score::scoreSheet score;
-		Minefield::mfReturnMessage ret = mf->mouseEvent(player, p, mouse_action, button_state, &score);
+		int ret = tryClick(p, mouse_action, button_state);
 
 		if(player == 0){
 			if(ret != Minefield::mfrm_nothing){
@@ -346,6 +346,14 @@ void GameControllerClient::mouseEventMinefield(int player, Point* p,  GUI::Mouse
 			mf->previousCell->Y = -3;
 		}
 	}
+}
+
+int GameControllerClient::tryClick(Point* p, GUI::Mouse_Action mouse_action, int button_state){
+	if(trust == ZERO_TRUST && !practice && (mouse_action == GUI::ma_left_up || mouse_action == GUI::ma_middle_up))
+		return mf->askToReveal(p, mouse_action);
+
+	Score::scoreSheet score; // only the server's scores count
+	return mf->mouseEvent(0, p, mouse_action, button_state, &score);
 }
 
 void GameControllerClient::confirmCells(Network::mmpMSG_server_broadcast_cells* msg){
@@ -395,9 +403,8 @@ void GameControllerClient::catchUpWithServer(){
 	catchingUp = true;
 	Point mouse = *mf->previousCell;
 	for(unsigned int i=0;i<unanswered.size();i++){
-		Score::scoreSheet score;
 		Point p = unanswered[i].p;
-		mf->mouseEvent(0, &p, unanswered[i].mouse_action, 0, &score);
+		tryClick(&p, unanswered[i].mouse_action, 0);
 	}
 	*mf->previousCell = mouse;
 	catchingUp = false;
@@ -489,6 +496,7 @@ void GameControllerClient::variableChange(int variable, int value){
 			comboSizeChange(value);
 			// not break
 		case IDC_COMBO_GAME_TYPE:
+		case IDC_COMBO_TRUST:
 			SendDlgItemMessage(hWndChat, variable, CB_SETCURSEL, value, 0);
 		break;
 		
@@ -551,6 +559,7 @@ void GameControllerClient::leaveServer(){
 
 
 void GameControllerClient::startPracticeBoard(){
+	trust = FULL_TRUST; // nobody else is playing on it
 	GameController::beginNewGame(10, 10, 20, GetTickCount(), DEATHMATCH);
 	practice = true;
 	playing = false;
@@ -573,7 +582,7 @@ bool GameControllerClient::beginNewGame(int x, int y, int bombs, int seed, int g
 	if(net != NULL){
 		playing = gui->fitsScreen();
 		Network::mmpMSG_client_returns_minefield_hash msg;
-		msg.hash = mf->getHash();
+		msg.hash = mf->getHash(true);
 		msg.canPlay = playing;
 		net->sendMessage(Network::mmp_client_returns_minefield_hash, &msg);
 		if(!playing)

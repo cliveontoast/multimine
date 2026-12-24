@@ -82,6 +82,12 @@ public:
 	*/
 	void catchUpWithServer();
 
+	/** Does our own click on our own board, as far as we can.
+	*	In a zero trust game only the server can open cells.
+	*	@return a Minefield::mfReturnMessage
+	*/
+	int tryClick(Point* p, GUI::Mouse_Action mouse_action, int button_state);
+
 	void countFlags();	/**< sets the flag counter to the number of our flags on the board */
 
 	/**	i dont know why the fuck i need this, i should be able to have direct
@@ -120,7 +126,7 @@ public:
 	void ServerAcceptedClient(COLORREF colour, char* name, int playerNo);
 	void ServerAcceptedConnection(int _server_hash, int maxPlayers);
 	void ServerSendingDetails(char* _serverTitle, int port, int combo_size,
-					int combo_game_type, int height, int width, int mines, bool endGame,
+					int combo_game_type, int combo_trust, int height, int width, int mines, bool endGame,
 					int incorrectFlagPenalty, int flaggedCell, int previousPlayerFlagPenalty, int revealMine, char* cellMultiplier);
 	bool connectToServer(char* ip, int port);
 	void addPlayer(COLORREF colour, char* name, short playerNo);
