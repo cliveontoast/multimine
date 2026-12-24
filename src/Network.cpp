@@ -359,11 +359,7 @@ void Network::processPendingMessage(mmpMSG head, int player){
 						ss << msg->extra_information;
 						s.append(ss.str());
 						s.append(" players and is full. Please try again later");
-						char* e = new char[s.length()+1];
-						strcpy(e, s.c_str());
-						e[s.length()] = '\0';
-						MessageBox(gc->hWnd, e, "Server full", MB_OK | MB_ICONINFORMATION);
-						delete[] e;
+						gcc->refusedByServer("Server full", s.c_str());
 						break;
 					}
 					case dr_invalid_hash:
@@ -372,11 +368,7 @@ void Network::processPendingMessage(mmpMSG head, int player){
 						ss << msg->extra_information;
 						s.append(ss.str());
 						s.append(". The most likely cause is bad transmittion. If you are paranoid, perhaps someone is packet sniffing or something.");
-						char* e = new char[s.length()+1];
-						strcpy(e, s.c_str());
-						e[s.length()] = '\0';
-						MessageBox(gc->hWnd, e, "Server rejects hash", MB_OK | MB_ICONINFORMATION);
-						delete[] e;
+						gcc->refusedByServer("Server rejects hash", s.c_str());
 						break;
 					}
 					case dr_version_mismatch:
@@ -392,21 +384,15 @@ void Network::processPendingMessage(mmpMSG head, int player){
 							s.append(" Please get the newer version or find another server.");
 						else
 							s.append(" Please get the older version or find another server.");
-						char* e = new char[s.length()+1];
-						strcpy(e, s.c_str());
-						e[s.length()] = '\0';
-						MessageBox(gc->hWnd, e, "Server uses different version", MB_OK | MB_ICONINFORMATION);
-						delete[] e;
+						gcc->refusedByServer("Server uses different version", s.c_str());
 						break;
 					}
 					case dr_game_in_progress:
 					{
-						MessageBox(gc->hWnd, "Try again soon", "Server is currently playing a game.. give it a few minutes", MB_OK | MB_ICONINFORMATION);
+						gcc->refusedByServer("Server is currently playing a game.. give it a few minutes", "Try again soon");
 						break;
 					}
 				}
-
-				myConnections[0]->Detach(SD_BOTH);
 
 				break;
 			}
