@@ -1,12 +1,12 @@
 import { Board, randomSeed } from "../rules/board.ts";
-import { Action, Game, type ScoreSettings } from "../rules/game.ts";
+import { Action, Game, type Result, type ScoreSettings } from "../rules/game.ts";
 import { toChange, type Change } from "../rules/view.ts";
 import { realClock, type Clock } from "./clock.ts";
 import {
   Control, T, cleanName, readToServer,
   type Box, type Boxes, type Identity, type ToPlayer, type ToServer,
 } from "./messages.ts";
-import { MESSAGES, OLDEST_VERSION, PRESETS, START_DELAY, TRUSTS, Trust, VERSION } from "./texts.ts";
+import { MESSAGES, OLDEST_VERSION, PRESETS, START_DELAY, TRUSTS, Trust, VERSION, freeMine } from "./texts.ts";
 import type { Connection, Listener, Transport } from "./transport.ts";
 
 export interface HostHooks {
@@ -110,7 +110,7 @@ export class Host {
 
   stop(): void {
     if (!this.running) return;
-    if (this.settingsLocked) this.stopGame(); // the timer too, which crashed v27 (BUG-18)
+    if (this.settingsLocked) this.gameEnded(null); // the timer too, which crashed v27 (BUG-18)
     this.listener!.close();
     this.listener = null;
     for (const c of this.waiting) c.close();
@@ -167,7 +167,7 @@ export class Host {
   /** The "Start game" / "Stop game" button. */
   pressStart(): void {
     if (!this.running) return;
-    if (this.settingsLocked) this.stopGame();
+    if (this.settingsLocked) this.finishGame();
     else this.startGame();
   }
 
@@ -205,17 +205,21 @@ export class Host {
     this.hooks.changed();
   }
 
-  /** The host's button, during the game (no end penalties, END-4) or the wait before it (BUG-10). */
-  private stopGame(): void {
-    this.cancelStart?.();
-    this.cancelStart = null;
-    this.gameEnded();
+  /** After the last safe cell, or by the host's button (NEW-6). In the wait nothing is scored (BUG-10). */
+  private finishGame(): void {
+    const players = this.players.filter((n) => this.seats.get(n)!.playing);
+    this.gameEnded(this.gameOn ? this.game!.end(players) : null);
   }
 
-  private gameEnded(): void {
+  private gameEnded(result: Result | null): void {
+    this.cancelStart?.();
+    this.cancelStart = null;
     this.gameOn = false;
+    const { totals, winners } = result ?? { totals: [], winners: [] };
+    // Someone waiting for the next game doesn't have the board.
+    for (const [n, seat] of this.seats)
+      this.tell(n, { type: 15, wrongFlags: seat.playing && result ? result.wrongFlags.map((c) => c.index) : [], totals, winners });
     for (const s of this.seats.values()) s.playing = false;
-    this.tellAll({ type: 15 });
     this.scoresLocked = false; // whatever the mode (NET-9)
     this.hooks.changed();
   }
@@ -322,7 +326,8 @@ export class Host {
     // Someone waiting for the next game sees the scores, but not a board they don't have.
     for (const [player, seat] of this.seats)
       this.tell(player, { type: 12, answered: player === n ? m.id : 0, ...(seat.playing ? change : onlyTotals(change.totals)) });
-    if (this.game!.over) this.gameEnded();
+    if (outcome.freeMinesLeft !== undefined) this.tell(n, { type: 22, player: 0, text: freeMine(outcome.freeMinesLeft) });
+    if (this.game!.over) this.finishGame();
   }
 
   private lost(n: number): void {

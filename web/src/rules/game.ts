@@ -29,6 +29,9 @@ export const DEATH_MATCH: ScoreSettings = {
   multiplier: 1,
 };
 
+/** Mines that a player's first left clicks may open for nothing (NEW-7). */
+export const FREE_MINES = 5;
+
 /** What one click changed. */
 export interface Outcome {
   player: number;
@@ -37,30 +40,44 @@ export interface Outcome {
   cells: Cell[];
   /** New totals of the players whose score may have changed. */
   totals: [player: number, total: number][];
+  /** Set when the click opened a mine for nothing: how many more may. */
+  freeMinesLeft?: number;
+}
+
+/** How a game ended. */
+export interface Result {
+  /** Flags on safe cells (NEW-4). */
+  wrongFlags: Cell[];
+  totals: Outcome["totals"];
+  /** Everyone with the highest score (NEW-3). */
+  winners: number[];
 }
 
 /**
  * The real game. Only the host has one, and its answer is final. The rules are those of
- * spec-rules sections 5 to 8, with v27's scoring bugs fixed and Clive's own changes (NEW-1).
+ * spec-rules sections 5 to 8, with v27's scoring bugs fixed and Clive's own changes (NEW-1 to NEW-8).
  */
 export class Game {
   over = false;
   /** By player number. Everyone starts at 0, the last player too (BUG-2). */
   readonly totals: number[];
+  /** By player number. 0 once that player has opened a safe cell. */
+  readonly freeMines: number[];
   private readonly scores: ScoreSettings;
 
   constructor(readonly board: Board, readonly mode: number, scores: ScoreSettings, playerLimit: number) {
     this.scores = mode === Mode.DeathMatch ? DEATH_MATCH : scores;
     this.totals = new Array(playerLimit + 1).fill(0);
+    this.freeMines = new Array(playerLimit + 1).fill(FREE_MINES);
   }
 
-  /** Null when the click does nothing. */
+  /** Null when the click does nothing. When `over` becomes true, call `end`. */
   click(who: number, action: number, x: number, y: number): Outcome | null {
     const p = this.board.at(x, y);
     if (this.over || !p) return null;
     const outcome =
       action === Action.Open ? this.open(p, who) : action === Action.Chord ? this.chord(p, who) : action === Action.Flag ? this.flag(p, who) : null;
-    if (outcome && this.board.cleared) this.finish(outcome);
+    if (outcome && this.board.cleared) this.over = true;
     return outcome;
   }
 
@@ -82,6 +99,10 @@ export class Game {
     if (p.state === "open" || (p.state === "flagged" && p.owner === who)) return null;
     const opening = new Opening(this.board, this.mode, this.scores, who);
     opening.clicked(p);
+    if (p.mine && this.freeMines[who]! > 0) {
+      opening.points = 0; // it was only the penalty
+      return { ...this.opened(opening, who, true), freeMinesLeft: --this.freeMines[who]! };
+    }
     return this.opened(opening, who);
   }
 
@@ -94,7 +115,8 @@ export class Game {
     return opening.cells.length > 0 ? this.opened(opening, who) : null;
   }
 
-  private opened(opening: Opening, who: number): Outcome {
+  private opened(opening: Opening, who: number, free = false): Outcome {
+    if (!free) this.freeMines[who] = 0;
     this.totals[who]! += opening.points;
     // Always charged, on an empty cell too (BUG-1). Nobody pays for a player who left (BUG-13).
     const flaggers = opening.wrongFlags.filter((n) => n !== GONE);
@@ -103,16 +125,20 @@ export class Game {
     return { player: who, state: "open", cells: opening.cells, totals };
   }
 
-  /** The end penalties, added to the totals of the last click. */
-  private finish(outcome: Outcome): void {
+  /**
+   * Ends the game, after the last safe cell or by "Stop game" (NEW-6). The wrong flags are
+   * paid for, and the best of `players`, who are still there, win.
+   */
+  end(players: number[]): Result {
     this.over = true;
-    const totals = new Map(outcome.totals);
-    for (const c of this.board.cells)
-      if (c.state === "flagged" && !c.mine && c.owner !== GONE) {
-        this.totals[c.owner]! -= this.scores.endPenalty;
-        totals.set(c.owner, this.totals[c.owner]!);
-      }
-    outcome.totals = [...totals];
+    const wrongFlags = this.board.cells.filter((c) => c.state === "flagged" && !c.mine);
+    for (const c of wrongFlags) if (c.owner !== GONE) this.totals[c.owner]! -= this.scores.endPenalty;
+    const best = Math.max(...players.map((n) => this.totals[n]!));
+    return {
+      wrongFlags,
+      totals: players.map((n) => [n, this.totals[n]!]),
+      winners: players.filter((n) => this.totals[n] === best),
+    };
   }
 }
 
@@ -172,29 +198,30 @@ class Opening {
     c.state = "open";
     c.owner = this.who;
     this.cells.push(c);
-    // An empty area is paid as it is reached, before its edge can use up another area (BUG-24).
-    if (this.mode === Mode.ThreeBV && c.number === 0) this.payOnce(c);
+    if (this.mode === Mode.ThreeBV && c.number === 0) this.payArea(c);
   }
 
   private pay(c: Cell): void {
     if (c.mine) this.points -= this.scores.minePenalty;
     else if (this.mode === Mode.DeathMatch) this.points += c.number;
     else if (this.mode === Mode.Tournament) this.points = Math.trunc(this.points + c.number * this.scores.multiplier);
-    else this.payOnce(c);
+    else if (!this.board.around(c).some((d) => d.number === 0)) this.points += Math.trunc(this.scores.multiplier);
   }
 
-  /** 3BV: one payment for an area, or for a number, which uses up the areas it touches. */
-  private payOnce(c: Cell): void {
+  /**
+   * 3BV is the fewest left clicks that open every safe cell: one for each empty area, and one
+   * for each number that touches none. Opening the whole board pays exactly that (NEW-5).
+   */
+  private payArea(c: Cell): void {
     if (!c.payable) return;
     this.points += Math.trunc(this.scores.multiplier);
     c.payable = false;
-    const waiting = this.board.around(c).filter((d) => d.number === 0 && d.payable);
-    if (c.number === 0) waiting.push(c);
-    for (const d of waiting) d.payable = false;
+    const waiting = [c];
     while (waiting.length > 0)
-      for (const e of this.board.around(waiting.pop()!)) {
-        if (e.number === 0 && e.payable) waiting.push(e);
-        e.payable = false;
-      }
+      for (const d of this.board.around(waiting.pop()!))
+        if (d.number === 0 && d.payable) {
+          d.payable = false;
+          waiting.push(d);
+        }
   }
 }

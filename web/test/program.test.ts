@@ -70,7 +70,7 @@ describe("joining", () => {
     expect(await two.host.start()).toBe(false);
     expect(two.log).toEqual(["Could not start server|Failed to Start Server"]);
 
-    for (const [version, number, reason] of [[27, 0, 1], [28, 1, 2]] as const) {
+    for (const [version, number, reason] of [[29, 0, 1], [30, 1, 2]] as const) {
       const got: any[] = [];
       const c = await net.connect("localhost", 14988);
       c.start({
@@ -128,13 +128,15 @@ describe("a full game", () => {
     cat.mouse(wrong.x, wrong.y, 5, 0);
     await t.net.settle();
     expect(cat.game.flagCounter).toBe(2);
-    for (const p of t.players) expect(total(p, cat)).toBe(-20 + 5 + 5);
+    for (const p of t.players) expect(total(p, cat)).toBe(5 + 5); // the mine was free (NEW-7)
+    expect(cat.history).toContain("System: That mine cost you nothing. Free mines left until you open a safe cell: 4");
+    expect(bob.history).not.toContain("That mine");
     cat.leave();
     await t.net.settle();
     expect(cat.joined).toBe(false);
     expect(cat.game.flagCounter).toBe(0);
     expect(cat.seconds).toBe(0);
-    expect(t.people[2]!.log).toContain("end"); // shades
+    expect(t.people[2]!.log).toContain("end false");
     expect(cat.history).toContain("System: Left server");
     expect(board.at(wrong.x, wrong.y)!.owner).toBe(-1);
     expect(bob.others.has(3)).toBe(false);
@@ -158,12 +160,34 @@ describe("a full game", () => {
       await t.net.settle();
       expect(screen(ann)).toBe(screen(bob));
     }
+    // Her wrong flag keeps the game going (NEW-8), and "Stop game" takes the penalty (NEW-6).
+    expect(ann.game.over || bob.game.over).toBe(false);
+    annTotal = beforeEnd();
+    const late = makePlayer(t.net, t.clock, "Late");
+    await late.player.join("localhost");
+    await t.net.settle();
+    t.host.pressStart();
+    await t.net.settle();
     expect(ann.game.over && bob.game.over).toBe(true);
     expect(t.host.startLabel).toBe("Start game");
-    expect(beforeEnd()).toBeLessThan(annTotal); // paid the end penalty
+    expect(beforeEnd()).toBe(annTotal - 40);
+    for (const p of [ann, bob]) expect(p.game.cells.filter((c) => c.wrongFlag).map((c) => [c.x, c.y])).toEqual([[last.x, last.y]]); // NEW-4
+    // Everybody hears who won (NEW-3), also someone who waits for the next game.
+    const scores = [total(ann, ann)!, total(ann, bob)!];
+    const best = Math.max(...scores);
+    for (const p of [ann, bob, late.player]) {
+      const heard = p.history.split("\n").filter((l) => /wins with|shares first/.test(l));
+      expect(heard).toEqual(
+        ["Ann", "Bob"].filter((_, i) => scores[i] === best).map((n) => `System: ${n} ${scores[0] === scores[1] ? "shares first place" : "wins"} with ${best} points`),
+      );
+    }
+    expect(late.player.game.cells.some((c) => c.wrongFlag)).toBe(false);
+    expect(t.people[0]!.log.at(-1)).toBe(`end ${scores[0] === best}`);
+    expect(t.people[1]!.log.at(-1)).toBe(`end ${scores[1] === best}`);
+    late.player.leave();
+    await t.net.settle();
     expect(total(ann, ann)).toBe(total(bob, ann));
     expect(total(ann, bob)).toBe(total(bob, bob));
-    for (const p of t.people.slice(0, 2)) expect(p.log).toContain("end");
 
     // A second game on the same server, in 3BV, after a new player joins.
     const dan = makePlayer(t.net, t.clock, "Dan");
@@ -258,6 +282,8 @@ describe("odd moments", () => {
     t.host.pressStart();
     await t.net.settle();
     expect(t.people[1]!.log.at(-1)).toBe("cancelled");
+    expect(t.players[1]!.history).not.toContain("wins"); // nothing was played
+    expect(t.players[1]!.history).not.toContain("shares");
     expect(t.host.startLabel).toBe("Start game");
     expect(t.host.settingsLocked).toBe(false);
     t.clock.pass(9000);
