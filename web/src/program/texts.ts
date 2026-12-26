@@ -1,5 +1,6 @@
-/** One more than the last C++ version, because the messages are different. */
-export const VERSION = 31;
+/** Clive's choice, 26 December 2026. The C++ versions count separately. */
+export const VERSION = 97;
+/** The first version with today's messages. A page that is still open from then can join. */
 export const OLDEST_VERSION = 31;
 export const DEFAULT_PORT = 14988;
 export const START_DELAY = 5000;

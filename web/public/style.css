@@ -33,7 +33,7 @@ body {
   touch-action: none;
 }
 .title span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.title button { width: 16px; height: 14px; min-width: 0; padding: 0; line-height: 10px; margin-left: 2px; }
+.title button { color: #000; width: 16px; height: 14px; min-width: 0; padding: 0; line-height: 10px; margin-left: 2px; }
 .minimised .content { display: none; }
 canvas { display: block; }
 .menu { display: flex; height: 19px; user-select: none; }

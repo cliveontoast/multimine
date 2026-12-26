@@ -1,6 +1,7 @@
 import type { Player } from "../program/player.ts";
 import type { Files } from "../program/files.ts";
 import { cssColour } from "./draw.ts";
+import { VERSION } from "../program/texts.ts";
 import { Dialog, make } from "./windows.ts";
 
 /** Red-green-blue. The first is replaced by the current colour. */
@@ -125,13 +126,13 @@ export function about(): void {
   year.style.left = "25px"; // pixels, not dialog units
   year.style.top = "50px";
   d.text("Clivesoft (R) Multimine", [70, 10, 73, 8]);
-  d.text("Version 27", [70, 20, 45, 8]);
-  d.text("Copyright (C) 1981-2003 Clivesoft Corp.", [70, 30, 125, 8]);
+  d.text(`Version ${VERSION}`, [70, 20, 45, 8]);
+  d.text("Copyright (C) 2003-2026 Clivesoft Corp.", [70, 30, 125, 8]);
   d.text("by Clive Gout - Boy genius", [70, 40, 84, 8]);
   d.text("This product is licensed to:", [70, 60, 85, 8]);
   d.text("No one", [70, 70, 24, 8]);
   d.text("Mental recollection to porthole: Obscene amount of Terabytes", [70, 100, 195, 8]);
-  d.text("(Build 0000: Service Pack -0)", [115, 20, 110, 8]);
+  d.text(`(Build 0000: Service Pack -0 ${process.env.COMMIT})`, [115, 20, 150, 8]); // build.ts fills it in
   d.button("OK", [218, 119, 50, 14], close).focus();
 }
 
