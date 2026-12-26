@@ -39,11 +39,59 @@ For WebRTC, write a new `Transport` (`src/program/transport.ts`) and pass it to 
 `bun build-online.ts` makes `dist-online/`: the page and a small go-between server that needs only Node.js 20 or later. Every player's browser talks to it over ordinary web requests. The host's browser still runs the game. The server only passes messages on, and forgets everything when it stops.
 
 - **Password:** the server needs `MULTIMINE_PASSWORD`, at least 12 letters, and will not start without it. Capitals and spaces don't matter. Never put it in the repo.
-- **Azure:** put `dist-online/` in a zip, upload it to Azure Cloud Shell, unzip it and run `bash setup-azure.sh`. It uses only the Free F1 plan, which stops at its daily limit (60 minutes of processing, 165 MB sent) and doesn't charge. Running it again updates the game and keeps the address and password. `bash setup-azure.sh multimine-xxxxxx` names the site to overwrite, and stops if it isn't there. `bash remove-azure.sh` takes it all off Azure again, after showing what it will delete and asking.
+- **Azure:** see [Put it on Azure](#put-it-on-azure).
 - **At home:** set `MULTIMINE_PASSWORD` and `PORT`, then run `bun dist-online/server.mjs`. This is plain http, so the password can be read on the way.
 - **Same port, one host.** Two hosts at once need different ports in the server window. A joiner then types `address:port`.
 
 A six-player game used about 2 KB of the daily allowance per click on a test PC, before Azure adds its own headers.
+
+## Put it on Azure
+
+You need an Azure subscription. The site uses only the Free F1 plan, which stops at its daily limit (60 minutes of processing, 165 MB sent) and doesn't charge.
+
+### 1. Build the zip
+
+Commit your changes first, because the About page shows the commit. A `+` after it means that something in `web/` wasn't committed. Then, in Command Prompt, from the repo's folder:
+
+```bat
+cd web
+bun build-online.ts
+C:\Windows\System32\tar.exe -a -c -f multimine-online.zip -C dist-online .
+```
+
+Use that `tar.exe` by its full name, because the one that comes with Git doesn't make zips. On Linux or a Mac, the last line is `(cd dist-online && zip -qr ../multimine-online.zip .)`, after deleting any older zip.
+
+### 2. Upload it
+
+1. Open [Azure Cloud Shell](https://portal.azure.com/#cloudshell/) and sign in.
+2. If it asks, choose **Bash**, then **No storage account required** and your subscription. If it's already open in PowerShell, switch to Bash.
+3. Choose **Manage files**, **Upload**, and pick `multimine-online.zip`. You can also drag the file into the window.
+
+### 3. Put it online
+
+The first time, run this in Cloud Shell:
+
+```sh
+unzip -o multimine-online.zip -d multimine && bash multimine/setup-azure.sh
+```
+
+It makes the site, then shows its address and password. Keep the password out of the repo.
+
+To update the site, build and upload a new zip, then run the same command. The address and password stay the same. To say which site to overwrite, add its name. The script stops if that site isn't there:
+
+```sh
+unzip -o multimine-online.zip -d multimine && bash multimine/setup-azure.sh multimine-xxxxxx
+```
+
+To check an update, reload the page and choose Help, About Multi-mine. It shows the commit that the zip was built from.
+
+### Take it off again
+
+Upload the zip again if Cloud Shell no longer has it, because a session without storage forgets its files. Then run this. It shows what it will delete and asks first:
+
+```sh
+unzip -o multimine-online.zip -d multimine && bash multimine/remove-azure.sh
+```
 
 ## On a phone
 
