@@ -32,9 +32,12 @@ export const toChange = (o: Outcome): Change => ({
   totals: o.totals,
 });
 
-/** Full trust only: this player's own copy of the board, to show their clicks at once. */
+/** This player's own copy of the board, to show their clicks at once. */
 interface Guess {
+  /** In zero trust its board has no mines, and only learns what the host opens. */
   game: Game;
+  /** Zero trust: only flags can be shown before the host answers (CLICK-12). */
+  onlyFlags: boolean;
   /** What the host has said about each cell. */
   truth: { state: Cell["state"]; owner: number }[];
   /** Own clicks that the host has not answered yet, and the cells they changed here. */
@@ -45,10 +48,10 @@ interface Guess {
  * What one player sees: what the host said, plus the cells this player is holding down, so
  * no two screens can disagree for long (BUG-3, 4, 14 and 25).
  *
- * Zero trust: that is all, and a click shows when the host answers. Full trust: the player
- * also has the board, so their unanswered clicks are shown on top. Each answer from the host
- * takes those clicks back, applies the answer, and plays what is still unanswered again. So a
- * wrong guess corrects itself, and the host always wins.
+ * The player's unanswered clicks are shown on top: all of them in full trust, where the player
+ * also has the board, and only flags in zero trust. Each answer from the host takes those clicks
+ * back, applies the answer, and plays what is still unanswered again. So a wrong guess corrects
+ * itself, and the host always wins.
  */
 export class View {
   cells: SeenCell[] = [];
@@ -97,9 +100,11 @@ export class View {
   newGame(width: number, height: number, mines: number, board: Board | null): void {
     this.mines = mines;
     this.practice = null;
-    this.guess = board && {
-      game: new Game(board, Mode.DeathMatch, DEATH_MATCH, this.playerLimit), // only its cells are used
-      truth: board.cells.map(() => ({ state: "closed", owner: 0 })),
+    const known = board ?? Board.make(width, height, 0, 0)!;
+    this.guess = {
+      game: new Game(known, Mode.DeathMatch, DEATH_MATCH, this.playerLimit), // only its cells are used
+      onlyFlags: board === null,
+      truth: known.cells.map(() => ({ state: "closed", owner: 0 })),
       waiting: [],
     };
     this.clear(width, height);
@@ -160,7 +165,7 @@ export class View {
       return 0;
     }
     const id = ++this.lastId;
-    if (this.guess) {
+    if (this.guess && (action === Action.Flag || !this.guess.onlyFlags)) {
       const cells = this.guess.game.click(this.me, action, x, y)?.cells ?? [];
       this.guess.waiting.push({ id, x, y, action, cells });
       this.showGuess(cells);
@@ -189,9 +194,13 @@ export class View {
     const { game, truth } = guess;
     const { cells } = game.board;
     const touched = new Set(this.takeBack(guess));
-    for (const index of change.cells) {
+    for (const [i, index] of change.cells.entries()) {
       const c = cells[index];
       if (!c) continue;
+      if (change.state === "open") {
+        c.mine = change.numbers[i] === MINE;
+        c.number = change.numbers[i] ?? 0;
+      }
       c.state = truth[index]!.state = change.state;
       c.owner = truth[index]!.owner = change.state === "closed" ? 0 : change.player;
       touched.add(c);

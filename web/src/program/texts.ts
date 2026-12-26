@@ -14,7 +14,7 @@ export const MODES = ["Death match", "Tournament", "3BV"];
 /** Who knows where the mines are. New: v27 was always full trust. */
 export const Trust = { Zero: 0, Full: 1 } as const;
 export const TRUSTS = [
-  { name: "Zero trust", text: "Only the host knows where the mines are. Your clicks show when the host answers." },
+  { name: "Zero trust", text: "Only the host knows where the mines are. Cells you open show when the host answers." },
   { name: "Full trust", text: "Every player's game knows where the mines are. Your clicks show at once." },
 ];
 
