@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundle } from "../build.ts";
-import { VERSION } from "../src/program/texts.ts";
 
 /**
  * The real page in a real browser, without a window: the menus, dialogs and mouse that the other
@@ -143,7 +142,7 @@ inBrowser("the menus and their dialogs, Luigi, and the player's settings (UI-8, 
   expect(await p.js(`return [canvas().width, canvas().height]`)).toEqual([255, 240]); // the 10x10 practice board
   await p.js(`press("About Multi-mine")`);
   const about = await p.js(`return $("About Multimine").textContent`);
-  expect(about).toContain(`Version ${VERSION}`);
+  expect(about).toContain("Version 29");
   expect(about).toMatch(/\(Build 0000: Service Pack -0 ([0-9a-f]{7}\+?|unknown)\)/);
   expect(about).toContain("Copyright (C) 2003-2026 Clivesoft Corp.");
   expect(await p.js(`return getComputedStyle($("Multimine").querySelector('[title="Minimise"]')).color`)).toBe("rgb(0, 0, 0)");

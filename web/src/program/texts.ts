@@ -1,7 +1,7 @@
-/** Clive's choice, 26 December 2026. The C++ versions count separately. */
-export const VERSION = 97;
-/** The first version with today's messages. A page that is still open from then can join. */
-export const OLDEST_VERSION = 31;
+/** The version people see, the same as the C++ version's. */
+export const VERSION = 29;
+/** The number that joining checks. Add one when the messages change. Pages already went out with 30 and 31. */
+export const JOIN_VERSION = 31;
 export const DEFAULT_PORT = 14988;
 export const START_DELAY = 5000;
 
@@ -56,7 +56,7 @@ export function refusal(reason: number, extra: number): Message {
     case 1:
       return [
         "Server uses different version",
-        `The server is multimine version ${extra}. You are using version ${VERSION} Please get the ${extra > VERSION ? "newer" : "older"} version or find another server.`,
+        `The server is multimine version ${extra}. You are using version ${JOIN_VERSION} Please get the ${extra > JOIN_VERSION ? "newer" : "older"} version or find another server.`,
       ];
     case 2:
       return [
