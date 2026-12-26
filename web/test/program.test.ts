@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { Files } from "../src/program/files.ts";
 import { MemoryNetwork } from "../src/program/memory-transport.ts";
 import { Player } from "../src/program/player.ts";
+import { Action, type Game } from "../src/rules/game.ts";
+import { View } from "../src/rules/view.ts";
 import { FakeClock, makeHost, makePlayer, memoryStore, table } from "./helpers.ts";
 
 /** What each player's screen shows of the board, with owners as real player numbers. */
@@ -304,7 +306,7 @@ describe("odd moments", () => {
     expect(await t.host.start()).toBe(true);
   });
 
-  test("the practice board works, with flags, before joining and after leaving (BUG-8, BUG-15)", async () => {
+  test("the practice board works, with flags, before joining and after leaving (NEW-12, BUG-15)", async () => {
     const t = await table(["Ann", "Bob"]);
     const bob = t.players[1]!;
     const practise = () => {
@@ -323,6 +325,20 @@ describe("odd moments", () => {
     practise();
     await t.net.settle();
     expect(t.host.players).toEqual([1]);
+  });
+
+  test("on the practice board an open-around click uses the flags (NEW-12)", () => {
+    const view = View.practice(10, 10, 20, () => 7);
+    const { board } = (view as any).practice as Game;
+    const number = board.cells.find((c) => !c.mine && c.number > 0 && board.around(c).some((n) => !n.mine))!;
+    const around = board.around(number).filter((c) => c !== number).map(({ x, y, mine }) => ({ x, y, mine }));
+    view.mouse(number.x, number.y, Action.Open, 0);
+    view.mouse(number.x, number.y, Action.Chord, 0);
+    expect(around.every((c) => view.at(c.x, c.y)!.state !== "open")).toBe(true); // no flags yet
+    for (const c of around) if (c.mine) view.mouse(c.x, c.y, Action.Flag, 0);
+    expect(view.flagCounter).toBe(around.filter((c) => c.mine).length);
+    view.mouse(number.x, number.y, Action.Chord, 0);
+    for (const c of around) expect(view.at(c.x, c.y)!.state).toBe(c.mine ? "flagged" : "open");
   });
 
   test("the flag counter follows the host (BUG-25), and a held cell shows a flag (BUG-14)", async () => {

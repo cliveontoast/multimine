@@ -28,7 +28,6 @@ A random game that fails says how to play it again. `bun test random-games -t pa
 ## Rules that work differently here
 
 - BOARD-7, START-2 and the dropping of players in START-4: there are no checksums, because the host sends every change.
-- UI-1: the practice board takes flags.
 - UI-6: a board too big for the screen scrolls.
 - UI-9: Luigi's buttons only close the box.
 - NET-16: online, the server notices a player who has gone silent.

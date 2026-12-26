@@ -167,6 +167,46 @@ inBrowser("the menus and their dialogs, Luigi, and the player's settings (UI-8, 
   expect(p.errors).toEqual([]);
 }, 30_000);
 
+inBrowser("a right click flags on the practice board, with a mouse and on a phone (NEW-12)", async () => {
+  const p = await open("5");
+  const counter = `sum(107, 17, 41, 25)`;
+  const picture = `sum(12 + 16 * 2, canvas().height - 8 - 16 * 7, 16, 16)`; // cell 2, 3
+  const look = () => p.js(`return [${counter}, ${picture}]`) as Promise<[number, number]>;
+  await p.front();
+  const before = await look();
+  const flagged = `${counter} !== ${before[0]} && ${picture} !== ${before[1]}`;
+  const clear = `${counter} === ${before[0]} && ${picture} === ${before[1]}`;
+  const [x, y] = await p.cell(2, 3, 10);
+  const right = async () => {
+    await p.mouse("Pressed", x, y, "right", 2);
+    await p.mouse("Released", x, y, "right");
+  };
+  await right();
+  await p.until(flagged);
+  const withFlag = await look();
+  await right();
+  await p.until(clear);
+
+  await p.send("Emulation.setDeviceMetricsOverride", { width: 412, height: 780, deviceScaleFactor: 1, mobile: true });
+  await p.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  const tap = async (x: number, y: number) => {
+    await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  const middle = (what: string) => p.js(`const r = ${what}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]`) as Promise<[number, number]>;
+  await tap(200, 700); // the first touch turns the buttons on
+  const button = `[...document.querySelectorAll(".bar button")].find((b) => b.textContent.startsWith("Right click"))`;
+  await p.until(button);
+  await tap(...(await middle(button)));
+  const onCell = () => p.js(`const r = canvas().getBoundingClientRect(), s = r.width / canvas().width; return [r.left + 52 * s, r.top + (canvas().height - 112) * s]`) as Promise<[number, number]>;
+  await tap(...(await onCell()));
+  await p.until(flagged);
+  expect(await look()).toEqual(withFlag);
+  await tap(...(await onCell()));
+  await p.until(clear);
+  expect(p.errors).toEqual([]);
+}, 30_000);
+
 inBrowser("two windows play a game with the mouse: settings, get ready, clicks, the smiley and the end", async () => {
   const host = await open("8");
   const joiner = await open("9");
