@@ -176,8 +176,14 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 **The winner (NEW-3).** Asked for by Clive on 24 December 2026.
 
 - The chat says "System: Alice wins with 45 points". On a tie, each of them "shares first place with 45 points".
-- Only the winners' smileys wear sunglasses. The others smile.
+- Everyone who played gets sunglasses, not only the winners (NEW-10).
 - Only players who started the game and are still there count. A negative score can win.
+
+**Sunglasses (NEW-10).** Asked for by Clive on 26 December 2026.
+
+- Every player's smiley puts its sunglasses on when a game ends, also after "Stop game". It takes them off when the next game begins.
+- A game that is stopped during the 5 second countdown never began, so the smiley keeps smiling.
+- A player who sat the game out gets none.
 
 ## 6. Hosting, joining and leaving
 
@@ -275,4 +281,4 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 
 ## 12. New ideas
 
-None are waiting. NEW-1 to NEW-8 are in the game, and are described with the rules above.
+None are waiting. NEW-1 to NEW-8 and NEW-10 are in the game, and are described with the rules above.
