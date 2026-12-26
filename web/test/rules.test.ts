@@ -73,10 +73,11 @@ test("random games match v27 until a spread reaches another player's flag, excep
       expect(board.cells.map((c) => `${c.state} ${c.owner}`)).toEqual(cells.map((c) => `${c.state} ${c.owner}`));
       // v27 also ended when the last safe cells had wrong flags (NEW-8).
       const wrong = board.cells.some((c) => c.state === "flagged" && !c.mine);
-      expect(game.over).toBe(old.over && !wrong);
+      // Now that only happens when the mines are claimed as well (BUG-32).
+      expect(game.over).toBe(old.over && (!wrong || !board.cells.some((c) => c.state === "closed")));
       if (old.over) {
+        if (wrong && !game.over) early++;
         game.end(players);
-        if (wrong) early++;
       }
       if (mode !== Mode.ThreeBV) for (const n of players) expect(game.totals[n]).toBe(old.totals[n]! + missing[n]!);
     }
@@ -195,6 +196,47 @@ describe("version 29's rules", () => {
     game.click(2, Action.Open, 1, 8);
     expect(game.over).toBe(true);
     expect(game.end([1, 2]).wrongFlags).toEqual([]);
+  });
+
+  describe("the game ends when every cell is open or flagged, although a flag is wrong (BUG-32)", () => {
+    for (const mode of [Mode.DeathMatch, Mode.Tournament, Mode.ThreeBV])
+      test(`mode ${mode}: with the wrong flag's penalty`, () => {
+        const game = new Game(draw("*.", ".."), mode, SCORES, 3); // no empty cell, which would open the flag
+        game.click(1, Action.Flag, 1, 1);
+        for (const [x, y] of [[1, 0], [0, 1]] as const) game.click(2, Action.Open, x, y);
+        expect(game.board.cells.filter((c) => c.state === "closed").map((c) => c.mine)).toEqual([true]);
+        expect(game.over).toBe(false); // a closed cell without a flag, even a mine, keeps it going
+        const before = game.totals[1]!;
+        game.click(3, Action.Flag, 0, 0);
+        expect(game.over).toBe(true);
+        const { wrongFlags } = game.end([1, 2, 3]);
+        expect(wrongFlags.map((c) => [c.x, c.y])).toEqual([[1, 1]]);
+        expect(game.totals[1]).toBe(before - (mode === Mode.DeathMatch ? 40 : SCORES.endPenalty));
+      });
+
+    test("an open mine is claimed too, and so are the cells of someone who left", () => {
+      const game = new Game(draw("*..", "*.."), Mode.DeathMatch, SCORES, 2);
+      game.click(1, Action.Open, 0, 0);
+      game.click(1, Action.Flag, 0, 1);
+      game.click(1, Action.Flag, 2, 0);
+      game.playerLeft(1);
+      game.click(2, Action.Open, 1, 0);
+      game.click(2, Action.Open, 1, 1);
+      expect(game.over).toBe(false);
+      game.click(2, Action.Flag, 2, 1); // both are wrong
+      expect(game.over).toBe(true);
+      expect(game.end([2]).totals).toEqual([[2, 2 + 2 + 5 - 40]]);
+    });
+
+    test("not when every flag is right: then every safe cell is open, and that already ended it", () => {
+      const game = new Game(draw("*.."), Mode.DeathMatch, SCORES, 1);
+      game.click(1, Action.Flag, 0, 0);
+      game.click(1, Action.Open, 1, 0);
+      expect(game.over).toBe(false);
+      game.click(1, Action.Open, 2, 0);
+      expect(game.over).toBe(true);
+      expect(game.end([1]).wrongFlags).toEqual([]);
+    });
   });
 
   test("the end: wrong flags, penalties and winners, ties too (NEW-3, NEW-4, NEW-6)", () => {

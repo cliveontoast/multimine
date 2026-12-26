@@ -9,7 +9,7 @@ const ACTIONS = { 2: "open", 4: "chord", 5: "flag" } as const;
 
 /** What happened in the games, so that a test can tell that it really tried everything. */
 export const counts = () => ({
-  games: 0, finished: 0, stopped: 0, clicks: 0, chords: 0, minesOpened: 0, freeMines: 0, flagsHit: 0, spreadHits: 0, wrongAtEnd: 0,
+  games: 0, finished: 0, stopped: 0, clicks: 0, chords: 0, minesOpened: 0, freeMines: 0, flagsHit: 0, spreadHits: 0, wrongAtEnd: 0, claimed: 0,
   ties: 0, left: 0, late: 0, presets: 0, negative: 0, mode: [0, 0, 0], trust: [0, 0],
 });
 
@@ -183,7 +183,10 @@ export async function playGames(first: number, howMany: number) {
         same(`${who}: free mines in the chat (NEW-7)`, free, Array.from({ length: referee.freed.get(view.me)! }, (_, i) => `System: ${freeMine(4 - i)}`));
         seen.freeMines += free.length;
       }
-      if (!stopped) same(`${where}: nothing left`, referee.left, 0);
+      if (!stopped && referee.left > 0) {
+        same(`${where}: every cell is claimed (BUG-32)`, referee.state.includes("closed"), false);
+        seen.claimed++;
+      }
       seen.games++;
       seen[stopped ? "stopped" : "finished"]++;
       seen.mode[mode]!++;

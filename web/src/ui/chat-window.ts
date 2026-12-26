@@ -9,7 +9,7 @@ const SCORE_BOXES: Box[] = ["minePenalty", "wrongFlagPenalty", "multiplier", "fl
 
 /** The server and chat window. `host` is null in a joiner's window. */
 export class ChatWindow {
-  private d: Dialog;
+  readonly d: Dialog;
   private boxes = {} as Record<Box, HTMLInputElement>;
   private startServer: HTMLButtonElement;
   private startGame: HTMLButtonElement;

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -77,8 +77,15 @@ afterAll(async () => {
   } catch {} // the browser may still hold a file; it is in the temporary folder
 }, 20_000);
 
+/** Edge doesn't draw a tab behind another one, and then holds back its touches and mouse buttons. */
+const tabs: string[] = [];
+afterEach(async () => {
+  for (const id of tabs.splice(0)) await fetch(`http://${address}/json/close/${id}`);
+});
+
 async function open(folder: string) {
   const target: any = await (await fetch(`http://${address}/json/new?about:blank`, { method: "PUT" })).json();
+  tabs.push(target.id);
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
   const answers = new Map<number, (m: any) => void>();
@@ -118,7 +125,14 @@ async function open(folder: string) {
   /** The middle of a cell on the page. The field is 3 in from its corner, which is 9 from the left. */
   const cell = (x: number, y: number, rows: number) =>
     js(`const r = canvas().getBoundingClientRect(); return [r.left + 20 + 16 * ${x}, r.top + canvas().height - 11 - 16 * ${rows - y} + 5]`) as Promise<[number, number]>;
-  const front = () => send("Page.bringToFront");
+  const front = async () => {
+    for (let i = 0; i < 20; i++) {
+      await send("Page.bringToFront");
+      await Bun.sleep(100);
+      if (await js(`return document.visibilityState === "visible"`)) return;
+    }
+    throw new Error("The tab won't come to the front");
+  };
   return { send, js, until, mouse, cell, front, errors, load };
 }
 
@@ -244,3 +258,62 @@ inBrowser("the numbers' words fit under them (NEW-11)", async () => {
     return ["flagged", "timer", "remaining"].map((w) => g.measureText(w).width)`);
   for (const w of widths) expect(w).toBeLessThanOrEqual(51);
 }, 20_000);
+
+inBrowser("the server window stays clear of the board, on a computer and on a phone", async () => {
+  const p = await open("6");
+  const size = (width: number, height: number, mobile = false) => p.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
+  const windows = async () => {
+    const [board, server] = (await p.js(`
+      return ["Multimine", "Connected to -= A nameless server =-"].map((n) => { const r = $(n).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); })`)) as number[][];
+    return { board: board!, server: server! };
+  };
+  await size(1366, 650);
+  await p.js(`press("Create Server..."); press("Start Server")`);
+  await p.until(`document.body.textContent.includes("This client successfully connected")`);
+  await p.js(`press("OK")`);
+  await p.until(`$("Connected to -= A nameless server =-")`);
+  await p.js(`choose("Preset Size", "Expert"); press("Start game")`);
+  await p.until(`canvas().width > 480`);
+  await p.until(`$("Multimine").getBoundingClientRect().right <= $("Connected to -= A nameless server =-").getBoundingClientRect().left`);
+  expect((await windows()).server[2]).toBeLessThanOrEqual(1366);
+
+  // Too narrow for both: below, and the page scrolls.
+  await size(1000, 620);
+  await p.until(`$("Multimine").getBoundingClientRect().bottom <= $("Connected to -= A nameless server =-").getBoundingClientRect().top`);
+  expect(await p.js(`return document.documentElement.scrollHeight`)).toBeGreaterThanOrEqual((await windows()).server[3]! - 1);
+
+  // Dragged by its title: it stays there when the screen changes.
+  await p.front();
+  const [x, y] = [(await windows()).server[0]! + 200, (await windows()).server[1]! + 12];
+  await p.mouse("Pressed", x, y, "left", 1);
+  await p.mouse("Moved", x + 60, y + 30, "left", 1);
+  await p.mouse("Released", x + 60, y + 30);
+  const dragged = (await windows()).server;
+  expect(dragged.slice(0, 2)).toEqual([x - 140, y + 18]);
+  await size(1366, 650);
+  await Bun.sleep(200);
+  expect((await windows()).server).toEqual(dragged);
+  await p.until(`document.body.textContent.includes("Game On!")`);
+
+  // A phone shows one of them, and a button shows the other.
+  await size(412, 780, true);
+  await p.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  const tap = async (x: number, y: number) => {
+    await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  await p.front();
+  await tap(200, 400);
+  const swap = `[...document.querySelectorAll(".bar > button")][0]`;
+  await p.until(`${swap}?.textContent === "Showserver"`);
+  const at = (await p.js(`const r = ${swap}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]`)) as [number, number];
+  await tap(...at);
+  await p.until(`${swap}.textContent === "Showgame"`);
+  const { server } = await windows();
+  expect(server[0]).toBeGreaterThanOrEqual(0);
+  expect(server[2]).toBeLessThanOrEqual(412);
+  await tap(...at);
+  await p.until(`${swap}.textContent === "Showserver"`);
+  expect((await windows()).board[0]).toBeGreaterThanOrEqual(0);
+  expect(p.errors).toEqual([]);
+}, 40_000);
