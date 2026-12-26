@@ -182,7 +182,8 @@ BOOL CALLBACK ClientProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 				char server[CHAT_MAX];
 			
 				while(fgets(server, CHAT_MAX, file) != NULL){
-					for(int i=0;i<CHAT_MAX;i++){
+					int i;
+					for(i=0;i<CHAT_MAX;i++){
 						if(server[i] == '\n' || server[i] == '\0')
 							break;
 					}
