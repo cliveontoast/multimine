@@ -1,0 +1,34 @@
+# Builds the Windows version and its tests with Visual Studio, and runs the tests,
+# on GitHub's own Windows computers. It runs for each pull request and each change to main.
+name: Windows tests
+
+on:
+  pull_request:
+    paths: [src/**, tests/**, .github/workflows/tests.yml]
+  push:
+    branches: [main]
+    paths: [src/**, tests/**, .github/workflows/tests.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Visual Studio ${{ matrix.vs }}
+    runs-on: ${{ matrix.computer }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - vs: 2022
+            computer: windows-2022
+          - vs: 2026
+            computer: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build the game and the tests
+        run: msbuild src/multimine-vs${{ matrix.vs }}.sln -m -p:Configuration=Release -p:Platform=x86
+      - name: Run the tests
+        run: tests\build\Release\multimine-tests.exe
