@@ -35,7 +35,7 @@ GameController(_hWnd){
 	playerNum = 0;
 
 	FILE* file;
-	char name[NAME_MAX];
+	char name[NAME_MAX+1]; // one more, for the end of the line in the file
 	char colHex[9];
 	memset(name, 0, sizeof(name));
 	COLORREF colour;
@@ -45,7 +45,7 @@ GameController(_hWnd){
 		colourRandomizer(&colour);
 	}
 	else {
-		if(fgets(name, NAME_MAX, file) == NULL){
+		if(fgets(name, sizeof(name), file) == NULL){
 			nameRandomizer(name);
 			colourRandomizer(&colour);
 		}
