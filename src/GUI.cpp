@@ -9,6 +9,7 @@ GUI::GUI(HWND _hWnd, GameControllerClient* _gcc, BOOL _bMenu, DWORD _dwStyle, DW
 	adjusted = false;
 	tgui = 0;
 	bgui = 0;
+	lgui = 0;
 
 	bMenu = _bMenu;
 	dwStyle = _dwStyle;
@@ -27,6 +28,7 @@ GUI::GUI(HWND _hWnd, GameControllerClient* _gcc, BOOL _bMenu, DWORD _dwStyle, DW
 
 	pSmilie = new Point();
 	pBombCounter = new Point();
+	pCellsLeft = new Point();
 	pTimer = new Point();
 	
 
@@ -84,6 +86,7 @@ GUI::~GUI(){
 
 	delete pSmilie;
 	delete pBombCounter;
+	delete pCellsLeft;
 	delete pTimer;
 	delete pTopbar;
 
@@ -93,6 +96,7 @@ GUI::~GUI(){
 	delete mfgui;
 	delete tgui;
 	delete bgui;
+	delete lgui;
 	delete tb;
 
 	//delete solidBrush;
@@ -134,6 +138,7 @@ int GUI::paint(){
 		pen->SetWidth(1);
 		tgui->drawDigitalDisplayGUI();
 		bgui->drawDigitalDisplayGUI();
+		lgui->drawDigitalDisplayGUI();
 
 		for(int i=0;i<(gcc->getmaxplayers()+1);i++){
 			if(gcc->getplayer(i)->ddgui != NULL){
@@ -274,8 +279,15 @@ bool GUI::addBombCounter(DigitalDisplay* t){
 	return true;
 }
 
+bool GUI::addCellsLeft(DigitalDisplay* t){
+	if(lgui)
+		delete lgui;
+	lgui = new DigitalDisplayGUI(this, pCellsLeft, cDark, cLight, thinShadow, cPlayer, d, t);
+	return true;
+}
+
 bool GUI::addTopbar(){
-	tb = new Topbar(this, tgui, bgui, sgui, pTopbar, cDark, cLight, 2);
+	tb = new Topbar(this, tgui, bgui, lgui, sgui, pTopbar, cDark, cLight, 2);
 	return true;
 }
 

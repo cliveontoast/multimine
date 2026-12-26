@@ -162,6 +162,16 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 
 **Wrong flags don't end the game (NEW-8).** Clive reported on 24 December 2026 that a game ended while a closed cell was left that someone could have clicked. In version 27 a flagged cell counted as done, even when the flag was wrong.
 
+**Cells left (NEW-9).** Asked for by Clive on 26 December 2026, because near the end it was hard to see what was left to do.
+
+- Three digits at the right end of the top row, after the timer, show how many safe cells are not open yet. The game ends when they reach 0 (END-1).
+- The count is width x height - mines - open safe cells. Mines never count, opened or not.
+- A safe cell under a flag still counts, right up to the moment it is opened. So a count that stays above 0 when every other cell is open means that a flag is wrong.
+- Everyone sees the same count, apart from clicks that the server has not answered yet.
+- With more than 999 cells left it shows 999.
+- It works on the practice board too, but reaching 0 there ends nothing (UI-1).
+- After "Stop game" it keeps the count that was left.
+
 **Wrong flags at the end (NEW-4).** Asked for by Clive on 24 December 2026.
 
 - It covers every wrong flag, whoever placed it. The picture is `cell_wrong_bomb.bmp` in the flag owner's colour, or grey if the owner left.
@@ -217,14 +227,14 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | UI-1 | On starting the program you get a 10x10 board with 20 mines. You can open cells, but there is no score, timer, flags or end. It comes back when you leave a server. | GameControllerClient.cpp:23 | Run (score, flag), Read (rest) |
 | UI-2 | The counter goes **up** with your own flags. It does not show mines left. | GameControllerClient.cpp:315-323 | Run |
 | UI-3 | The timer counts up in seconds from the start of play. Each computer runs its own. | GameController.cpp:158, 224 | Read |
-| UI-4 | Scores show 4 digits, the timer and counter 3. Higher digits are cut off. A minus sign takes the first place. | DigitalDisplayGUI.cpp:20, Topbar.cpp:26, GameController.cpp:24 | Read |
+| UI-4 | Scores show 4 digits. The timer, the flag counter and the cells left (NEW-9) show 3. Higher digits are cut off. A minus sign takes the first place. | DigitalDisplayGUI.cpp:20, Topbar.cpp:26, GameController.cpp:24 | Read |
 | UI-5 | Every player has a colour. The green background of the cell pictures is a marker and must never be seen: an open cell shows the opener's colour there, as a light tint one sixth of the way from the window's grey. The red of the flag picture is a marker too, and is replaced by the flag owner's full colour. | MinefieldGUI.cpp:56, 138 | Read |
 | UI-6 | Cells are 16x16 pixels. If the board does not fit the screen, the player gets a message and sits that game out. They stay on the server. | GUI.cpp, fitsScreen; GameControllerClient.cpp, beginNewGame | Run (v29) |
 | UI-7 | The smiley only reacts to the mouse. It never restarts a game. The "dead" face is never used. | Smilie.cpp:15 | Read |
 | UI-8 | Name and colour are kept in `Player.nfo`, recent places in `Servers.nfo`. A new player is called "Player" plus the tick count, with a random colour. | GameControllerClient.cpp:32-86, GameController.cpp:241-254 | Read |
 | UI-9 | Typing l, u, i, g, i in the main window opens the Luigi vote. Yes and No each open a web page. | multimine.cpp:990, 332 | Read |
 | UI-10 † | Other keys typed in between do not spoil the Luigi sequence. After it has opened once, pressing i opens it again. | multimine.cpp:993-1003 | Read |
-| UI-11 † | Top row, left to right: your score, smiley, flag counter, timer. Other players' scores are on rows below, in their own colours. | Topbar.cpp:134 | Read |
+| UI-11 † | Top row, left to right: your score, smiley, flag counter, timer, cells left (NEW-9). Other players' scores are on rows below, in their own colours. The top row needs 15 columns, so with a narrower board the window is wider than the board. | Topbar.cpp, setDisplayCoordinates | Run (v29) |
 | UI-12 † | The colour box has 48 entries. The first is your current colour, which replaces black, so black can't be picked. Black in `Player.nfo` is also replaced with a random colour. | multimine.cpp:39, 68, GameControllerClient.cpp:59 | Read |
 | UI-13 † | The scoring summary shown on joining is always the Death match one. It also says an empty cell pays 0 for the squares it reveals. | GameControllerClient.cpp:247 | Read |
 | UI-14 † | On your screen your own score is number 0, and your real player number is only used for messages. | GameControllerClient.cpp:220-233, 342 | Read |
@@ -281,4 +291,4 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 
 ## 12. New ideas
 
-None are waiting. NEW-1 to NEW-8 and NEW-10 are in the game, and are described with the rules above.
+None are waiting. NEW-1 to NEW-10 are in the game, and are described with the rules above.

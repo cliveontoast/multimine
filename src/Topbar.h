@@ -17,6 +17,8 @@ public:
 
 	DigitalDisplayGUI* bombCounter;	/**< The total count of the bombs left in the minefield */
 
+	DigitalDisplayGUI* cellsLeft;	/**< The cells that still have to be opened, on the right of the timer */
+
 	SmilieGUI* smilie;	/**< The smilie for this top bar. */
 
 	SLList* players;	/**< The players to be drawn */
@@ -29,7 +31,7 @@ public:
 	*	@param gui sets the gui to this value.
 	*	@param timer sets the timer to this value.
 	*/
-	Topbar(GUI* gui, DigitalDisplayGUI* timer, DigitalDisplayGUI* bomb_counter, SmilieGUI* smilie,
+	Topbar(GUI* gui, DigitalDisplayGUI* timer, DigitalDisplayGUI* bomb_counter, DigitalDisplayGUI* cells_left, SmilieGUI* smilie,
 		Point* topLeft, Color* cTop, Color* cBottom, int border);
 
 	~Topbar();
