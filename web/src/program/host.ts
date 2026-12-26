@@ -1,4 +1,4 @@
-import { Board, randomSeed } from "../rules/board.ts";
+import { Board, randomSeed, secretNumber } from "../rules/board.ts";
 import { Action, Game, type Result, type ScoreSettings } from "../rules/game.ts";
 import { toChange, type Change } from "../rules/view.ts";
 import { realClock, type Clock } from "./clock.ts";
@@ -57,7 +57,13 @@ export class Host {
   private boardShared = false;
   private cancelStart: (() => void) | null = null;
 
-  constructor(private transport: Transport, private hooks: HostHooks, private clock: Clock = realClock, private seed = randomSeed) {}
+  constructor(
+    private transport: Transport,
+    private hooks: HostHooks,
+    private clock: Clock = realClock,
+    private seed = randomSeed,
+    private secret = secretNumber,
+  ) {}
 
   get running(): boolean {
     return this.listener !== null;
@@ -180,7 +186,8 @@ export class Host {
       endPenalty: box("endPenalty"),
       multiplier: parseFloat(this.boxes.multiplier) || 0,
     };
-    const board = Board.random(box("width"), box("height"), box("mines"), this.seed);
+    const size = [box("width"), box("height"), box("mines")] as const;
+    const board = this.trust === Trust.Full ? Board.random(...size, this.seed) : Board.secret(...size, this.secret);
     if (!board) {
       this.hooks.message(...MESSAGES.badBoard);
       return;

@@ -39,11 +39,13 @@ export class Board {
         this.cells.push({ index: this.cells.length, x, y, mine: false, number: 0, state: "closed", owner: 0, payable: true });
   }
 
-  /** The same board as v27 for the same seed. Null when 11 tries in a row hit a mine, as in v27. */
-  static make(width: number, height: number, mines: number, seed: number): Board | null {
+  /**
+   * The same board as v27 for the same seed. Null when 11 tries in a row hit a mine, as in v27.
+   * `random` replaces the seed's own numbers.
+   */
+  static make(width: number, height: number, mines: number, seed: number, random: { next(): number } = new Random(seed)): Board | null {
     if (!(width >= 1 && height >= 1)) return null;
     const board = new Board(width, height, mines, seed);
-    const random = new Random(seed);
     const pick = () => {
       const x = random.next() % width;
       return board.at(x, random.next() % height)!;
@@ -71,6 +73,16 @@ export class Board {
     return null;
   }
 
+  /** For zero trust: no seed, because somebody could try them all until one fits the open cells (BOARD-6). */
+  static secret(width: number, height: number, mines: number, next: () => number): Board | null {
+    if (mines >= width * height) return null;
+    for (let i = 0; i < 100; i++) {
+      const board = Board.make(width, height, mines, 0, { next });
+      if (board) return board;
+    }
+    return null;
+  }
+
   at(x: number, y: number): Cell | undefined {
     return at(this.cells, this.width, this.height, x, y);
   }
@@ -84,4 +96,6 @@ export class Board {
   }
 }
 
+/** Numbers that can't be guessed from earlier ones. */
+export const secretNumber = (): number => crypto.getRandomValues(new Uint32Array(1))[0]!;
 export const randomSeed = (): number => Math.floor(Math.random() * 2 ** 32);
