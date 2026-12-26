@@ -200,6 +200,60 @@ describe("clicking", () => {
   });
 });
 
+describe("flags in a zero-trust game show at once (CLICK-12)", () => {
+  const start = async () => {
+    const t = await table(["Ann", "Bob"]);
+    await t.begin();
+    const [ann, bob] = t.players as [Player, Player];
+    return { t, ann, bob, number: t.board().cells.find((c) => !c.mine && c.number > 0)! };
+  };
+  const look = (p: Player) => p.game.cells.map((c) => `${c.state} ${c.owner} ${c.mine} ${c.number}`);
+
+  test("placing and removing, before the host has heard of it, and right and wrong look the same", async () => {
+    const { t, bob } = await start();
+    for (const c of t.board().cells) bob.mouse(c.x, c.y, Flag, 0);
+    expect(new Set(look(bob))).toEqual(new Set(["flagged 2 false 0"]));
+    expect(bob.game.flagCounter).toBe(81);
+    expect(bob.game.totals[0]).toBe(0); // the points come from the host
+    expect(t.board().cells.every((c) => c.state === "closed")).toBe(true);
+    bob.mouse(3, 3, Flag, 0);
+    expect(bob.game.at(3, 3)!.state).toBe("closed");
+    await t.net.settle();
+    expect(bob.game.flagCounter).toBe(80);
+    expect(bob.game.totals[0]).toBe(400);
+    expect(bob.game.at(3, 3)!.state).toBe("closed");
+    expect(t.board().cells.filter((c) => c.state === "flagged").length).toBe(80);
+  });
+
+  test("an opened cell still waits for the host, and shows no number before", async () => {
+    const { t, bob, number } = await start();
+    bob.mouse(number.x, number.y, Open, 0);
+    expect(bob.game.at(number.x, number.y)).toMatchObject({ state: "closed", number: 0 });
+    await t.net.settle();
+    expect(bob.game.at(number.x, number.y)).toMatchObject({ state: "open", number: number.number });
+  });
+
+  test("when somebody else was first, the flag gives way", async () => {
+    const { t, ann, bob, number } = await start();
+    ann.mouse(number.x, number.y, Open, 0);
+    bob.mouse(number.x, number.y, Flag, 0);
+    expect(bob.game.at(number.x, number.y)!.state).toBe("flagged");
+    await t.net.settle();
+    expect(bob.game.at(number.x, number.y)).toMatchObject({ state: "open", owner: 1, number: number.number });
+    expect([bob.game.flagCounter, bob.game.totals[0]]).toEqual([0, 0]);
+  });
+
+  test("a flag placed too late is taken off when the game is stopped", async () => {
+    const { t, bob, number } = await start();
+    t.host.pressStart();
+    bob.mouse(number.x, number.y, Flag, 0);
+    expect(bob.game.at(number.x, number.y)!.state).toBe("flagged");
+    await t.net.settle();
+    expect(bob.game.at(number.x, number.y)!.state).toBe("closed");
+    expect(bob.game.flagCounter).toBe(0);
+  });
+});
+
 describe("scoring", () => {
   // A cell with each number from 1 to 8 in the middle of a 3x3 board.
   const pays = (mode: number, multiplier: number) =>
