@@ -232,7 +232,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 
 | Id | Rule | Where | Sure |
 |---|---|---|---|
-| UI-1 | On starting the program you get a 10x10 board with 20 mines. You can open cells, but there is no score, timer, flags or end. It comes back when you leave a server. | GameControllerClient.cpp:23 | Run (score, flag), Read (rest) |
+| UI-1 | On starting the program you get a 10x10 board with 20 mines. You can open, flag and chord cells (NEW-12), but there is no score, timer or end. It comes back when you leave a server. | GameControllerClient.cpp:23 | Run (score, flag), Read (rest) |
 | UI-2 | The counter goes **up** with your own flags. It does not show mines left. | GameControllerClient.cpp:315-323 | Run |
 | UI-3 | The timer counts up in seconds from the start of play. Each computer runs its own. | GameController.cpp:158, 224 | Read |
 | UI-4 | Scores show 4 digits. The timer, the flag counter and the cells left (NEW-9) show 3. Higher digits are cut off. A minus sign takes the first place. | DigitalDisplayGUI.cpp:20, Topbar.cpp:26, GameController.cpp:24 | Read |
@@ -246,6 +246,8 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | UI-12 † | The colour box has 48 entries. The first is your current colour, which replaces black, so black can't be picked. Black in `Player.nfo` is also replaced with a random colour. | multimine.cpp:39, 68, GameControllerClient.cpp:59 | Read |
 | UI-13 † | The scoring summary shown on joining is always the Death match one. It also says an empty cell pays 0 for the squares it reveals. Its last line says how the game ends (END-1, END-2). | GameControllerClient.cpp:247 | Read |
 | UI-14 † | On your screen your own score is number 0, and your real player number is only used for messages. | GameControllerClient.cpp:220-233, 342 | Read |
+
+**Flags on the practice board (NEW-12).** Asked for by Clive on 26 December 2026. A right click there places and removes a flag, as in a game, and the counter counts them. In versions 20 to 27 no flag appeared.
 
 **Files.** `Player.nfo` holds the name, then the colour as hexadecimal blue-green-red. `Servers.nfo` holds one place per line, the last used first. Both are in the working folder. The code that wrote `chat-log.txt` is commented out in v27.
 
@@ -299,4 +301,4 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 
 ## 12. New ideas
 
-None are waiting. NEW-1 to NEW-11 are in the game, and are described with the rules above.
+None are waiting. NEW-1 to NEW-12 are in the game, and are described with the rules above.
