@@ -8,9 +8,14 @@ while the minefield has focus) are built in.
 This file is a reminder of where the project stands. Read it before changing
 anything.
 
-## Rule changes go everywhere
+## Changes go in both versions
 
-Clive's standing rule, 24 December 2026: every change to the game's rules must
+Clive's standing rule, 26 December 2026: a change that affects both versions
+goes into both `src/` (C++) and `web/`. That means everything both have, such
+as rules, bug fixes, texts, the version number and the About page. Something
+that only one version has, such as phone controls, goes only there.
+
+For the game's rules (24 December 2026): every change to the game's rules must
 be made in **both** the C++ version and the web version, and the text must
 always be updated with it. A rule change is not done until all of these match:
 
@@ -22,7 +27,7 @@ always be updated with it. A rule change is not done until all of these match:
 4. A test of the new rule.
 
 If one thread can only change one version, it must hand the other half over,
-with the exact wording, and tell Clive which version is still missing the rule.
+with the exact wording, and tell Clive which version is still missing the change.
 Notes that record what v27 really did keep the old rule.
 
 ## History

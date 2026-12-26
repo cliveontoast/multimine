@@ -416,3 +416,10 @@ describe("answers found in the old source", () => {
     expect(store.data["Player.nfo"]).toStartWith("Ann\n");
   });
 });
+
+test("a name of 31 characters keeps its colour in the file (BUG-33)", () => {
+  const files = new Files(memoryStore());
+  const me = { name: "x".repeat(31), colour: 0x123456 };
+  files.writePlayer(me);
+  expect(files.readPlayer(0)).toEqual(me);
+});
