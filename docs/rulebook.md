@@ -234,7 +234,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | UI-8 | Name and colour are kept in `Player.nfo`, recent places in `Servers.nfo`. A new player is called "Player" plus the tick count, with a random colour. | GameControllerClient.cpp:32-86, GameController.cpp:241-254 | Read |
 | UI-9 | Typing l, u, i, g, i in the main window opens the Luigi vote. Yes and No each open a web page. | multimine.cpp:990, 332 | Read |
 | UI-10 † | Other keys typed in between do not spoil the Luigi sequence. After it has opened once, pressing i opens it again. | multimine.cpp:993-1003 | Read |
-| UI-11 † | Top row, left to right: your score, smiley, flag counter, timer, cells left (NEW-9). Other players' scores are on rows below, in their own colours. The top row needs 15 columns, so with a narrower board the window is wider than the board. | Topbar.cpp, setDisplayCoordinates | Run (v29) |
+| UI-11 † | Top row, left to right: your score, smiley, flag counter, timer, cells left (NEW-9). Under the last three are the words "flagged", "timer" and "remaining" (NEW-11, asked for by Clive on 26 December 2026). Other players' scores are on rows below, in their own colours. The top row needs 15 columns, so with a narrower board the window is wider than the board. | Topbar.cpp, setDisplayCoordinates | Run (v29) |
 | UI-12 † | The colour box has 48 entries. The first is your current colour, which replaces black, so black can't be picked. Black in `Player.nfo` is also replaced with a random colour. | multimine.cpp:39, 68, GameControllerClient.cpp:59 | Read |
 | UI-13 † | The scoring summary shown on joining is always the Death match one. It also says an empty cell pays 0 for the squares it reveals. | GameControllerClient.cpp:247 | Read |
 | UI-14 † | On your screen your own score is number 0, and your real player number is only used for messages. | GameControllerClient.cpp:220-233, 342 | Read |
@@ -291,4 +291,4 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 
 ## 12. New ideas
 
-None are waiting. NEW-1 to NEW-10 are in the game, and are described with the rules above.
+None are waiting. NEW-1 to NEW-11 are in the game, and are described with the rules above.
