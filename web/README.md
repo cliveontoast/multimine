@@ -8,7 +8,7 @@ You need [Bun](https://bun.sh) 1.4. There are no packages to install.
 
 | Command | Does |
 |---|---|
-| `bun test` | Runs every test, including v27's 70 recorded games and 34 recorded boards |
+| `bun test` | Runs every test, 6,000 random games included. [test/README.md](test/README.md) says what is covered. |
 | `bun serve.ts` | Builds the page and serves it at `http://127.0.0.1:8027`, to this computer only. `PORT` changes the port. |
 | `bun build.ts` | Makes `dist/`, a plain static site |
 
@@ -54,7 +54,7 @@ The first touch turns this on. Tap to click, slide one finger to move the view, 
 Clive decided on 24 December 2026 that this version need not match v27, so its bugs are fixed. That covers BUG-1 to BUG-27 in the rulebook.
 
 - **The host decides.** v27 sent everyone the board and each program replayed the clicks, so screens could drift apart. Here the host sends the cells that changed and the new scores.
-- **Trust (NEW-2)** is the host's choice in the server window. In a zero-trust game only the host's page knows where the mines are, and your click shows when the host answers. In a full-trust game every page knows, and your click shows at once. If the host's answer differs, it replaces what you saw.
+- **Trust (NEW-2)** is the host's choice in the server window. In a zero-trust game only the host's page knows where the mines are, and your click shows when the host answers. Its mines come from the browser's random numbers for security, not from a seed, so nobody can work them out. In a full-trust game every page knows, and your click shows at once. If the host's answer differs, it replaces what you saw.
 - **A spread opens other players' flags (NEW-1)**, scored as if you had clicked on them.
 - **Version 29's other new rules** are here too: the winner is named (NEW-3), wrong flags are crossed out at the end (NEW-4), 3BV games pay the true 3BV (NEW-5), "Stop game" takes the wrong-flag penalties (NEW-6), and up to 5 mines are free until you open your first safe cell (NEW-7).
 - **The game ends when every safe cell is open (NEW-8).** In v27 a wrong flag on the last safe cell also ended it. So the end-of-game penalty is now only paid after "Stop game".

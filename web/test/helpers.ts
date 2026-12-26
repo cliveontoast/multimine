@@ -4,6 +4,7 @@ import { Files, type Store } from "../src/program/files.ts";
 import { Host } from "../src/program/host.ts";
 import { MemoryNetwork } from "../src/program/memory-transport.ts";
 import { Player } from "../src/program/player.ts";
+import { Random } from "../src/rules/random.ts";
 import type { Transport } from "../src/program/transport.ts";
 
 /** Seeds that are the same in every run. */
@@ -57,7 +58,8 @@ export function makePlayer(transport: Transport, clock: Clock, name: string, col
 
 export function makeHost(transport: Transport, clock: Clock) {
   const log: string[] = [];
-  const host = new Host(transport, { message: (title, text) => void log.push(`${title}|${text}`), changed() {} }, clock, seeds(1000));
+  const dice = new Random(1000);
+  const host = new Host(transport, { message: (title, text) => void log.push(`${title}|${text}`), changed() {} }, clock, seeds(1000), () => dice.next());
   return { host, log };
 }
 
