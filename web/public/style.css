@@ -7,7 +7,7 @@ body {
   line-height: 13px;
   color: #000;
 }
-.note { position: fixed; left: 20px; top: 6px; color: #fff; margin: 0; }
+.note { position: absolute; left: 20px; top: 6px; color: #fff; margin: 0; }
 .note a { color: #fff; }
 .closed { color: #fff; padding: 20px; }
 .window {
@@ -95,9 +95,9 @@ textarea { resize: none; }
 .phone { position: fixed; inset: 0; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .phone canvas { image-rendering: pixelated; }
 .phone .desk .list, .phone textarea { touch-action: pan-y; }
-.phone .note { left: 0; right: 0; top: 0; z-index: 100000; padding: max(6px, env(safe-area-inset-top)) 8px 6px; background: #3a6ea5; font-size: 13px; line-height: 16px; }
+.phone .note { position: fixed; left: 0; right: 0; top: 0; z-index: 100000; padding: max(6px, env(safe-area-inset-top)) 8px 6px; background: #3a6ea5; font-size: 13px; line-height: 16px; }
 .phone input, .phone textarea { -webkit-user-select: text; user-select: text; }
-.modes {
+.bar {
   position: fixed;
   z-index: 200000;
   inset: auto 0 0;
@@ -108,6 +108,7 @@ textarea { resize: none; }
   border-top: 1px solid #fff;
   touch-action: none;
 }
-.modes button { flex: 1; min-height: 52px; font-size: 13px; line-height: 17px; }
-.modes button b, .modes button span { display: block; }
+.modes { display: flex; gap: 6px; flex: 3; }
+.bar button { flex: 1; min-height: 52px; font-size: 13px; line-height: 17px; }
+.bar button b, .bar button span { display: block; }
 .modes button[aria-checked="true"] { background: #0a246a; color: #fff; border-color: #696969 #fff #fff #696969; box-shadow: none; }

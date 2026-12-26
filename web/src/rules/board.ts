@@ -94,6 +94,10 @@ export class Board {
   get cleared(): boolean {
     return !this.cells.some((c) => c.state !== "open" && !c.mine);
   }
+  /** True when every cell, mines too, is open or flagged. If the board isn't also cleared, a flag is wrong (BUG-32). */
+  get claimed(): boolean {
+    return !this.cells.some((c) => c.state === "closed");
+  }
 }
 
 /** Numbers that can't be guessed from earlier ones. */
