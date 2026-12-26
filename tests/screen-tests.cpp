@@ -262,6 +262,14 @@ TEST("UI-12", "48 colours, and never black"){
 	CHECK(startProgram()->gcc->players[0].colour->ToCOLORREF() != RGB(0, 0, 0));
 }
 
+TEST("BUG-33", "A name of the longest length keeps its colour"){
+	string longest(NAME_MAX-1, 'x');
+	writeFile("Player.nfo", (longest + "\nFF8000").c_str());
+	Player* me = &startProgram()->gcc->players[0];
+	CHECK_EQUAL(longest, string(me->name));
+	CHECK(me->colour->ToCOLORREF() == 0xFF8000);
+}
+
 TEST("UI-13", "The chat starts with the Death match scores"){
 	Program* host = startProgram();
 	host->host();
