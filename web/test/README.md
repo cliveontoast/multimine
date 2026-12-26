@@ -13,6 +13,8 @@
 | `relay.test.ts`, `broadcast.test.ts` | Games through the online server, its password, lost messages, and games between tabs |
 | `vectors.test.ts` | 34 boards and 70 games recorded from v27 |
 
+`random-games.test.ts` also replays 6,000 games that the C++ version played, and must get the same scores, cells and winners. [vectors/README.md](vectors/README.md) describes that file.
+
 A random game that fails says how to play it again. `bun test random-games -t part1` plays a sixth of them.
 
 ## Not tested automatically
