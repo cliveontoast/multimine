@@ -132,6 +132,7 @@ export class ChatWindow {
     let values: Boxes | null = null;
     if (host?.running) {
       values = host.boxes;
+      this.port.value = host.port; // another one, when the typed one was taken
       this.preset.selectedIndex = host.preset;
       this.mode.selectedIndex = host.mode;
       this.trust.selectedIndex = host.trust;

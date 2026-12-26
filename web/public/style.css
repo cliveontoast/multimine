@@ -90,6 +90,9 @@ textarea { resize: none; }
 .message button { width: 75px; height: 23px; }
 .one-line { display: flex; white-space: nowrap; }
 .list div { white-space: nowrap; }
+.games button { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 3px 4px; border: 0; background: none; box-shadow: none; color: #000; white-space: nowrap; }
+.games button span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.games button[aria-pressed="true"] { background: #0a246a; color: #fff; }
 
 .desk { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 

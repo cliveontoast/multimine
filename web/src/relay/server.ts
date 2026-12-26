@@ -71,6 +71,7 @@ export function makeServer(options: Options): Server {
     }
     if (url.pathname === "/api/allowed") return reply(response, 200, {});
     if (request.method !== "POST") return reply(response, 405, { error: "method" });
+    if (url.pathname === "/api/games") return reply(response, 200, { games: relay.games() });
     if (url.pathname === "/api/hello") {
       const client = relay.hello();
       return client ? reply(response, 200, { client }) : reply(response, 503, { error: "full" });

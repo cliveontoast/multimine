@@ -12,7 +12,7 @@ You need [Bun](https://bun.sh) 1.4. There are no packages to install.
 | `bun serve.ts` | Builds the page and serves it at `http://127.0.0.1:8027`, to this computer only. `PORT` changes the port. |
 | `bun build.ts` | Makes `dist/`, a plain static site |
 
-To play, choose Game, Create Server, Start Server. In a second tab, follow "open another player", then choose Game, Join Server, Join. Back in the first tab, press Start game.
+To play, choose Game, Create Server, Start Server. In a second tab, follow "open another player", then choose Game, Join Server, pick the game in the list and press Join. Back in the first tab, press Start game.
 
 All tabs must use the same address: `localhost` and `127.0.0.1` can't see each other.
 
@@ -41,7 +41,7 @@ For WebRTC, write a new `Transport` (`src/program/transport.ts`) and pass it to 
 - **Password:** the server needs `MULTIMINE_PASSWORD`, at least 12 letters, and will not start without it. Capitals and spaces don't matter. Never put it in the repo.
 - **Azure:** see [Put it on Azure](#put-it-on-azure).
 - **At home:** set `MULTIMINE_PASSWORD` and `PORT`, then run `bun dist-online/server.mjs`. This is plain http, so the password can be read on the way.
-- **Same port, one host.** Two hosts at once need different ports in the server window. A joiner then types `address:port`.
+- **Several games at once.** The Join window lists the open games, with their names, players and whether they are playing. Start Server takes the next free port when somebody else is hosting on the one in the box, so nobody can keep the others from playing. The C++ version has no such list, because there each host has a computer and a port of their own.
 
 A six-player game used about 2 KB of the daily allowance per click on a test PC, before Azure adds its own headers.
 

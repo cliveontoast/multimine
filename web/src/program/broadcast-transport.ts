@@ -1,4 +1,7 @@
-import { Inbox, isThisComputer, type Connection, type Listener, type Transport } from "./transport.ts";
+import {
+  Inbox, NEW_GAME, PortTaken, isThisComputer,
+  type Connection, type Listener, type OpenGame, type Transport,
+} from "./transport.ts";
 
 /**
  * Several tabs of one browser. Every tab hears every frame and keeps the ones meant for it.
@@ -7,6 +10,8 @@ import { Inbox, isThisComputer, type Connection, type Listener, type Transport }
 type Frame =
   | { k: "who"; port: number }
   | { k: "here"; port: number }
+  | { k: "games" }
+  | { k: "game"; game: OpenGame }
   | { k: "connect"; port: number; id: string }
   | { k: "accept"; id: string }
   | { k: "data"; id: string; to: Side; message: object }
@@ -28,10 +33,12 @@ export class BroadcastTransport implements Transport {
     });
     if (taken) {
       channel.close();
-      throw new Error("Failed to bind the socket to port. Try another");
+      throw new PortTaken();
     }
+    let info = NEW_GAME;
     channel.onmessage = ({ data }: MessageEvent<Frame>) => {
       if (data.k === "who" && data.port === port) post({ k: "here", port });
+      if (data.k === "games") post({ k: "game", game: { port, ...info } });
       if (data.k === "connect" && data.port === port) {
         const connection = new BroadcastEnd(this.name, data.id, "server");
         void connection.held.then(() => {
@@ -41,7 +48,20 @@ export class BroadcastTransport implements Transport {
         });
       }
     };
-    return { close: () => channel.close() };
+    return { describe: (now) => void (info = now), close: () => channel.close() };
+  }
+
+  /** Every tab that hosts answers for itself. */
+  async games(): Promise<OpenGame[]> {
+    const channel = new BroadcastChannel(this.name);
+    const found = new Map<number, OpenGame>();
+    channel.onmessage = ({ data }: MessageEvent<Frame>) => {
+      if (data.k === "game") found.set(data.game.port, data.game);
+    };
+    channel.postMessage({ k: "games" } satisfies Frame);
+    await new Promise((done) => setTimeout(done, this.patience.listen));
+    channel.close();
+    return [...found.values()].sort((a, b) => a.port - b.port);
   }
 
   async connect(host: string, port: number): Promise<Connection> {

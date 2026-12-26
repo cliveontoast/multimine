@@ -9,7 +9,7 @@ export interface Store {
 /** Player.nfo and Servers.nfo, kept in browser storage with the same contents. */
 export class Files {
   /** `home` is offered first when joining. */
-  constructor(private store: Store, private folder = "", private home = "localhost") {}
+  constructor(private store: Store, private folder = "", readonly home = "localhost") {}
 
   /** Lets this browser in again without asking for the password. */
   readPass(): string {

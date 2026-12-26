@@ -69,8 +69,13 @@ describe("joining", () => {
     one.host.port = "14988";
     expect(await one.host.start()).toBe(true);
     const two = makeHost(net, clock);
-    expect(await two.host.start()).toBe(false);
-    expect(two.log).toEqual(["Could not start server|Failed to Start Server"]);
+    two.host.port = "65535";
+    expect(await two.host.start()).toBe(true);
+    const three = makeHost(net, clock);
+    three.host.port = "65535"; // taken, and there is no next one
+    expect(await three.host.start()).toBe(false);
+    expect(three.log).toEqual(["Could not start server|Failed to Start Server"]);
+    two.host.stop();
 
     for (const [version, number, reason] of [[29, 0, 1], [30, 1, 2]] as const) {
       const got: any[] = [];
@@ -87,6 +92,40 @@ describe("joining", () => {
       expect(got[2]).toBe("closed");
     }
     expect(one.host.players).toEqual([]);
+  });
+
+  test("a taken port gives the next free one, and any other trouble is reported", async () => {
+    const net = new MemoryNetwork();
+    const hosts = [1, 2, 3].map(() => makeHost(net, new FakeClock()).host);
+    for (const h of hosts) expect(await h.start()).toBe(true);
+    expect(hosts.map((h) => h.port)).toEqual(["14988", "14989", "14990"]);
+    hosts[1]!.stop();
+    const next = makeHost(net, new FakeClock()).host;
+    await next.start();
+    expect(next.port).toBe("14989");
+    let tries = 0;
+    const broken = makeHost(Object.assign(new MemoryNetwork(), { listen: async () => (tries++, Promise.reject(new Error("no server"))) }), new FakeClock());
+    expect(await broken.host.start()).toBe(false);
+    expect([tries, broken.log]).toEqual([1, ["Could not start server|Failed to Start Server"]]);
+  });
+
+  test("the list of open games follows each game", async () => {
+    const t = await table(["Ann", "Bob"], "3");
+    const seen = async () => (await t.net.games()).map((g) => [g.port, g.name, g.players, g.limit, g.playing]);
+    expect(await seen()).toEqual([[14988, "A nameless server", 2, 3, false]]);
+    t.host.pressStart();
+    expect((await seen())[0]![4]).toBe(true); // already during the countdown
+    await t.net.settle();
+    t.clock.pass(5000);
+    await t.net.settle();
+    expect((await seen())[0]![4]).toBe(true);
+    t.players[1]!.leave();
+    await t.net.settle();
+    expect((await seen())[0]![2]).toBe(1);
+    t.host.pressStart(); // stops it
+    expect((await seen())[0]![4]).toBe(false);
+    t.host.stop();
+    expect(await seen()).toEqual([]);
   });
 
   test("an unknown message ends one connection, not the server (BUG-17)", async () => {

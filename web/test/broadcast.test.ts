@@ -13,7 +13,15 @@ test("tabs find each other, play and part over BroadcastChannel", async () => {
   const { host } = makeHost(transport(), realClock);
   expect(await host.start()).toBe(true);
   const second = makeHost(transport(), realClock);
-  expect(await second.host.start()).toBe(false); // the port is taken
+  second.host.name = "Second";
+  expect(await second.host.start()).toBe(true); // on the next port
+  const games = [
+    { port: 14988, name: "A nameless server", players: 0, limit: 4, playing: false },
+    { port: 14989, name: "Second", players: 0, limit: 4, playing: false },
+  ];
+  expect(await transport().games()).toEqual(games);
+  second.host.stop();
+  expect(await transport().games()).toEqual(games.slice(0, 1));
 
   const a = makePlayer(transport(), realClock, "Ann");
   const b = makePlayer(transport(), realClock, "Bob");

@@ -207,6 +207,65 @@ inBrowser("a right click flags on the practice board, with a mouse and on a phon
   expect(p.errors).toEqual([]);
 }, 30_000);
 
+inBrowser("the Join window lists the open games, on a computer and on a phone", async () => {
+  const p = await open("1");
+  await p.front();
+  await p.js(`press("Join Server...")`);
+  await p.until(`$("Open games").textContent.startsWith("No open games.")`);
+  expect(await p.js(`return $("Location").value`)).toBe("localhost");
+
+  const serve = async (folder: string, name: string, limit: string) => {
+    const host = await open(folder);
+    await host.front(); // a tab at the back has slow timers
+    await host.js(`press("Create Server..."); set("Server name", ${JSON.stringify(name)}); set("Maximum Players", "${limit}"); press("Start Server")`);
+    await host.until(`document.body.textContent.includes("This client successfully connected")`);
+    await host.js(`press("OK")`);
+    await host.until(`$("Chat history")`);
+    return host;
+  };
+  const one = await serve("2", "Only me", "1");
+  const two = await serve("3", "<b>Come in</b>", "4");
+  expect([await one.js(`return $("Port").value`), await two.js(`return $("Port").value`)]).toEqual(["14988", "14989"]);
+
+  await p.front();
+  const rows = `[...document.querySelectorAll(".games button")]`;
+  await p.until(`${rows}.length === 2 && ${rows}[1].textContent.includes("1 of 4")`);
+  expect(await p.js(`return ${rows}.map((r) => [...r.children].map((c) => c.textContent))`)).toEqual([
+    ["Only me", "1 of 1 players, full"],
+    ["<b>Come in</b>", "1 of 4 players, waiting"],
+  ]);
+  // Choosing one puts it in the box, and what is typed stays there.
+  await p.js(`${rows}[1].click()`);
+  expect(await p.js(`return [$("Location").value, ...${rows}.map((r) => r.getAttribute("aria-pressed"))]`)).toEqual(["localhost:14989", "false", "true"]);
+  await p.js(`set("Location", "elsewhere")`);
+  await two.js(`press("Start game")`);
+  await p.until(`${rows}[1].textContent.includes("playing")`);
+  expect(await p.js(`return $("Location").value`)).toBe("elsewhere");
+  await p.js(`$("Client Settings").querySelector('[title="Close"]').click()`);
+
+  // On a phone: tap a game, then Join.
+  await p.send("Emulation.setDeviceMetricsOverride", { width: 412, height: 780, deviceScaleFactor: 1, mobile: true });
+  await p.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  const tap = async (x: number, y: number) => {
+    await p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    await p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  const middle = (what: string) => p.js(`const r = ${what}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]`) as Promise<[number, number]>;
+  await tap(200, 700);
+  await p.until(`document.body.classList.contains("phone")`);
+  await p.js(`press("Join Server...")`);
+  await p.until(`${rows}.length === 2`);
+  await tap(...(await middle(`${rows}[1]`)));
+  await p.until(`$("Location").value === "localhost:14989" && ${rows}[1].getAttribute("aria-pressed") === "true"`);
+  await tap(...(await middle(`button("Join")`)));
+  await p.until(`document.body.textContent.includes("press OK") || button("OK")`);
+  await p.js(`press("OK")`);
+  await two.until(`$("Chat history").value.length > 0`);
+  await p.until(`$("Connected to -= <b>Come in</b> =-")`);
+  expect(await p.js(`return localStorage["1/Servers.nfo"] ?? ""`)).toBe(""); // the port is no use another day
+  expect([...p.errors, ...one.errors, ...two.errors]).toEqual([]);
+}, 45_000);
+
 inBrowser("two windows play a game with the mouse: settings, get ready, clicks, the smiley and the end", async () => {
   const host = await open("8");
   const joiner = await open("9");
