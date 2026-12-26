@@ -47,10 +47,9 @@
       <SDLCheck>false</SDLCheck>
       <!-- 2003 code: keep the permissive language rules it was written for -->
       <ConformanceMode>false</ConformanceMode>
-      <!-- VC6-era rules: implicit int return types (4430, 4183), for-loop variables visible after the loop.
+      <!-- VC6-era rules: implicit int return types (4430, 4183).
            4091: "typedef ignored" on the 2003 struct declarations, harmless. -->
       <DisableSpecificWarnings>4430;4183;4091;%(DisableSpecificWarnings)</DisableSpecificWarnings>
-      <ForceConformanceInForLoopScope>false</ForceConformanceInForLoopScope>
       <!-- VC6 had no built-in wchar_t: WCHAR was unsigned short, and the code casts to that -->
       <TreatWChar_tAsBuiltInType>false</TreatWChar_tAsBuiltInType>
       <!-- Read before every file. It puts stand-ins in the place of a few Windows functions. -->
@@ -123,41 +122,19 @@
     <ClCompile Include="..\src\SmilieGUI.cpp" />
     <ClCompile Include="..\src\Topbar.cpp" />
   </ItemGroup>
-  <!-- The tests. They are new code, so they use the normal rule for variables in a for loop. -->
+  <!-- The tests. -->
   <ItemGroup>
-    <ClCompile Include="main.cpp">
-      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
-    </ClCompile>
-    <ClCompile Include="fake-windows.cpp">
-      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
-    </ClCompile>
-    <ClCompile Include="programs.cpp">
-      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
-    </ClCompile>
-    <ClCompile Include="rules.cpp">
-      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
-    </ClCompile>
-    <ClCompile Include="random-games.cpp">
-      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
-    </ClCompile>
-    <ClCompile Include="board-tests.cpp">
-      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
-    </ClCompile>
-    <ClCompile Include="click-tests.cpp">
-      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
-    </ClCompile>
-    <ClCompile Include="score-tests.cpp">
-      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
-    </ClCompile>
-    <ClCompile Include="game-tests.cpp">
-      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
-    </ClCompile>
-    <ClCompile Include="network-tests.cpp">
-      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
-    </ClCompile>
-    <ClCompile Include="screen-tests.cpp">
-      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
-    </ClCompile>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="fake-windows.cpp" />
+    <ClCompile Include="programs.cpp" />
+    <ClCompile Include="rules.cpp" />
+    <ClCompile Include="random-games.cpp" />
+    <ClCompile Include="board-tests.cpp" />
+    <ClCompile Include="click-tests.cpp" />
+    <ClCompile Include="score-tests.cpp" />
+    <ClCompile Include="game-tests.cpp" />
+    <ClCompile Include="network-tests.cpp" />
+    <ClCompile Include="screen-tests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="checks.h" />

@@ -47,10 +47,9 @@
       <SDLCheck>false</SDLCheck>
       <!-- 2003 code: keep the permissive language rules it was written for -->
       <ConformanceMode>false</ConformanceMode>
-      <!-- VC6-era rules: implicit int return types (4430, 4183), for-loop variables visible after the loop.
+      <!-- VC6-era rules: implicit int return types (4430, 4183).
            4091: "typedef ignored" on the 2003 struct declarations, harmless. -->
       <DisableSpecificWarnings>4430;4183;4091;%(DisableSpecificWarnings)</DisableSpecificWarnings>
-      <ForceConformanceInForLoopScope>false</ForceConformanceInForLoopScope>
       <!-- VC6 had no built-in wchar_t: WCHAR was unsigned short, and the code casts to that -->
       <TreatWChar_tAsBuiltInType>false</TreatWChar_tAsBuiltInType>
       <!-- math.h first, so it is read before multimine.h defines a HUGE macro -->

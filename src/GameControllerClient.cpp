@@ -50,7 +50,8 @@ GameController(_hWnd){
 			colourRandomizer(&colour);
 		}
 		else {
-			for(int i=0;i<NAME_MAX;i++)
+			int i;
+			for(i=0;i<NAME_MAX;i++)
 				if(name[i] == '\n')
 					break;
 			name[i] = '\0';
