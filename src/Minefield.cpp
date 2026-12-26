@@ -193,13 +193,17 @@ bool Minefield::flag(Point* cell, int player, Score::scoreSheet* score){
 }
 
 bool Minefield::isEndOfGame(){
+	bool safeCellsOpen = true;
+	bool allClaimed = true; // every cell is open or has a flag, right or wrong
 	for(int i=0;i<(size->X+2)*(size->Y+2);i++){
-		// a flag on a safe cell is wrong, so that cell still has to be opened
-		if(field[i].cState != Cell::revealed && !field[i].isBomb){
-			return false;
-		}
+		if(field[i].cState == Cell::revealed)
+			continue;
+		if(!field[i].isBomb)
+			safeCellsOpen = false;
+		if(field[i].cState != Cell::flagged)
+			allClaimed = false;
 	}
-	return true;
+	return safeCellsOpen || allClaimed;
 }
 
 void Minefield::markWrongFlags(){

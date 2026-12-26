@@ -97,7 +97,7 @@ The server keeps the scores and sends new totals with each click, so everyone se
 | Remove your flag | -5 | - *Flagged Cell* | same as Tournament |
 | Open a mine | -20 | - *Revealed Mine Cell* (default 20) | same as Tournament |
 | Another player opens your wrong flag | you lose 30 | you lose *Previous Player Incorrectly Flagged Cell Penalty* (default 30) | same as Tournament |
-| Each wrong flag of yours when the host stops the game (END-2) | -40 | - *Incorrectly Flagged Cell at End of Game* (default 40) | same as Tournament |
+| Each wrong flag of yours at the end of the game (END-2) | -40 | - *Incorrectly Flagged Cell at End of Game* (default 40) | same as Tournament |
 | Open a cell with number n | +n | n x *Multiplier* (default 1) | see SCORE-6 |
 
 All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults are in multimine.h:25-29 and GameControllerServer.cpp:114-118.
@@ -151,8 +151,8 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | START-3 † | Players whose checksum matches see "The server will begin in a few moments. Get ready...". Its Cancel button leaves the server. | GameControllerClient.cpp:480, multimine.cpp:361 | Read |
 | START-4 † | The wait is always 5 seconds, even if everyone has answered. Then anyone without a matching checksum is dropped and clicks start to count. "Stop game" or "Stop Server" during the wait cancels the start. | multimine.h:35, GameControllerServer.cpp:382, 397 | Read |
 | START-5 † | At the start, scores show 0, the smiley smiles, "Game On!" appears and the game window comes to the front. | GameControllerClient.cpp:491 | Read |
-| END-1 | The game ends when every safe cell is open. Mines need not be flagged. | Minefield.cpp, isEndOfGame | Run (v29) |
-| END-2 | A safe cell under a wrong flag still has to be opened, so a wrong flag never ends the game. The end penalty is therefore only paid when the host presses "Stop game". | Minefield.cpp, isEndOfGame | Run (v29) |
+| END-1 | The game ends when every safe cell is open. Mines need not be flagged. It can also end as END-2 says. | Minefield.cpp, isEndOfGame | Run (v29) |
+| END-2 | The game also ends when every cell is open or has a flag, mines included. At least one flag is then wrong. The wrong flags are shown and paid for, in every mode. While one cell is closed without a flag, a wrong flag ends nothing. | Minefield.cpp, isEndOfGame | Run (v29) |
 | END-3 | At the end, clicks stop, then the wrong-flag penalties are taken, then final scores are sent. | GameControllerServer.cpp:182-196 | Run |
 | END-4 | "Stop game" takes the wrong-flag penalties too. It ends the game in the same way as opening the last safe cell. | GameControllerServer.cpp, finishGame | Run (v29) |
 | END-5 | Wrong flags are shown at the end, on every screen. Leftover mines are not. The winner is named in the chat. | Minefield.cpp, markWrongFlags; GameControllerServer.cpp, announceWinner | Run (v29) |
@@ -160,17 +160,25 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | END-7 † | The end is only checked after a click reaches the server. If a player leaves, that alone never ends a game. | GameControllerServer.cpp:182 | Read |
 | END-8 † | Players who left pay no end penalty. | GameControllerServer.cpp:188 | Read |
 
-**Wrong flags don't end the game (NEW-8).** Clive reported on 24 December 2026 that a game ended while a closed cell was left that someone could have clicked. In version 27 a flagged cell counted as done, even when the flag was wrong.
+**A wrong flag doesn't count as an open cell (NEW-8).** Clive reported on 24 December 2026 that a game ended while a closed cell was left that someone could have clicked. In version 27 a flagged cell counted as done, even when the flag was wrong.
+
+**Every cell claimed (BUG-32).** Clive reported on 26 December 2026 that a game went on after every cell was open or flagged, because some of the flags were wrong. Nothing on the screen said so.
+
+- The game ends with the click that leaves no closed cell without a flag. That click can be the flag itself.
+- It then goes as every end does: the wrong flags are shown (NEW-4), their owners pay the end penalty, and the winner is named.
+- A closed mine without a flag keeps the game going, even if every other cell is claimed and only wrong flags are left to open. The players can't tell that it is a mine.
+- Only the server decides this, because in zero trust the players don't know which flags are wrong.
+- Chosen by Clive on 26 December 2026. The other choice was to cross out the wrong flags and play on until they are opened.
 
 **Cells left (NEW-9).** Asked for by Clive on 26 December 2026, because near the end it was hard to see what was left to do.
 
-- Three digits at the right end of the top row, after the timer, show how many safe cells are not open yet. The game ends when they reach 0 (END-1).
+- Three digits at the right end of the top row, after the timer, show how many safe cells are not open yet. The game ends when they reach 0 (END-1), or earlier as END-2 says.
 - The count is width x height - mines - open safe cells. Mines never count, opened or not.
-- A safe cell under a flag still counts, right up to the moment it is opened. So a count that stays above 0 when every other cell is open means that a flag is wrong.
+- A safe cell under a flag still counts, right up to the moment it is opened. So if it is higher than the number of closed cells without a flag, some flag is wrong.
 - Everyone sees the same count, apart from clicks that the server has not answered yet.
 - With more than 999 cells left it shows 999.
 - It works on the practice board too, but reaching 0 there ends nothing (UI-1).
-- After "Stop game" it keeps the count that was left.
+- If the game ends in another way than END-1, it keeps the count that was left.
 
 **Wrong flags at the end (NEW-4).** Asked for by Clive on 24 December 2026.
 
@@ -236,7 +244,7 @@ All of the table is **Run**. The code is Score.cpp:10, 86 and 116. The defaults 
 | UI-10 † | Other keys typed in between do not spoil the Luigi sequence. After it has opened once, pressing i opens it again. | multimine.cpp:993-1003 | Read |
 | UI-11 † | Top row, left to right: your score, smiley, flag counter, timer, cells left (NEW-9). Under the last three are the words "flagged", "timer" and "remaining" (NEW-11, asked for by Clive on 26 December 2026). Other players' scores are on rows below, in their own colours. The top row needs 15 columns, so with a narrower board the window is wider than the board. | Topbar.cpp, setDisplayCoordinates | Run (v29) |
 | UI-12 † | The colour box has 48 entries. The first is your current colour, which replaces black, so black can't be picked. Black in `Player.nfo` is also replaced with a random colour. | multimine.cpp:39, 68, GameControllerClient.cpp:59 | Read |
-| UI-13 † | The scoring summary shown on joining is always the Death match one. It also says an empty cell pays 0 for the squares it reveals. | GameControllerClient.cpp:247 | Read |
+| UI-13 † | The scoring summary shown on joining is always the Death match one. It also says an empty cell pays 0 for the squares it reveals. Its last line says how the game ends (END-1, END-2). | GameControllerClient.cpp:247 | Read |
 | UI-14 † | On your screen your own score is number 0, and your real player number is only used for messages. | GameControllerClient.cpp:220-233, 342 | Read |
 
 **Files.** `Player.nfo` holds the name, then the colour as hexadecimal blue-green-red. `Servers.nfo` holds one place per line, the last used first. Both are in the working folder. The code that wrote `chat-log.txt` is commented out in v27.
@@ -279,7 +287,7 @@ This comes from the earlier document and `history/README.md`. I did not re-read 
 
 - A new version need not match v27 or play against it, and should fix its bugs.
 - The C++ is fixed one bug at a time, and becomes the new reference version.
-- The game carries on until every safe square is really open, in the C++ and the online version (NEW-8).
+- The game carries on until every safe square is really open, in the C++ and the online version (NEW-8). On 26 December Clive added the end in END-2 (BUG-32).
 - The game offers both trust modes (NEW-2).
 
 **Chosen by Claude while building it.** Clive has seen these and can change them:
