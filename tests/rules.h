@@ -64,6 +64,7 @@ public:
 	int owner(int x, int y) const { return owners[y*width+x]; }	/**< 0 if they left */
 	bool canChord(int x, int y) const;
 	int cellsLeft() const;
+	bool allClaimed() const;	/**< every cell is open or has a flag, right or wrong */
 	int flagsOf(int player) const;
 	int threeBV() const;	/**< the fewest left clicks that open every safe cell */
 	std::vector<int> winners() const;

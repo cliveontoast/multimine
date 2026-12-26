@@ -266,7 +266,8 @@ TEST("UI-13", "The chat starts with the Death match scores"){
 	Program* host = startProgram();
 	host->host();
 	CHECK(host->chatHas("5 pts for flagging a square"));
-	CHECK(host->chatHas("-40 for an incorrect flag, if the host stops the game"));
+	CHECK(host->chatHas("-40 for an incorrect flag at the end of the game"));
+	CHECK(host->chatHas("The game ends when every safe square is open, or when every square is open or flagged, even if a flag is wrong."));
 }
 
 TEST("UI-14", "On your own screen you are number 0"){

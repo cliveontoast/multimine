@@ -65,7 +65,7 @@ TEST("SCORE-2", "Whoever opens a wrong flag gets the number under it, and the ow
 TEST("SCORE-3", "A chord pays for every cell and charges for every mine"){
 	Table t;
 	t.server->set(IDC_EDIT_SCORE_REVEAL_MINE, 9);
-	deal(t.server, "*../..*", TOURNAMENT);
+	deal(t.server, "*.../..*.", TOURNAMENT);
 	t.one->open(1, 0); // a 2
 	t.one->flag(0, 1); // both flags are wrong
 	t.one->flag(1, 1);
@@ -93,7 +93,7 @@ TEST("SCORE-5", "Tournament cuts towards zero, on the running total of the click
 	}
 	t.server->set(IDC_EDIT_SCORE_MULTIPLIER, "1.5");
 	CHECK_EQUAL(2, t.earns("*...*", TOURNAMENT, 2, 0)); // 1.5 is cut to 1, then 2.5 to 2
-	deal(t.server, "*../..*", TOURNAMENT);
+	deal(t.server, "*.../..*.", TOURNAMENT);
 	t.one->open(1, 0); // 3
 	t.one->flag(0, 1);
 	t.one->flag(1, 1);
