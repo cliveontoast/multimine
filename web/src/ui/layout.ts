@@ -43,9 +43,10 @@ export function layout(columns: number, rows: number, otherPlayers: number): Lay
       carry = 54;
       fresh = true;
     }
-    scores.push({ x: 17 + 60 * place++, y: 17 + 31 * (row - 1) });
+    scores.push({ x: 17 + 60 * place++, y: 29 + 31 * (row - 1) });
   }
-  const barHeight = 10 + 31 * (otherPlayers === 0 ? 1 : row);
+  // 12 more than v27, for the words under the numbers (NEW-11).
+  const barHeight = 22 + 31 * (otherPlayers === 0 ? 1 : row);
   return {
     width: barWidth + 14,
     height: barHeight + fieldHeight + 21,

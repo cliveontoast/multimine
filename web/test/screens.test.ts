@@ -7,14 +7,14 @@ import { nextSmiley, type Smiley, type SmileyEvent } from "../src/ui/smiley.ts";
 
 test("layout of a Beginner board", () => {
   const l = layout(9, 9, 0);
-  expect(l).toMatchObject({ barWidth: 241, barHeight: 41, fieldY: 57, fieldWidth: 150, width: 255, height: 212, smileyX: 77 });
+  expect(l).toMatchObject({ barWidth: 241, barHeight: 53, fieldY: 69, fieldWidth: 150, width: 255, height: 224, smileyX: 77 });
 });
 
 test("three other scores fit in a row at the narrowest", () => {
   const at = (n: number) => layout(9, 9, n).scores.map((s) => [s.x, s.y]);
-  expect(at(7)).toEqual([[17, 48], [77, 48], [137, 48], [17, 79], [77, 79], [137, 79], [17, 110]]);
-  expect(layout(9, 9, 7).barHeight).toBe(10 + 31 * 4);
-  expect(layout(30, 16, 3).barHeight).toBe(10 + 31 * 2);
+  expect(at(7)).toEqual([[17, 60], [77, 60], [137, 60], [17, 91], [77, 91], [137, 91], [17, 122]]);
+  expect(layout(9, 9, 7).barHeight).toBe(22 + 31 * 4);
+  expect(layout(30, 16, 3).barHeight).toBe(22 + 31 * 2);
 });
 
 test("the top row holds score, smiley, flags, time and cells left, 6 apart (NEW-9)", () => {
