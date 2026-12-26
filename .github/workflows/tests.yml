@@ -26,8 +26,8 @@ jobs:
           - vs: 2026
             computer: windows-2025-vs2026
     steps:
-      - uses: actions/checkout@v4
-      - uses: microsoft/setup-msbuild@v2
+      - uses: actions/checkout@v7
+      - uses: microsoft/setup-msbuild@v3
       - name: Build the game and the tests
         run: msbuild src/multimine-vs${{ matrix.vs }}.sln -m -p:Configuration=Release -p:Platform=x86
       - name: Run the tests
