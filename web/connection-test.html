@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multimine connection test</title>
+<style>
+  :root { color-scheme: light dark; --edge: #8886; --good: #1a7f37; --bad: #c0392b; }
+  @media (prefers-color-scheme: dark) { :root { --good: #5fd38a; --bad: #ff8f80; } }
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.15rem; margin: 1.75rem 0 .5rem; }
+  textarea { box-sizing: border-box; width: 100%; height: 6.5rem; font: 13px/1.4 ui-monospace, Consolas, monospace; padding: .5rem; word-break: break-all; }
+  #result { height: 13rem; word-break: normal; }
+  button, select { font: inherit; padding: .5rem .9rem; margin: .25rem .4rem .25rem 0; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+  .note { font-size: .92rem; opacity: .8; }
+  #status { border: 1px solid var(--edge); border-radius: 6px; padding: .6rem .8rem; margin-top: 1.25rem; font-weight: 600; }
+  #status.good { color: var(--good); }
+  #status.bad { color: var(--bad); }
+</style>
+</head>
+<body>
+<h1>Multimine connection test, page 3</h1>
+<p>This checks whether two computers can connect straight to each other, the way the browser game will. Open this page on both, on <strong>different networks</strong>, and swap two codes by chat or email.</p>
+
+<div id="setup">
+  <label>This computer is on:
+    <select id="place"><option>Home</option><option>Work</option><option>Phone hotspot</option><option>Somewhere else</option></select>
+  </label>
+  <p>
+    <button id="first">1. I go first: make a code</button>
+    <button id="second">2. I was sent a code</button>
+  </p>
+</div>
+
+<section id="theirs" hidden>
+  <h2 id="theirsTitle"></h2>
+  <textarea id="paste" aria-labelledby="theirsTitle" spellcheck="false" autocomplete="off"></textarea>
+  <button id="use">Use this code</button>
+</section>
+
+<section id="ours" hidden>
+  <h2 id="oursTitle"></h2>
+  <textarea id="code" aria-labelledby="oursTitle" readonly></textarea>
+  <button id="copyCode">Copy code</button>
+  <p class="note">The code contains this computer's internet address, so send it only to the other tester. It works once, while this page stays open.</p>
+</section>
+
+<div id="status" role="status" hidden></div>
+<button id="giveUp" hidden>They pasted it, but nothing happened</button>
+
+<section id="done" hidden>
+  <h2>Result</h2>
+  <textarea id="result" aria-label="Result" readonly></textarea>
+  <button id="copyResult">Copy result</button>
+  <p class="note">The result has no internet addresses in it. This page doesn't send it anywhere.</p>
+</section>
+<p><button id="again" hidden>Start again</button></p>
+
+<p class="note">The page asks one outside service, Cloudflare's free STUN server, "what is my address?". Nothing else passes through a server. Two tabs on one computer only show that the page itself works.</p>
+
+<script>
+"use strict";
+const STUN = "stun:stun.cloudflare.com:3478";
+const PAGE = 3; // goes up with each change, because both sides must use the same page
+const GATHER_MS = 10000; // stop waiting for addresses after this
+const CONNECT_MS = 90000; // the first computer gives up after this
+const RETRY_MS = 4000; // offer the browser the other side's addresses again this often
+const MESSAGES = 20;
+const $ = (id) => document.getElementById(id);
+const show = (id, on = true) => { $(id).hidden = !on; };
+
+let pc = null;
+let first = false;
+let finished = false;
+let timer = 0;
+let retry = 0;
+let history = []; // what the browser said about the connection, and when
+let started = 0;
+const note = (text) => history.push(`${text} ${Math.round((performance.now() - started) / 1000)}s`);
+let run = 0; // goes up on "Start again", so that old answers are ignored
+let otherPlace = "unknown";
+let ours = [];
+let heard = {}; // for each kind of address, what was sent and what arrived
+let watcher = 0;
+let others = [];
+
+function status(text, kind = "") {
+  $("status").textContent = text;
+  $("status").className = kind;
+  show("status");
+}
+
+// Codes ----------------------------------------------------------------------------------
+
+async function through(bytes, stream) {
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+}
+async function encode(value) {
+  const bytes = await through(new TextEncoder().encode(JSON.stringify(value)), new CompressionStream("deflate-raw"));
+  let text = "";
+  for (const b of bytes) text += String.fromCharCode(b);
+  return `MM1.${btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}.`;
+}
+/** Null when it isn't a whole code. Spaces and line breaks added by a chat program don't matter. */
+async function decode(text) {
+  const found = /MM1\.([\w-]+)\./.exec(text.replace(/\s+/g, ""));
+  if (!found) return null;
+  try {
+    const raw = atob(found[1].replace(/-/g, "+").replace(/_/g, "/"));
+    const bytes = await through(Uint8Array.from(raw, (c) => c.charCodeAt(0)), new DecompressionStream("deflate-raw"));
+    const v = JSON.parse(new TextDecoder().decode(bytes));
+    return (v.type === "offer" || v.type === "answer") && typeof v.sdp === "string" && typeof v.place === "string" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+// Addresses ------------------------------------------------------------------------------
+
+const family = (address) => (!address || address.endsWith(".local") ? "" : address.includes(":") ? "IPv6" : "IPv4");
+/** What kinds of address a description offers, without the addresses. */
+function kinds(sdp) {
+  const found = new Set();
+  for (const [, protocol, address, type] of sdp.matchAll(/^a=candidate:\S+ \d+ (\S+) \d+ (\S+) \d+ typ (\S+)/gm)) {
+    if (protocol.toLowerCase() !== "udp") continue;
+    const f = family(address);
+    if (type === "srflx") found.add(`${f} internet address`);
+    else if (f === "") found.add("local address (hidden by the browser)");
+    else if (f === "IPv6" && /^[23]/.test(address)) found.add("IPv6 internet address");
+    else found.add(`${f} local address`);
+  }
+  return [...found].sort();
+}
+
+// Connecting -----------------------------------------------------------------------------
+
+function open() {
+  pc = new RTCPeerConnection({ iceServers: [{ urls: STUN }] });
+  const mine = pc;
+  // Both sides open the same numbered channel, so neither has to wait for the other's.
+  const channel = pc.createDataChannel("test", { negotiated: true, id: 0 });
+  channel.onopen = () => { if (pc === mine) measure(mine, channel); };
+  pc.onconnectionstatechange = () => {
+    if (pc !== mine || finished) return;
+    // Chromium says "failed" after 15 seconds, but starts again when it is given more addresses.
+    note(pc.connectionState);
+  };
+  clearInterval(watcher);
+  watcher = setInterval(() => void listen(mine), 1000);
+  return pc;
+}
+
+/** Keeps the highest counts seen, because browsers forget addresses that failed. */
+async function listen(connection) {
+  let stats;
+  try { stats = await connection.getStats(); } catch { return; }
+  if (pc !== connection) return;
+  const now = {};
+  for (const s of stats.values()) {
+    if (s.type !== "candidate-pair") continue;
+    const [local, remote] = [stats.get(s.localCandidateId), stats.get(s.remoteCandidateId)];
+    const f = family(remote?.address ?? remote?.ip) || family(local?.address ?? local?.ip) || "hidden";
+    const n = (now[f] ??= { sent: 0, answers: 0, theirs: 0, unexpected: 0 });
+    n.sent += s.requestsSent ?? NaN; // Firefox doesn't count these
+    n.answers += s.responsesReceived ?? 0;
+    n.theirs += s.requestsReceived ?? NaN;
+    // An address nobody told us about means that something arrived from it.
+    if (remote?.candidateType === "prflx") n.unexpected++;
+  }
+  for (const [f, n] of Object.entries(now)) {
+    const h = (heard[f] ??= { sent: 0, answers: 0, theirs: 0, unexpected: 0 });
+    for (const k in n) h[k] = Math.max(h[k], n[k]); // stays NaN once unknown
+  }
+}
+
+/**
+ * Uses the other side's code. Firefox gives up for good about 11 seconds after the last
+ * address it was given stops answering, often before the reply code has been pasted. So
+ * the addresses are held back from the description and given again every few seconds.
+ */
+async function useCode(connection, code) {
+  const lines = code.sdp.split("\r\n");
+  const candidates = lines.filter((l) => l.startsWith("a=candidate:")).map((l) => l.slice(2));
+  const sdpMid = lines.find((l) => l.startsWith("a=mid:"))?.slice(6) ?? "0";
+  const sdp = lines.filter((l) => !l.startsWith("a=candidate:") && l !== "a=end-of-candidates").join("\r\n");
+  await connection.setRemoteDescription({ type: code.type, sdp });
+  let turn = 0;
+  const give = () => {
+    if (connection.connectionState === "connected" || connection.signalingState === "closed") return clearInterval(retry);
+    turn++;
+    // A new label each time, so that the browser doesn't skip it as one it already has.
+    for (const c of candidates)
+      connection.addIceCandidate({ candidate: c.replace(/^candidate:\S+/, `candidate:${turn}${candidates.indexOf(c)}`), sdpMid }).catch(() => {});
+  };
+  return () => { give(); clearInterval(retry); retry = setInterval(give, RETRY_MS); };
+}
+
+function gathered(connection) {
+  return new Promise((resolve) => {
+    if (connection.iceGatheringState === "complete") return resolve();
+    const done = () => resolve();
+    setTimeout(done, GATHER_MS);
+    connection.addEventListener("icegatheringstatechange", () => connection.iceGatheringState === "complete" && done());
+  });
+}
+
+async function makeCode(title) {
+  const now = run;
+  status("Finding this computer's addresses. This can take 10 seconds.");
+  await gathered(pc);
+  if (now !== run) return false;
+  const { type, sdp } = pc.localDescription;
+  ours = kinds(sdp);
+  $("code").value = await encode({ page: PAGE, type, sdp, place: $("place").value });
+  $("oursTitle").textContent = title;
+  show("ours");
+  return true;
+}
+
+$("first").onclick = async () => {
+  first = true;
+  begin();
+  await pc.setLocalDescription(await pc.createOffer());
+  if (!(await makeCode("Step 1: send this code to the other person"))) return;
+  $("theirsTitle").textContent = "Step 2: paste the code they send back";
+  show("theirs");
+  status("Waiting for their code.");
+};
+
+$("second").onclick = () => {
+  first = false;
+  begin();
+  $("theirsTitle").textContent = "Step 1: paste the code you were sent";
+  show("theirs");
+  $("paste").focus();
+};
+
+function begin() {
+  started = performance.now();
+  open();
+  show("setup", false);
+  show("again");
+}
+
+$("use").onclick = async () => {
+  const now = run;
+  const code = await decode($("paste").value);
+  if (now !== run) return;
+  const wanted = first ? "answer" : "offer";
+  if (!code) return status("That isn't a whole code. Copy all of it, from MM1. to the last full stop.", "bad");
+  if (code.type !== wanted)
+    return status(first ? "That is a first code. Paste the one they made after using yours." : "That is a reply code. Ask for the one made with button 1.", "bad");
+  if (code.page !== PAGE)
+    return status("That code was made by a different version of this page. Open the same version on both, then press Start again on both.", "bad");
+  $("use").disabled = true;
+  note("pasted");
+  let connect;
+  try {
+    connect = await useCode(pc, code);
+  } catch {
+    $("use").disabled = false;
+    return status("The browser didn't accept that code. Press Start again on both computers.", "bad");
+  }
+  otherPlace = code.place.slice(0, 40);
+  others = kinds(code.sdp);
+  if (first) {
+    connect();
+    status("Connecting. This can take up to 90 seconds. Keep this page open on both computers.");
+    timer = setTimeout(failed, CONNECT_MS);
+    return;
+  }
+  await pc.setLocalDescription(await pc.createAnswer());
+  connect();
+  if (!(await makeCode("Step 2: send this code back to them")) || finished) return;
+  status("Waiting for them to paste your code. On a phone, come straight back to this page after sending it.");
+  show("giveUp");
+};
+$("giveUp").onclick = () => failed();
+
+// Results --------------------------------------------------------------------------------
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const middle = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
+
+/** Which addresses the connection ended up using. */
+async function path(connection) {
+  const stats = await connection.getStats();
+  let pair = null;
+  for (const s of stats.values()) if (s.type === "transport" && s.selectedCandidatePairId) pair = stats.get(s.selectedCandidatePairId);
+  if (!pair) for (const s of stats.values()) if (s.type === "candidate-pair" && (s.selected || (s.nominated && s.state === "succeeded"))) pair = s;
+  if (!pair) return null;
+  const [local, remote] = [stats.get(pair.localCandidateId), stats.get(pair.remoteCandidateId)];
+  return {
+    family: family(local?.address ?? local?.ip) || family(remote?.address ?? remote?.ip),
+    local: local?.candidateType ?? "unknown",
+    remote: remote?.candidateType ?? "unknown",
+    protocol: (local?.protocol ?? "unknown").toUpperCase(),
+  };
+}
+
+/** Sends messages both ways. The other side sends each one back. */
+async function measure(connection, channel) {
+  clearTimeout(timer);
+  clearInterval(retry);
+  show("giveUp", false);
+  status("Connected. Sending test messages...");
+  const times = [];
+  let received = 0;
+  let theirFamily = "";
+  let theirCount = -1;
+  channel.onmessage = (e) => {
+    let m;
+    try { m = JSON.parse(e.data); } catch { return; }
+    if (m.kind === "ping") { received++; channel.send(JSON.stringify({ kind: "pong", at: m.at })); }
+    else if (m.kind === "pong") times.push(performance.now() - m.at);
+    else if (m.kind === "path") theirFamily = m.family === "IPv4" || m.family === "IPv6" ? m.family : "";
+    else if (m.kind === "count") theirCount = Number(m.received) || 0;
+  };
+  const send = (m) => { if (channel.readyState === "open") channel.send(JSON.stringify(m)); };
+  for (let i = 0; i < MESSAGES; i++) {
+    send({ kind: "ping", at: performance.now() });
+    await wait(100);
+  }
+  for (let i = 0; i < 30 && (times.length < MESSAGES || received < MESSAGES); i++) await wait(100);
+  const way = await path(connection);
+  send({ kind: "path", family: way?.family ?? "" });
+  send({ kind: "count", received });
+  for (let i = 0; i < 30 && theirCount < 0; i++) await wait(100);
+  if (pc !== connection) return;
+  const ip = way?.family || theirFamily || "IPv4 or IPv6 (hidden by the browser)";
+  const names = { host: "own address", srflx: "address seen from outside", prflx: "address found while connecting", relay: "relay" };
+  const good = times.length === MESSAGES && theirCount === MESSAGES;
+  finish(good ? "Connected. The test worked." : "Connected, but some messages were lost.", good ? "good" : "bad", [
+    `Result: ${good ? "connected" : "connected, with lost messages"}`,
+    `Type: ${ip}, ${way?.protocol ?? "unknown"}, direct`,
+    `Path: ${names[way?.local] ?? "unknown"} here, ${names[way?.remote] ?? "unknown"} there`,
+    `Round trip: ${times.length ? `${Math.round(middle(times))} ms (slowest ${Math.round(Math.max(...times))} ms)` : "not measured"}`,
+    `Messages: ${Math.max(0, theirCount)} of ${MESSAGES} arrived there, ${received} of ${MESSAGES} arrived here`,
+  ]);
+}
+
+const count = (n) => (Number.isNaN(n) ? "not counted" : n);
+
+function failed() {
+  if (finished) return;
+  finish("Could not connect. Press Start again on both computers to try once more.", "bad", ["Result: could not connect"]);
+  pc.close();
+}
+
+function finish(message, kind, lines) {
+  finished = true;
+  clearTimeout(timer);
+  clearInterval(retry);
+  clearInterval(watcher);
+  show("giveUp", false);
+  show("theirs", false);
+  show("ours", false);
+  status(message, kind);
+  const list = (found) => found.join(", ") || "nothing";
+  $("result").value = [
+    `Multimine connection test, page ${PAGE}`,
+    `When: ${new Date().toLocaleString()}`,
+    `This computer: ${$("place").value}`,
+    `Other computer: ${otherPlace}`,
+    ...lines,
+    `Button pressed here: ${first ? 1 : 2}`,
+    ...Object.entries(heard).map(([f, n]) => `${f}: sent ${count(n.sent)}, answers ${n.answers}, received ${count(n.theirs)}, new addresses ${n.unexpected}`),
+    `Steps: ${history.join(", ")}`,
+    `Found here: ${list(ours)}`,
+    `Found there: ${list(others)}`,
+    `Browser: ${/(Edg|Firefox|Chrome|Version)\/(\d+)/.exec(navigator.userAgent.replace(/Chrome(?=.*Edg)/, ""))?.slice(1).join(" ").replace("Version", "Safari") ?? "unknown"}`,
+  ].join("\n");
+  show("done");
+}
+
+// Buttons --------------------------------------------------------------------------------
+
+async function copy(area, button) {
+  const before = button.textContent;
+  let ok = true;
+  try {
+    await navigator.clipboard.writeText(area.value);
+  } catch {
+    area.select();
+    ok = document.execCommand("copy");
+  }
+  button.textContent = ok ? "Copied" : "Press Ctrl+C to copy";
+  setTimeout(() => (button.textContent = before), 2000);
+}
+$("copyCode").onclick = () => copy($("code"), $("copyCode"));
+$("copyResult").onclick = () => copy($("result"), $("copyResult"));
+
+$("again").onclick = () => {
+  run++;
+  clearTimeout(timer);
+  pc?.close();
+  pc = null;
+  finished = false;
+  otherPlace = "unknown";
+  ours = [];
+  others = [];
+  history = [];
+  heard = {};
+  clearInterval(retry);
+  clearInterval(watcher);
+  $("paste").value = $("code").value = $("result").value = "";
+  $("use").disabled = false;
+  for (const id of ["theirs", "ours", "done", "status", "giveUp", "again"]) show(id, false);
+  show("setup");
+};
+
+if (!window.RTCPeerConnection || !window.CompressionStream) {
+  show("setup", false);
+  status("This browser is too old for the test, or direct connections are switched off in it.", "bad");
+}
+</script>
+</body>
+</html>
