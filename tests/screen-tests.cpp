@@ -28,7 +28,7 @@ static int mainWindowCommand(Program* p, int command){
 	return (int)fakeWindows.dialogs.size();
 }
 
-TEST("UI-1", "A practice board of 10x10 with 20 mines, without score, timer, flags or end"){
+TEST("UI-1", "A practice board of 10x10 with 20 mines, without score, timer or end"){
 	Program* p = startProgram();
 	Minefield* mf = p->gcc->mf;
 	CHECK_EQUAL(10, mf->getSizeX());
@@ -37,8 +37,6 @@ TEST("UI-1", "A practice board of 10x10 with 20 mines, without score, timer, fla
 	for(i = 0; i < 100; i++)
 		mines += mf->cells(i % 10, i / 10)->isBomb;
 	CHECK_EQUAL(20, mines);
-	p->rightClick(0, 0); // BUG-8
-	CHECK_EQUAL(string(100, '.'), p->cells());
 	for(i = 0; i < 100; i++)
 		p->leftClick(i % 10, i / 10);
 	CHECK_EQUAL(string(100, '0'), p->cells());
@@ -306,6 +304,50 @@ TEST("UI", "The menu opens About, which has the version, and the others"){
 	press(about, IDOK);
 	CHECK_EQUAL(1, mainWindowCommand(p, IDM_HELP_CONTACT));
 	CHECK(fakeWindows.dialog(IDD_CONTACT) != NULL);
+}
+
+TEST("NEW-12", "Right click flags the practice board, and a chord uses the flags"){
+	Program* p = startProgram();
+	Minefield* mf = p->gcc->mf;
+	string before = p->cells();
+	p->rightClick(3, 4);
+	CHECK_EQUAL('A', p->cells()[43]);
+	CHECK(p->cellLooksLike(3, 4, IDB_CELL_FLAG, p->gui->cBg->ToCOLORREF(), p->gcc->players[0].colour->ToCOLORREF()));
+	CHECK_EQUAL(1, p->shown(p->gui->bgui));
+	p->leftClick(3, 4); // your own flag keeps it closed
+	CHECK_EQUAL('A', p->cells()[43]);
+	p->rightClick(3, 4);
+	CHECK_EQUAL(before, p->cells());
+	CHECK_EQUAL(0, p->shown(p->gui->bgui)); // BUG-8: it went below 0
+
+	// flag every mine, open one number beside a mine, and chord on it
+	int mines = 0, chordX = -1, chordY = -1;
+	for(int i = 0; i < 100; i++){
+		int x = i % 10, y = i / 10;
+		if(mf->cells(x, y)->isBomb){
+			p->rightClick(x, y);
+			mines++;
+		}
+		else if(mf->cells(x, y)->neighbourBombs > 0)
+			chordX = x, chordY = y;
+	}
+	CHECK_EQUAL(mines, p->shown(p->gui->bgui));
+	p->leftClick(chordX, chordY);
+	p->middleClick(chordX, chordY);
+	for(int dx = -1; dx <= 1; dx++){
+		for(int dy = -1; dy <= 1; dy++){
+			int x = chordX + dx, y = chordY + dy;
+			if(x >= 0 && y >= 0 && x < 10 && y < 10)
+				CHECK_EQUAL(mf->cells(x, y)->isBomb ? 'A' : '0', p->cells()[y*10 + x]);
+		}
+	}
+
+	p->host();
+	p->begin();
+	CHECK_EQUAL(0, p->shown(p->gui->bgui)); // the flags stay behind
+	p->leave();
+	CHECK_EQUAL(string(100, '.'), p->cells());
+	CHECK_EQUAL(0, p->shown(p->gui->bgui));
 }
 
 TEST("NEW-9", "The cells left: every safe cell that is not open, also under a flag"){
