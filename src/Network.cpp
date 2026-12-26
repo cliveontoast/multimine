@@ -459,6 +459,7 @@ void Network::processPendingMessage(mmpMSG head, int player){
 			{
 				mmpMSG_server_broadcast_begin_game* msg = (mmpMSG_server_broadcast_begin_game*)head.data;
 				gcc->trust = msg->trust;
+				gcc->mines = msg->mines;
 				gcc->beginNewGame(msg->width, msg->height, msg->trust == FULL_TRUST ? msg->mines : 0, msg->seed, msg->game_type);
 				break;
 			}

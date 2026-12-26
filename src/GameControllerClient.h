@@ -92,6 +92,14 @@ public:
 	*/
 	int tryClick(Point* p, GUI::Mouse_Action mouse_action, int button_state);
 
+	DigitalDisplay* ddcl;	/**< the digits that show how many cells are left */
+	int mines;	/**< how many mines there are. mf doesn't know this in zero trust, only the server does */
+
+	/** The game ends when every cell without a mine is open.
+	*	@return how many of them are not open yet, wrong flags included. 999 if there are more.
+	*/
+	int countCellsLeft();
+	void showCellsLeft();	/**< puts the count of cells left on the screen */
 	void countFlags();	/**< sets the flag counter to the number of our flags on the board */
 
 	/**	i dont know why the fuck i need this, i should be able to have direct

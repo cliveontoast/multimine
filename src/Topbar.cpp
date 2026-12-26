@@ -1,11 +1,12 @@
 #include "multimine.h"
 #include "Topbar.h"
 
-Topbar::Topbar(GUI* gui, DigitalDisplayGUI* _timer, DigitalDisplayGUI* _bomb_counter, SmilieGUI* _smilie,
+Topbar::Topbar(GUI* gui, DigitalDisplayGUI* _timer, DigitalDisplayGUI* _bomb_counter, DigitalDisplayGUI* _cells_left, SmilieGUI* _smilie,
 			   Point* topLeft, Color* cTop, Color* cBottom, int border):
 BlockGUI(gui, topLeft, size = new Point(0,0), cTop, cBottom, border){
 	timer = _timer;
 	bombCounter = _bomb_counter;
+	cellsLeft = _cells_left;
 	smilie = _smilie;
 	spacing = new Point(6, 6);
 	players = new SLList;
@@ -77,8 +78,9 @@ void Topbar::requestRedraw(){
 int Topbar::getMinWidth(){
 	return timer->size->X + 
 		bombCounter->size->X + 
+		cellsLeft->size->X + 
 		smilie->size.X + 
-		spacing->X*5 + 
+		spacing->X*6 + 
 		((Player*)(players->Head->Next->Data))->ddgui->size->X + 
 		border*2;
 }
@@ -140,7 +142,10 @@ void Topbar::setDisplayCoordinates(){
 
 	int beginning = cplayer->tl->X;
 
-	timer->topLeft->X = topLeft->X + size->X - border - spacing->X - timer->size->X;
+	cellsLeft->topLeft->X = topLeft->X + size->X - border - spacing->X - cellsLeft->size->X;
+	cellsLeft->topLeft->Y = cplayer->tl->Y;
+
+	timer->topLeft->X = cellsLeft->topLeft->X - spacing->X - timer->size->X;
 	timer->topLeft->Y = cplayer->tl->Y;
 
 	bombCounter->topLeft->X = timer->topLeft->X - spacing->X - bombCounter->size->X;
