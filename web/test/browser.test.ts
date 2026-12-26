@@ -257,11 +257,34 @@ inBrowser("two windows play a game with the mouse: settings, get ready, clicks, 
 
 inBrowser("the numbers' words fit under them (NEW-11)", async () => {
   const p = await open("7");
-  const widths = await p.js(`
-    const g = document.createElement("canvas").getContext("2d");
-    g.font = '11px "Microsoft Sans Serif", Arial, sans-serif';
-    return ["flagged", "timer", "remaining"].map((w) => g.measureText(w).width)`);
-  for (const w of widths) expect(w).toBeLessThanOrEqual(51);
+  const words = () =>
+    p.js(`
+      const c = canvas().getBoundingClientRect();
+      return [...document.querySelectorAll(".word")].map((w) => {
+        const r = w.getBoundingClientRect();
+        return { text: w.textContent, left: r.left - c.left, right: r.right - c.left, top: r.top - c.top, bottom: r.bottom - c.top, room: c.width };
+      })`);
+  const check = async () => {
+    const all = await words();
+    expect(all.map((w: any) => w.text)).toEqual(["flagged", "timer", "remaining"]);
+    all.forEach((w: any, i: number) => {
+      expect(Math.abs((w.left + w.right) / 2 - (w.room - 14 - [134, 87, 40][i]! + 20.5))).toBeLessThan(0.6);
+      expect(w.right - w.left).toBeLessThanOrEqual(51);
+      expect(w.top).toBeGreaterThanOrEqual(42); // under the number
+      expect(w.bottom).toBeLessThanOrEqual(60); // above the edge of the bar
+      if (i) expect(w.left).toBeGreaterThan(all[i - 1].right);
+    });
+    return all[0].room;
+  };
+  const narrow = await check();
+  // They move along when the board gets wider.
+  await p.js(`press("Create Server..."); press("Start Server")`);
+  await p.until(`document.body.textContent.includes("This client successfully connected")`);
+  await p.js(`press("OK")`);
+  await p.until(`$("Connected to -= A nameless server =-")`);
+  await p.js(`choose("Preset Size", "Expert"); press("Start game")`);
+  await p.until(`canvas().width > 480`);
+  expect(await check()).toBeGreaterThan(narrow);
 }, 20_000);
 
 inBrowser("the server window stays clear of the board, on a computer and on a phone", async () => {

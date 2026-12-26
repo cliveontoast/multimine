@@ -16,6 +16,8 @@ export interface Layout {
   flagsX: number;
   /** The safe cells left to open, after the time (NEW-9). */
   leftX: number;
+  /** What each number to the right of the smiley counts, and the middle of the word (NEW-11). */
+  words: { text: string; middle: number }[];
   /** One for each other player, in order. */
   scores: { x: number; y: number }[];
 }
@@ -47,6 +49,7 @@ export function layout(columns: number, rows: number, otherPlayers: number): Lay
   }
   // 12 more than v27, for the words under the numbers (NEW-11).
   const barHeight = 22 + 31 * (otherPlayers === 0 ? 1 : row);
+  const [flagsX, timerX, leftX] = [barWidth - 134, barWidth - 87, barWidth - 40];
   return {
     width: barWidth + 14,
     height: barHeight + fieldHeight + 21,
@@ -58,9 +61,14 @@ export function layout(columns: number, rows: number, otherPlayers: number): Lay
     fieldHeight,
     smileyX: Math.min(barWidth - 164, Math.trunc(barWidth / 2) - 15),
     smileyY: 17,
-    timerX: barWidth - 87,
-    flagsX: barWidth - 134,
-    leftX: barWidth - 40,
+    timerX,
+    flagsX,
+    leftX,
+    words: [
+      { text: "flagged", middle: flagsX + 20.5 },
+      { text: "timer", middle: timerX + 20.5 },
+      { text: "remaining", middle: leftX + 20.5 },
+    ],
     scores,
   };
 }

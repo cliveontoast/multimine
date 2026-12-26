@@ -110,7 +110,7 @@ Clive decided on 24 December 2026 that this version need not match v27, so its b
 - **The game ends when every safe cell is open (NEW-8).** In v27 a wrong flag on the last safe cell also ended it.
 - **It also ends when every cell is claimed (BUG-32)**, open or flagged, mines included, even if a flag is wrong. The wrong flags are crossed out and pay the end-of-game penalty, in all three game types. A closed cell without a flag keeps the game going.
 - **Cells left (NEW-9).** The number after the time, at the right end of the top row, is how many safe cells are still to be opened. The game ends at 0. A safe cell under a wrong flag still counts, and more than 999 shows as 999. A window for a board narrower than 15 columns is 47 pixels wider than v27's, to make room.
-- **A word under each number (NEW-11)** to the right of the smiley: "flagged", "timer" and "remaining". The top bar is 12 pixels taller to make room.
+- **A word under each number (NEW-11)** to the right of the smiley: "flagged", "timer" and "remaining", as text that stays sharp when zoomed. The top bar is 12 pixels taller to make room.
 - **Everyone gets sunglasses when the game ends (NEW-10)**, as in v27, also after "Stop game". For a few days only the winner did.
 - **Scoring is otherwise v27's**, odd spread scoring included (SCORE-4). `test/rules.test.ts` plays 1,500 random games against a model of v27, kept in `test/v27`, to check it, each until NEW-1 first matters. In 3BV it compares only the cells, because NEW-5 changes the scores.
 - **Joining during the countdown** gets you into that game. Joining later means waiting, with a practice board that works.
