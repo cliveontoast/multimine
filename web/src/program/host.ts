@@ -6,7 +6,7 @@ import {
   Control, T, cleanName, readToServer,
   type Box, type Boxes, type Identity, type ToPlayer, type ToServer,
 } from "./messages.ts";
-import { MESSAGES, OLDEST_VERSION, PRESETS, START_DELAY, TRUSTS, Trust, VERSION, freeMine } from "./texts.ts";
+import { JOIN_VERSION, MESSAGES, PRESETS, START_DELAY, TRUSTS, Trust, freeMine } from "./texts.ts";
 import type { Connection, Listener, Transport } from "./transport.ts";
 
 export interface HostHooks {
@@ -269,7 +269,7 @@ export class Host {
     };
     this.waiting.delete(c);
     if (m.serverNumber !== this.serverNumber) return turnAway({ type: 0, reason: 2, extra: m.serverNumber });
-    if (m.version < OLDEST_VERSION) return turnAway({ type: 0, reason: 1, extra: VERSION });
+    if (m.version < JOIN_VERSION) return turnAway({ type: 0, reason: 1, extra: JOIN_VERSION });
     let n = 1;
     while (this.seats.has(n)) n++;
     if (n > this.limit) return turnAway({ type: 3 });

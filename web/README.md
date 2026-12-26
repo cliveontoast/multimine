@@ -68,7 +68,7 @@ Clive decided on 24 December 2026 that this version need not match v27, so its b
 - **Joining during the countdown** gets you into that game. Joining later means waiting, with a practice board that works.
 - **The practice board** takes flags, and works again after you leave a server.
 - **A board too big for the screen** scrolls (BUG-19).
-- **Its own messages:** this can't play with the C++ program. Its version is 97, and the About page also shows the commit it was built from. A `+` after that means `web/` had changes that weren't committed.
+- **Its own messages:** this can't play with the C++ program. Both show version 29, but joining checks a separate number (`JOIN_VERSION`). The About page also shows the commit it was built from. A `+` after that means `web/` had changes that weren't committed.
 - **Hosting:** Start Server puts both lists back to their first entry. The host sees no "Server closed" message when closing the server window.
 - **Windows:** Join, "Get ready" and message boxes don't block the same windows as in v27.
 - **Luigi's buttons** only close the box. They don't open the old web page.

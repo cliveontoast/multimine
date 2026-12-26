@@ -6,7 +6,7 @@ import {
   BOXES, Control, T, cleanChat, cleanName, readToPlayer,
   type Box, type Details, type Identity, type ToPlayer, type ToServer,
 } from "./messages.ts";
-import { DEFAULT_PORT, MESSAGES, PRESETS, SCORING_TEXT, VERSION, beforeConnecting, networkError, refusal, won } from "./texts.ts";
+import { DEFAULT_PORT, JOIN_VERSION, MESSAGES, PRESETS, SCORING_TEXT, beforeConnecting, networkError, refusal, won } from "./texts.ts";
 import type { Connection, Transport } from "./transport.ts";
 
 export interface PlayerHooks {
@@ -196,7 +196,7 @@ export class Player {
         if (this.joined) return;
         game.setLimit(m.playerLimit);
         this.others.clear();
-        this.connection!.send({ type: 2, ...this.me, serverNumber: m.serverNumber, version: VERSION } satisfies ToServer);
+        this.connection!.send({ type: 2, ...this.me, serverNumber: m.serverNumber, version: JOIN_VERSION } satisfies ToServer);
         break;
       case T.Refused:
         this.turnedAway(...refusal(m.reason, m.extra));
