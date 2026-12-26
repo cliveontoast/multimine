@@ -151,4 +151,5 @@
     <ResourceCompile Include="..\src\Script1.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Import Project="..\src\commit.targets" />
 </Project>

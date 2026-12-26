@@ -32,3 +32,10 @@ jobs:
         run: msbuild src/multimine-vs${{ matrix.vs }}.sln -m -p:Configuration=Release -p:Platform=x86
       - name: Run the tests
         run: tests\build\Release\multimine-tests.exe
+      - name: Build the game as if from a zip, without git
+        run: |
+          Copy-Item src $env:RUNNER_TEMP\zip -Recurse
+          Remove-Item $env:RUNNER_TEMP\zip\build -Recurse
+          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'git' }) -join ';'
+          if (Get-Command git -ErrorAction SilentlyContinue) { throw 'git is still there' }
+          msbuild $env:RUNNER_TEMP\zip\multimine.vcxproj -m -p:Configuration=Release -p:Platform=Win32
