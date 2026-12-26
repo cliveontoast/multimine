@@ -114,7 +114,7 @@ Clive decided on 24 December 2026 that this version need not match v27, so its b
 - **Everyone gets sunglasses when the game ends (NEW-10)**, as in v27, also after "Stop game". For a few days only the winner did.
 - **Scoring is otherwise v27's**, odd spread scoring included (SCORE-4). `test/rules.test.ts` plays 1,500 random games against a model of v27, kept in `test/v27`, to check it, each until NEW-1 first matters. In 3BV it compares only the cells, because NEW-5 changes the scores.
 - **Joining during the countdown** gets you into that game. Joining later means waiting, with a practice board that works.
-- **The practice board** takes flags, and works again after you leave a server.
+- **The practice board takes flags (NEW-12).** A right click there places and removes a flag, as in a game, the counter counts them, and an open-around click uses them. The board works again after you leave a server.
 - **A board too big for the screen** scrolls (BUG-19).
 - **Its own messages:** this can't play with the C++ program. Both show version 29, but joining checks a separate number (`JOIN_VERSION`). The About page also shows the commit it was built from. A `+` after that means `web/` had changes that weren't committed.
 - **Hosting:** Start Server puts both lists back to their first entry. The host sees no "Server closed" message when closing the server window.
