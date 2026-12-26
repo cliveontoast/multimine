@@ -194,7 +194,7 @@ export class Host {
 
   private getReady(n: number): void {
     const { width, height, mines, seed } = this.game!.board;
-    this.tell(n, { type: 13, width, height, board: this.boardShared ? { mines, seed } : null });
+    this.tell(n, { type: 13, width, height, mines, seed: this.boardShared ? seed : null });
   }
 
   private beginGame(): void {
