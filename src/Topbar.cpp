@@ -122,11 +122,33 @@ int Topbar::getMinHeight(int width){
 	if(!other_players)
 		heightcount--;
 
-	return (heightcount*(cplayer->ddgui->size->Y + spacing->Y) + spacing->Y + border*2);
+	return (heightcount*(cplayer->ddgui->size->Y + spacing->Y) + spacing->Y + border*2 + label_height);
 }
 
 void Topbar::drawBorder(){
 	BlockGUI::drawBorder();
+}
+
+void Topbar::drawLabels(){
+	drawLabel(bombCounter, L"flagged");
+	drawLabel(timer, L"timer");
+	drawLabel(cellsLeft, L"remaining");
+}
+
+void Topbar::drawLabel(DigitalDisplayGUI* above, const WCHAR* text){
+	Font font(FontFamily::GenericSansSerif(), 11, FontStyleRegular, UnitPixel);
+	SolidBrush black(Color::Black);
+	StringFormat centred(StringFormatFlagsNoWrap | StringFormatFlagsNoClip);
+	centred.SetAlignment(StringAlignmentCenter);
+	centred.SetLineAlignment(StringAlignmentCenter);
+
+	centred.SetTrimming(StringTrimmingNone);
+
+	// the word may be a little wider than the number
+	RectF below((REAL)(above->topLeft->X - spacing->X*2), (REAL)(above->topLeft->Y + above->size->Y + 1),
+		(REAL)(above->size->X + spacing->X*4), (REAL)label_height);
+	gui->g->SetTextRenderingHint(TextRenderingHintSingleBitPerPixelGridFit);
+	gui->g->DrawString(text, -1, &font, below, &centred, &black);
 }
 
 /** Once the size has been agreed apon, this is called to set the locations
@@ -154,7 +176,7 @@ void Topbar::setDisplayCoordinates(){
 	smilie->setTopLeft(MIN(bombCounter->topLeft->X-spacing->X-smilie->size.X,topLeft->X+size->X/2-smilie->size.X), timer->topLeft->Y);
 
 	bool new_line = true;
-	int cX, cY = topLeft->X + border + spacing->Y, cLine=1;
+	int cX, cY = topLeft->X + border + spacing->Y + label_height, cLine=1;
 	while(players->Advance()){
 		cplayer = (Player*)players->CurrentPtr->Data;
 		

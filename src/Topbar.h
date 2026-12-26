@@ -66,11 +66,18 @@ public:
 
 	void drawBorder();
 
+	/** Writes what each number on the right of the smilie is, below it
+	*/
+	void drawLabels();
+
 	void deleteAllPlayers();
 
 	void requestRedraw();
 
 private:
+	static const int label_height = 12;	/**< room for the labels, between the first two rows */
+
+	void drawLabel(DigitalDisplayGUI* above, const WCHAR* text);
 
 };
 
