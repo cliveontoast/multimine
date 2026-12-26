@@ -349,6 +349,20 @@ best = the highest total among players who started and are still there
 name everyone whose total is best
 ```
 
+- **Sunglasses (NEW-10):** when `over` becomes yes, every player who played puts them on, winner or not. Not if the game was stopped in the countdown.
+- **Cells left (NEW-9):** each player's program counts from its own screen, after every change to the board. It needs the number of mines in both trust modes, taken from the message that starts the game. The layout changes from [spec-screens.md](spec-screens.md) section 3 follow.
+
+```text
+left = width * height - mines - open cells that are not mines
+show the smaller of left and 999, in 3 digits, in the timer's colour
+
+barWidth     = the larger of 241 and fieldWidth
+cells left   at x = barWidth - 40, y = 17, size 41x25, sunken 1
+timer        at x = barWidth - 87
+flag counter at x = barWidth - 134
+smiley       at x = the smaller of barWidth - 164 and barWidth / 2 - 15
+```
+
 - **True 3BV (NEW-5):** when the board is made, give each empty area its own number, using a list and not recursion (BUG-27). Joined empty cells, corners included, share an area. Ignore `payable` and `useUpAreas`. Then, for every cell the click opens, whether by the click, a chord or a spread:
 
 ```text

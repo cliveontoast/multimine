@@ -90,6 +90,8 @@ public:
 
 	Point* pBombCounter; /**< The point where the bomb counter display is located. */
 
+	Point* pCellsLeft; /**< The point where the count of cells left is located. */
+
 	Point* pTimer; /**< The point where the timer displaye is located. */
 
 	Point* pTopbar; /**<	The point where the top bar begins. */
@@ -109,6 +111,8 @@ public:
 	DigitalDisplayGUI* tgui; /**< timer counter gui */
 
 	DigitalDisplayGUI* bgui; /**< bomb counter gui */
+
+	DigitalDisplayGUI* lgui; /**< cells left gui */
 
 	Point* mf_tl;	/**< the top left of the minefield */
 	Point* blockSize;	/**< the size of the cells in the minefield */
@@ -142,6 +146,8 @@ public:
 	bool addTopbar();
 
 	bool addBombCounter(DigitalDisplay* t);
+
+	bool addCellsLeft(DigitalDisplay* t);
 
 	void redrawSmilie();
 

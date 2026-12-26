@@ -22,6 +22,8 @@ GameController(_hWnd){
 	gui->addTimer(ddgt);
 	gui->addSmilie(s);
 	gui->addBombCounter(ddbc);
+	ddcl = new DigitalDisplay(3, 0);
+	gui->addCellsLeft(ddcl);
 	gui->addTopbar();
 
 	gui->addMinefield(mf);
@@ -254,7 +256,7 @@ void GameControllerClient::requestServerInformation(){
 	net->sendMessage(Network::mmp_client_request_server_details, NULL);
 
 	char* serverMessage = new char[500];
-	strcpy(serverMessage, "5 pts for flagging a square\r\n-40 for an incorrect flag, if the host stops the game\r\n-30 if someone clicks on your flag at it turns out the cell does not contain a mine\r\n-20 for clicking on a mine\r\n+x if you reveal a cell with x neighbouring mines.\r\n0 pts for revealing a nothing square and any squares it reveals.\0");
+	strcpy(serverMessage, "5 pts for flagging a square\r\n-40 for an incorrect flag, if the host stops the game\r\n-30 if someone clicks on your flag at it turns out the cell does not contain a mine\r\n-20 for clicking on a mine\r\n+x if you reveal a cell with x neighbouring mines.\r\n0 pts for revealing a nothing square and any squares it reveals.\r\nThe number after the time is how many safe squares are left to open.\0");
 	int i = SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_REPLACESEL, FALSE, (LPARAM)serverMessage);
 }
 
@@ -300,6 +302,7 @@ void GameControllerClient::ServerSendingDetails(char* _serverTitle, int port, in
 GameControllerClient::~GameControllerClient(){
 	delete gui;
 	delete s;
+	delete ddcl;
 }
 
 void GameControllerClient::processErrorMessage(Exception e){
@@ -330,6 +333,8 @@ void GameControllerClient::mouseEventMinefield(int player, Point* p,  GUI::Mouse
 		
 			if(ret == Minefield::mfrm_flag_point)
 				countFlags();
+			else if(ret != Minefield::mfrm_nothing)
+				showCellsLeft();
 		}
 	}
 	else if(mouse_action == GUI::ma_mouse_move){
@@ -421,6 +426,26 @@ void GameControllerClient::catchUpWithServer(){
 	if(!changed.empty())
 		gui->repaintCells(&changed);
 	countFlags();
+	showCellsLeft();
+}
+
+int GameControllerClient::countCellsLeft(){
+	int left = mf->getSizeX() * mf->getSizeY() - mines;
+	for(int x=0;x<mf->getSizeX();x++){
+		for(int y=0;y<mf->getSizeY();y++){
+			if(mf->cells(x, y)->cState == Cell::revealed && !mf->cells(x, y)->isBomb)
+				left--;
+		}
+	}
+	return MIN(left, 999); // the display has 3 digits
+}
+
+void GameControllerClient::showCellsLeft(){
+	int left = countCellsLeft();
+	if(left != ddcl->getInt()){
+		ddcl->setInt(left);
+		gui->redrawDigitalDisplayGUI(gui->lgui);
+	}
 }
 
 void GameControllerClient::countFlags(){
@@ -573,7 +598,9 @@ void GameControllerClient::leaveServer(){
 
 void GameControllerClient::startPracticeBoard(){
 	trust = FULL_TRUST; // nobody else is playing on it
-	GameController::beginNewGame(10, 10, 20, GetTickCount(), DEATHMATCH);
+	mines = 20;
+	GameController::beginNewGame(10, 10, mines, GetTickCount(), DEATHMATCH);
+	ddcl->setInt(countCellsLeft());
 	practice = true;
 	playing = false;
 	s->state = Smilie::Smile;
@@ -589,6 +616,7 @@ bool GameControllerClient::beginNewGame(int x, int y, int bombs, int seed, int g
 	}
 	practice = false;
 	unanswered.clear();
+	ddcl->setInt(countCellsLeft());
 
 	gui->mfgui->mfChange();
 	
