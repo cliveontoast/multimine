@@ -58,7 +58,7 @@ export function replay(line: string): string {
       there = there.filter((p) => p !== n);
     } else game.click(n, { o: Action.Open, f: Action.Flag, c: Action.Chord }[what!]!, parseInt(x!, 36), parseInt(y!, 36));
   }
-  const { wrongFlags, winners } = there.length ? game.end(there) : { wrongFlags: [], winners: [] };
+  const { wrongFlags, winners } = game.end(there);
   const cells = board.cells.map((c) => {
     const owner = Math.max(0, c.owner);
     return c.state === "closed" ? "." : c.state === "open" ? String(owner) : (wrongFlags.includes(c) ? "abcde" : "ABCDE")[owner];
