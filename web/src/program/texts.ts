@@ -81,4 +81,4 @@ export const SCORING_TEXT = `5 pts for flagging a square
 That also opens other players' flags, as if you had clicked on them.
 Mines are free until you open your first safe square, for 5 mines at most.
 The game ends when every safe square is open. A flag on one doesn't count.
-The number under the time is how many safe squares are left to open.`;
+The number after the time is how many safe squares are left to open.`;

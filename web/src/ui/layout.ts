@@ -14,9 +14,8 @@ export interface Layout {
   smileyY: number;
   timerX: number;
   flagsX: number;
-  /** The safe cells left to open, right under the time (NEW-9). */
+  /** The safe cells left to open, after the time (NEW-9). */
   leftX: number;
-  leftY: number;
   /** One for each other player, in order. */
   scores: { x: number; y: number }[];
 }
@@ -24,7 +23,7 @@ export interface Layout {
 export function layout(columns: number, rows: number, otherPlayers: number): Layout {
   const fieldWidth = 6 + CELL * columns;
   const fieldHeight = 6 + CELL * rows;
-  const barWidth = Math.max(194, fieldWidth);
+  const barWidth = Math.max(241, fieldWidth); // 194 in v27, without the cells left
 
   const scores: { x: number; y: number }[] = [];
   let row = 2;
@@ -38,8 +37,7 @@ export function layout(columns: number, rows: number, otherPlayers: number): Lay
       fresh = false;
     }
     used += 60;
-    // The second row ends where the counter of cells left begins (NEW-9).
-    if (used > barWidth - (row === 2 ? 52 : 4)) {
+    if (used > barWidth - 4) {
       row++;
       place = 0;
       carry = 54;
@@ -47,7 +45,7 @@ export function layout(columns: number, rows: number, otherPlayers: number): Lay
     }
     scores.push({ x: 17 + 60 * place++, y: 17 + 31 * (row - 1) });
   }
-  const barHeight = 10 + 31 * row;
+  const barHeight = 10 + 31 * (otherPlayers === 0 ? 1 : row);
   return {
     width: barWidth + 14,
     height: barHeight + fieldHeight + 21,
@@ -57,12 +55,11 @@ export function layout(columns: number, rows: number, otherPlayers: number): Lay
     fieldY: 16 + barHeight,
     fieldWidth,
     fieldHeight,
-    smileyX: Math.min(barWidth - 117, Math.trunc(barWidth / 2) - 15),
+    smileyX: Math.min(barWidth - 164, Math.trunc(barWidth / 2) - 15),
     smileyY: 17,
-    timerX: barWidth - 40,
-    flagsX: barWidth - 87,
+    timerX: barWidth - 87,
+    flagsX: barWidth - 134,
     leftX: barWidth - 40,
-    leftY: 48,
     scores,
   };
 }
