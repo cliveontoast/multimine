@@ -7,14 +7,28 @@ import { nextSmiley, type Smiley, type SmileyEvent } from "../src/ui/smiley.ts";
 
 test("layout of a Beginner board", () => {
   const l = layout(9, 9, 0);
-  expect(l).toMatchObject({ barWidth: 194, barHeight: 41, fieldY: 57, fieldWidth: 150, width: 208, height: 212, smileyX: 77 });
+  expect(l).toMatchObject({ barWidth: 194, barHeight: 72, fieldY: 88, fieldWidth: 150, width: 208, height: 243, smileyX: 77 });
+  expect([l.leftX, l.leftY]).toEqual([l.timerX, 48]); // right under the time (NEW-9)
 });
 
-test("three other scores fit in a row at the narrowest", () => {
+test("two other scores fit beside the cells left at the narrowest, three below", () => {
   const at = (n: number) => layout(9, 9, n).scores.map((s) => [s.x, s.y]);
-  expect(at(7)).toEqual([[17, 48], [77, 48], [137, 48], [17, 79], [77, 79], [137, 79], [17, 110]]);
+  expect(at(7)).toEqual([[17, 48], [77, 48], [17, 79], [77, 79], [137, 79], [17, 110], [77, 110]]);
   expect(layout(9, 9, 7).barHeight).toBe(10 + 31 * 4);
   expect(layout(30, 16, 3).barHeight).toBe(10 + 31 * 2);
+});
+
+test("no score covers the cells left or leaves the bar (NEW-9)", () => {
+  for (let columns = 1; columns <= 60; columns++)
+    for (let others = 0; others <= 19; others++) {
+      const l = layout(columns, 9, others);
+      expect(l.scores.length).toBe(others);
+      expect(new Set(l.scores.map((s) => `${s.x} ${s.y}`)).size).toBe(others);
+      for (const s of l.scores) {
+        expect(s.x + 54).toBeLessThanOrEqual(s.y === l.leftY ? l.leftX - 6 : 9 + l.barWidth - 2);
+        expect(s.y + 25).toBeLessThan(9 + l.barHeight);
+      }
+    }
 });
 
 test("number displays", () => {

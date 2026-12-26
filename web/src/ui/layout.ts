@@ -14,6 +14,9 @@ export interface Layout {
   smileyY: number;
   timerX: number;
   flagsX: number;
+  /** The safe cells left to open, right under the time (NEW-9). */
+  leftX: number;
+  leftY: number;
   /** One for each other player, in order. */
   scores: { x: number; y: number }[];
 }
@@ -35,7 +38,8 @@ export function layout(columns: number, rows: number, otherPlayers: number): Lay
       fresh = false;
     }
     used += 60;
-    if (used > barWidth - 4) {
+    // The second row ends where the counter of cells left begins (NEW-9).
+    if (used > barWidth - (row === 2 ? 52 : 4)) {
       row++;
       place = 0;
       carry = 54;
@@ -43,7 +47,7 @@ export function layout(columns: number, rows: number, otherPlayers: number): Lay
     }
     scores.push({ x: 17 + 60 * place++, y: 17 + 31 * (row - 1) });
   }
-  const barHeight = 10 + 31 * (otherPlayers === 0 ? 1 : row);
+  const barHeight = 10 + 31 * row;
   return {
     width: barWidth + 14,
     height: barHeight + fieldHeight + 21,
@@ -57,6 +61,8 @@ export function layout(columns: number, rows: number, otherPlayers: number): Lay
     smileyY: 17,
     timerX: barWidth - 40,
     flagsX: barWidth - 87,
+    leftX: barWidth - 40,
+    leftY: 48,
     scores,
   };
 }

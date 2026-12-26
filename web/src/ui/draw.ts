@@ -109,6 +109,8 @@ export class Painter {
     });
     this.display(l.timerX, 17, player.seconds, 3, LIGHT_GREEN);
     this.display(l.flagsX, 17, player.game.flagCounter, 3, LIGHT_GREEN);
+    // The last three digits of a bigger number would mislead, so it stays at 999.
+    this.display(l.leftX, l.leftY, Math.min(player.game.cellsLeft, 999), 3, LIGHT_GREEN);
     this.smiley(smiley);
 
     cells.forEach((c, i) => {

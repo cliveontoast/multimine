@@ -20,7 +20,7 @@ export interface PlayerHooks {
   /** Clicks now count. */
   play(): void;
   /** The game this player was in is over. */
-  end(won: boolean): void;
+  end(): void;
   /** The host stopped the game before it began. */
   cancelled(): void;
   /** Not in a server any more. */
@@ -146,7 +146,6 @@ export class Player {
 
   private disconnected(): void {
     const joined = this.joined;
-    const playing = joined && !this.game.over;
     this.connection = null;
     if (!joined) {
       this.hooks.changed();
@@ -159,7 +158,6 @@ export class Player {
     this.timerBase = 0;
     this.timerFrom = null;
     this.write("System: Left server");
-    if (playing) this.hooks.end(false);
     this.hooks.left();
     this.hooks.changed();
   }
@@ -247,7 +245,7 @@ export class Player {
         if (!this.gameOn) this.hooks.otherLeft();
         break;
       case T.NewGame:
-        game.newGame(m.width, m.height, m.board && Board.make(m.width, m.height, m.board.mines, m.board.seed));
+        game.newGame(m.width, m.height, m.mines, m.seed === null ? null : Board.make(m.width, m.height, m.mines, m.seed));
         this.timerBase = 0; // in every mode (BUG-7)
         this.timerFrom = null;
         this.hooks.getReady();
@@ -263,7 +261,7 @@ export class Player {
         game.end(m.wrongFlags);
         for (const [n, total] of m.totals) game.setTotal(n, total);
         for (const n of m.winners) this.write(`System: ${won(this.nameOf(n), game.totals[n === game.me ? 0 : n]!, m.winners.length > 1)}`);
-        if (playing) this.hooks.end(m.winners.includes(game.me));
+        if (playing) this.hooks.end();
         else if (!this.gameOn) this.hooks.cancelled();
         this.gameOn = false;
         this.stopTimer();

@@ -86,7 +86,7 @@ export type ToPlayer =
   | { type: 10; player: number; colour: number }
   /** `answered` is the number of the receiver's own click that this answers, or 0. */
   | ({ type: 12; answered: number } & Change)
-  | { type: 13; width: number; height: number; board: { mines: number; seed: number } | null }
+  | { type: 13; width: number; height: number; mines: number; seed: number | null }
   | { type: 14 }
   /** Nobody wins when the game never began or the server stops. */
   | { type: 15; wrongFlags: number[]; totals: Change["totals"]; winners: number[] }
@@ -165,7 +165,7 @@ export function readToPlayer(raw: unknown, playerLimit: number): ToPlayer | null
     case T.NewGame:
       return ok(
         [m.width, m.height].every((v) => int(v) && v >= 1 && v <= 999) &&
-          (m.board === null || (int(m.board?.seed) && int(m.board.mines) && m.board.mines >= 0 && m.board.mines < m.width * m.height)),
+          int(m.mines) && m.mines >= 0 && m.mines < m.width * m.height && (m.seed === null || int(m.seed)),
       );
     case T.Left:
       return ok(player(m.player));

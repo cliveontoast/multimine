@@ -1,6 +1,6 @@
 /** One more than the last C++ version, because the messages are different. */
-export const VERSION = 30;
-export const OLDEST_VERSION = 30;
+export const VERSION = 31;
+export const OLDEST_VERSION = 31;
 export const DEFAULT_PORT = 14988;
 export const START_DELAY = 5000;
 
@@ -80,4 +80,5 @@ export const SCORING_TEXT = `5 pts for flagging a square
 0 pts for revealing a nothing square and any squares it reveals.
 That also opens other players' flags, as if you had clicked on them.
 Mines are free until you open your first safe square, for 5 mines at most.
-The game ends when every safe square is open. A flag on one doesn't count.`;
+The game ends when every safe square is open. A flag on one doesn't count.
+The number under the time is how many safe squares are left to open.`;

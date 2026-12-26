@@ -311,6 +311,8 @@ test(`${trust ? "full" : "zero"} trust: screens always agree with the host, howe
       expect(p.game.cells.map((c) => `${c.state} ${c.owner}`)).toEqual(host);
       expect([1, 2, 3].map((n) => p.game.totals[n === p.game.me ? 0 : n])).toEqual(totals);
       expect(p.game.flagCounter).toBe(t.board().cells.filter((c) => c.state === "flagged" && c.owner === p.game.me).length);
+      expect(p.game.cellsLeft).toBe(t.board().cells.filter((c) => !c.mine && c.state !== "open").length); // NEW-9
+      if (isOver(t)) expect(p.game.cellsLeft).toBe(0);
     }
     if (isOver(t)) games++;
   }
@@ -345,10 +347,10 @@ describe("full trust", () => {
   });
 
   test("only full trust sends the seed", async () => {
-    expect((await start(1)).got.find((m) => m.type === 13).board).toMatchObject({ mines: 10 });
+    expect((await start(1)).got.find((m) => m.type === 13)).toMatchObject({ mines: 10, seed: expect.any(Number) });
     const { got } = await start(0);
-    expect(got.find((m) => m.type === 13).board).toBeNull();
-    expect(JSON.stringify(got)).not.toContain("seed");
+    expect(got.find((m) => m.type === 13)).toMatchObject({ mines: 10, seed: null });
+    expect(JSON.stringify(got).replace('"seed":null', "")).not.toContain("seed");
   });
 
   test("when two players clash, the host's answer replaces the guess", async () => {

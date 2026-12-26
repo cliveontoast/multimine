@@ -58,6 +58,7 @@ export class View {
   /** Own total at 0, the others by player number. */
   totals: number[] = [0, 0];
   flagCounter = 0;
+  private mines = 0;
   private held: SeenCell[] = [];
   /** The board to play on alone, until a game on a server starts. */
   private practice: Game | null = null;
@@ -72,6 +73,7 @@ export class View {
     const view = new View(width, height, 1);
     const board = Board.random(width, height, mines, seed);
     if (board) {
+      view.mines = mines;
       view.practice = new Game(board, Mode.DeathMatch, DEATH_MATCH, 1);
       view.practice.freeMines.fill(0); // only for games on a server, as in version 29
     }
@@ -84,8 +86,16 @@ export class View {
     this.totals = new Array(limit + 1).fill(0);
   }
 
+  /** Safe cells still to open before the game ends (NEW-9). A flag doesn't make a cell count as open. */
+  get cellsLeft(): number {
+    let left = this.width * this.height - this.mines;
+    for (const c of this.cells) if (c.state === "open" && !c.mine) left--;
+    return left;
+  }
+
   /** `board` is null in a zero-trust game. */
-  newGame(width: number, height: number, board: Board | null): void {
+  newGame(width: number, height: number, mines: number, board: Board | null): void {
+    this.mines = mines;
     this.practice = null;
     this.guess = board && {
       game: new Game(board, Mode.DeathMatch, DEATH_MATCH, this.playerLimit), // only its cells are used
