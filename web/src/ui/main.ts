@@ -60,11 +60,14 @@ const player = new Player(transport, files, {
     phone.look();
     main.element.focus();
   },
-  end(won) {
-    smiley = won ? "shades" : "smile";
+  end() {
+    smiley = "shades"; // for everyone, not only the winner (NEW-10)
   },
   cancelled: closeReady,
-  left: closeReady,
+  left() {
+    closeReady();
+    smiley = "smile";
+  },
   otherLeft: () => chat?.raise(),
 });
 

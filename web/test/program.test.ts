@@ -136,7 +136,7 @@ describe("a full game", () => {
     expect(cat.joined).toBe(false);
     expect(cat.game.flagCounter).toBe(0);
     expect(cat.seconds).toBe(0);
-    expect(t.people[2]!.log).toContain("end false");
+    expect(t.people[2]!.log).not.toContain("end"); // it goes on without Cat
     expect(cat.history).toContain("System: Left server");
     expect(board.at(wrong.x, wrong.y)!.owner).toBe(-1);
     expect(bob.others.has(3)).toBe(false);
@@ -182,8 +182,9 @@ describe("a full game", () => {
       );
     }
     expect(late.player.game.cells.some((c) => c.wrongFlag)).toBe(false);
-    expect(t.people[0]!.log.at(-1)).toBe(`end ${scores[0] === best}`);
-    expect(t.people[1]!.log.at(-1)).toBe(`end ${scores[1] === best}`);
+    for (const p of [ann, bob]) expect(p.game.cellsLeft).toBe(1); // the one under the wrong flag (NEW-9)
+    for (const p of t.people.slice(0, 2)) expect(p.log.at(-1)).toBe("end"); // sunglasses for both (NEW-10)
+    expect(late.log).not.toContain("end");
     late.player.leave();
     await t.net.settle();
     expect(total(ann, ann)).toBe(total(bob, ann));
@@ -201,6 +202,7 @@ describe("a full game", () => {
     await t.begin();
     expect(dan.player.game.width).toBe(16);
     expect(dan.player.game.totals).toEqual([0, 0, 0, 0, 0]);
+    expect(dan.player.game.cellsLeft).toBe(16 * 16 - 40);
     t.host.pressStart(); // now stops it
     await t.net.settle();
     expect(dan.player.game.over).toBe(true);
