@@ -160,15 +160,15 @@ export class Painter {
     this.sunken(l.fieldX, l.fieldY, l.fieldWidth, l.fieldHeight, 3);
     this.word("flagged", l.flagsX);
     this.word("timer", l.timerX);
-    this.word("left", l.leftX);
+    this.word("remaining", l.leftX);
   }
 
   /** What a three-digit number in the top row counts, centred in the 12 pixels under it (NEW-11). */
   private word(text: string, x: number): void {
-    this.g.font = "11px Tahoma, Verdana, sans-serif";
+    this.g.font = '11px "Microsoft Sans Serif", Arial, sans-serif';
     this.g.textAlign = "center";
     this.g.fillStyle = "black";
-    this.g.fillText(text, x + 20.5, 52, 46);
+    this.g.fillText(text, x + 20.5, 52, 51);
   }
 
   private display(x: number, y: number, value: number, places: number, colour: RGB): void {
