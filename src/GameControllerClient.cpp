@@ -256,7 +256,7 @@ void GameControllerClient::requestServerInformation(){
 	net->sendMessage(Network::mmp_client_request_server_details, NULL);
 
 	char* serverMessage = new char[500];
-	strcpy(serverMessage, "5 pts for flagging a square\r\n-40 for an incorrect flag, if the host stops the game\r\n-30 if someone clicks on your flag at it turns out the cell does not contain a mine\r\n-20 for clicking on a mine\r\n+x if you reveal a cell with x neighbouring mines.\r\n0 pts for revealing a nothing square and any squares it reveals.\r\nThe number after the time is how many safe squares are left to open.\0");
+	strcpy(serverMessage, "5 pts for flagging a square\r\n-40 for an incorrect flag at the end of the game\r\n-30 if someone clicks on your flag at it turns out the cell does not contain a mine\r\n-20 for clicking on a mine\r\n+x if you reveal a cell with x neighbouring mines.\r\n0 pts for revealing a nothing square and any squares it reveals.\r\nThe number after the time is how many safe squares are left to open.\r\nThe game ends when every safe square is open, or when every square is open or flagged, even if a flag is wrong.\0");
 	int i = SendDlgItemMessage(hWndChat, IDC_EDIT_CHAT_HISTORY, EM_REPLACESEL, FALSE, (LPARAM)serverMessage);
 }
 

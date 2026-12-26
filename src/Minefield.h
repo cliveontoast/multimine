@@ -151,6 +151,9 @@ public:
 	*	@param withMines false gives the hash of a board of this size without any mines.
 	*/
 	int getHash(bool withMines);
+	/** The game ends when every safe cell is open, or when no cell is closed without a flag.
+	*	In the second case at least one of the flags is wrong.
+	*/
 	bool isEndOfGame();
 	/** Changes every flag on a cell without a bomb to wrongFlag, at the end of the game
 	*/

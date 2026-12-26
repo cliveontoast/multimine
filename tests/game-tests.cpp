@@ -134,6 +134,41 @@ TEST("END-2", "A safe cell under a flag still has to be opened"){
 	CHECK_EQUAL(5 - 30, t.score(3)); // and not another 40
 }
 
+TEST("BUG-32", "When every cell is open or flagged the game ends, and wrong flags are shown and paid for"){
+	Three t;
+	for(int mode = DEATHMATCH; mode <= THREE_BEE_VEE; mode++){
+		deal(t.host, "*..*", mode);
+		t.bot->flag(1, 0);
+		t.bot->flag(0, 0);
+		settle();
+		t.host->leftClick(2, 0);
+		CHECK(!t.host->gcs->endGame); // the last mine is still closed, without a flag
+		int before = t.score(3);
+		t.joiner->rightClick(3, 0);
+		CHECK(t.host->gcs->endGame);
+		CHECK_EQUAL(before - 40, t.score(3));
+		CHECK_EQUAL(string("Dd1C"), t.host->cells());
+		CHECK_EQUAL(string("Dd1C"), t.joiner->cells());
+		CHECK_EQUAL(1, t.joiner->shown(t.joiner->gui->lgui));
+		CHECK_EQUAL((int)Smilie::Shades, t.joiner->smiley());
+	}
+
+	// in zero trust the joiner's program finds out from the host which flags are wrong
+	t.host->choose(IDC_COMBO_GAME_TYPE, DEATHMATCH);
+	t.host->choose(IDC_COMBO_TRUST, ZERO_TRUST);
+	t.host->board(5, 1, 2, 1);
+	t.host->begin();
+	string shouldBe;
+	for(int x = 0; x < 5; x++){
+		CHECK(!t.host->gcs->endGame);
+		shouldBe += t.host->gcs->mf->cells(x, 0)->isBomb ? 'C' : 'c';
+		t.joiner->rightClick(x, 0);
+	}
+	CHECK(t.host->gcs->endGame);
+	CHECK_EQUAL(shouldBe, t.joiner->cells());
+	CHECK_EQUAL(5*5 - 3*40, t.score(2));
+}
+
 TEST("END-3", "The order at the end: wrong flags, clicks stop, final scores, the winner"){
 	Three t;
 	deal(t.host, "*..*..*");
@@ -296,18 +331,17 @@ TEST("NEW-6", "Stopping in the 5 seconds, or stopping the server, scores nothing
 	CHECK(t.bot->winners.empty());
 }
 
-TEST("NEW-8", "The last closed cell may be under a wrong flag, and the game waits for it"){
+TEST("NEW-8", "A wrong flag doesn't count as an open cell while another cell is closed"){
 	Three t;
 	deal(t.host, "*.*");
 	t.host->rightClick(1, 0);
 	t.host->rightClick(0, 0);
-	t.host->rightClick(2, 0);
 	CHECK(!t.host->gcs->endGame);
 	CHECK_EQUAL(1, t.host->shown(t.host->gui->lgui));
 	t.host->rightClick(1, 0);
 	t.host->leftClick(1, 0);
 	CHECK(t.host->gcs->endGame);
-	CHECK_EQUAL(10 + 2, t.score(1)); // no 40 to pay
+	CHECK_EQUAL(5 + 2, t.score(1)); // no 40 to pay
 }
 
 TEST("NEW-10", "Everyone who played gets sunglasses, but not after a cancelled start"){

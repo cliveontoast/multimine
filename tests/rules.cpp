@@ -272,7 +272,7 @@ void Rules::play(const Event& e){
 	for(size_t p = 1; p < fines.size(); p++)
 		score[p] -= fines[p] * wrongFlagPenalty;
 
-	if(cellsLeft() == 0) // END-1
+	if(cellsLeft() == 0 || allClaimed()) // END-1, END-2
 		end();
 }
 
@@ -297,6 +297,14 @@ int Rules::cellsLeft() const { // NEW-9
 			left++;
 	}
 	return left;
+}
+
+bool Rules::allClaimed() const { // END-2
+	for(int c = 0; c < width*height; c++){
+		if(states[c] == closed)
+			return false;
+	}
+	return true;
 }
 
 int Rules::flagsOf(int player) const { // UI-2
