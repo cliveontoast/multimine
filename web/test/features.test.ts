@@ -511,10 +511,9 @@ describe("the picture of the game", () => {
   const screen = (player: Player, smiley: "smile" | "shades" = "smile") => {
     const drawn: { what: string; x: number; y: number; colour?: string }[] = [];
     const g = {
-      fillStyle: "", font: "", textAlign: "",
+      fillStyle: "",
       fillRect: (x: number, y: number, w: number, h: number) => drawn.push({ what: `${w}x${h}`, x, y, colour: g.fillStyle }),
       drawImage: (p: { what: string; colour: string }, x: number, y: number) => drawn.push({ ...p, x, y }),
-      fillText: (what: string, x: number, y: number) => drawn.push({ what, x, y, colour: g.fillStyle }),
     };
     const pictures = { get: (what: string, colour: number[]) => ({ what, colour: colour.join() }) };
     const canvas = { width: 0, height: 0, getContext: () => g };
@@ -549,8 +548,7 @@ describe("the picture of the game", () => {
     expect(s.number(s.layout.flagsX, 17, 3)).toBe("003");
     expect(s.number(s.layout.timerX, 17, 3)).toBe("075"); // higher digits are cut off
     expect(s.number(s.layout.leftX, 17, 3)).toBe("071");
-    const words = s.drawn.filter((d) => ["flagged", "timer", "remaining"].includes(d.what));
-    expect(words.map((w) => [w.what, w.x])).toEqual([
+    expect(s.layout.words.map((w) => [w.text, w.middle])).toEqual([
       ["flagged", s.layout.flagsX + 20.5], ["timer", s.layout.timerX + 20.5], ["remaining", s.layout.leftX + 20.5],
     ]);
     ann.game.setTotal(1, -1234);
