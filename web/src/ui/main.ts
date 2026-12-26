@@ -38,9 +38,12 @@ const main = new Win({
   onMinimise: () => main.element.classList.toggle("minimised"),
 });
 const menuBar = make("div", { className: "menu" }, main.content);
-const canvas = make("canvas", {}, main.content);
+const board = make("div", { className: "board" }, main.content);
+const canvas = make("canvas", {}, board);
 canvas.setAttribute("aria-label", "Minefield");
 const painter = new Painter(canvas, await Pictures.load("pictures"));
+/** Text on the page and not in the picture, so that it stays sharp when zoomed (NEW-11). */
+const words = painter.layout.words.map(({ text }) => make("span", { className: "word", textContent: text }, board));
 
 const player = new Player(transport, files, {
   message: messageBox,
@@ -106,6 +109,7 @@ function closeChat(): void {
 
 function refresh(): void {
   painter.paint(player, smiley);
+  painter.layout.words.forEach(({ middle }, i) => (words[i]!.style.left = `${middle}px`));
   chat?.refresh();
   join?.refresh();
   joinItem.disabled = createItem.disabled = chat !== null;
