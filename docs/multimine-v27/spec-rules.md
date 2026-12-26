@@ -363,6 +363,12 @@ flag counter at x = barWidth - 134
 smiley       at x = the smaller of barWidth - 164 and barWidth / 2 - 15
 ```
 
+- **Labels (NEW-11):** the words `flagged`, `timer` and `remaining` go under the flag counter, timer and cells left. Each is centred under its number, in black. `remaining` is about 48 pixels wide, so it reaches a few pixels past its number on both sides. The bar has 6 there. The font is Windows' ordinary sans-serif (Microsoft Sans Serif), 11 pixels, not bold and not smoothed. They fill a strip 12 pixels high, from y = 43. So the rows of other scores start at y = 60, and:
+
+```text
+barHeight = 22 + 31 * scoreRows
+```
+
 - **True 3BV (NEW-5):** when the board is made, give each empty area its own number, using a list and not recursion (BUG-27). Joined empty cells, corners included, share an area. Ignore `payable` and `useUpAreas`. Then, for every cell the click opens, whether by the click, a chord or a spread:
 
 ```text

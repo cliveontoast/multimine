@@ -150,6 +150,7 @@ int GUI::paint(){
 		mfgui->drawCells();
 		adjusted = true;
 		tb->drawBorder();
+		tb->drawLabels();
 
 		pen->SetWidth(3);
 		pen->SetColor(*cLight);
