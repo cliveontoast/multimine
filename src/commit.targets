@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Asks git for the commit that is being built, for the About box (AboutProc in multimine.cpp).
+       Without git, or in a downloaded zip, there is no answer and the About box says "unknown".
+       A + after it means that some files were changed after that commit. -->
+  <Target Name="FindCommitHash" BeforeTargets="ClCompile">
+    <Exec Command="git rev-parse --short=7 HEAD 2&gt;nul" WorkingDirectory="$(MSBuildThisFileDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="CommitHash" />
+      <Output TaskParameter="ExitCode" PropertyName="CommitHashExitCode" />
+    </Exec>
+    <Exec Command="git diff --quiet HEAD 2&gt;nul" WorkingDirectory="$(MSBuildThisFileDirectory)" IgnoreExitCode="true" Condition="'$(CommitHashExitCode)'=='0'">
+      <Output TaskParameter="ExitCode" PropertyName="CommitChanged" />
+    </Exec>
+    <PropertyGroup Condition="'$(CommitChanged)'=='1'">
+      <CommitHash>$(CommitHash)+</CommitHash>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(CommitHashExitCode)'=='0' And '$(CommitHash)'!=''">
+      <ClCompile Condition="'%(Filename)'=='multimine'">
+        <PreprocessorDefinitions>COMMIT_HASH=$(CommitHash);%(ClCompile.PreprocessorDefinitions)</PreprocessorDefinitions>
+      </ClCompile>
+    </ItemGroup>
+  </Target>
+</Project>

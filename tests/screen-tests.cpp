@@ -297,6 +297,12 @@ TEST("UI", "The menu opens About, which has the version, and the others"){
 	CHECK_EQUAL(1, mainWindowCommand(p, IDM_HELP_ABOUT));
 	HWND about = fakeWindows.dialog(IDD_ABOUT_DIALOG)->hWnd;
 	CHECK_EQUAL(string("Version 29"), textOf(about, IDC_STATIC_VERSION));
+	string build = textOf(about, IDC_STATIC_BUILD); // "(Build 0000: Service Pack -0 7f77559)"
+	CHECK_EQUAL(string("(Build 0000: Service Pack -0 "), build.substr(0, 29));
+	CHECK_EQUAL(37, (int)build.size() - (build.find('+') != string::npos)); // a + for changed files
+	const char* commit = getenv("GITHUB_SHA"); // GitHub says which commit it is testing
+	if(commit != NULL)
+		CHECK_EQUAL("(Build 0000: Service Pack -0 " + string(commit).substr(0, 7) + ")", build);
 	press(about, IDOK);
 	CHECK_EQUAL(1, mainWindowCommand(p, IDM_HELP_CONTACT));
 	CHECK(fakeWindows.dialog(IDD_CONTACT) != NULL);

@@ -385,6 +385,10 @@ switch(msg)
 	return TRUE;
 }
 
+// commit.targets gives COMMIT_HASH to the compiler, without quotes
+#define TEXT_OF_EXACTLY(x) #x
+#define TEXT_OF(x) TEXT_OF_EXACTLY(x)
+
 BOOL CALLBACK AboutProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
 
 
@@ -397,6 +401,9 @@ BOOL CALLBACK AboutProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
 			strcpy(version, "Version ");
 			sprintf(&version[8], "%d", MULTI_MINE_VERSION);
 			SendDlgItemMessage(hWnd, IDC_STATIC_VERSION, WM_SETTEXT, 0, (LPARAM)version);
+#ifdef COMMIT_HASH // without it, the text from Script1.rc stays
+			SetDlgItemText(hWnd, IDC_STATIC_BUILD, "(Build 0000: Service Pack -0 " TEXT_OF(COMMIT_HASH) ")");
+#endif
 			break;
 		}
 		case WM_COMMAND:

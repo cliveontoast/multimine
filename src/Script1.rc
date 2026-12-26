@@ -176,14 +176,14 @@ BEGIN
     ICON            IDI_MINESWEEPER,IDC_STATIC,20,7,20,20
     LTEXT           "Clivesoft (R) Multimine",IDC_STATIC,70,10,73,8
     LTEXT           "Version ",IDC_STATIC_VERSION,70,20,45,8
-    LTEXT           "Copyright (C) 1981-2003 Clivesoft Corp.",IDC_STATIC,70,
+    LTEXT           "Copyright (C) 2003-2026 Clivesoft Corp.",IDC_STATIC,70,
                     30,125,8
     LTEXT           "by Clive Gout - Boy genius",IDC_STATIC,70,40,84,8
     LTEXT           "This product is licensed to:",IDC_STATIC,70,60,85,8
     LTEXT           "No one",IDC_STATIC,70,70,24,8
     LTEXT           "Mental recollection to porthole: Obscene amount of Terabytes",
                     IDC_STATIC,70,100,195,8
-    LTEXT           "(Build 0000: Service Pack -0)",IDC_STATIC,115,20,110,8
+    LTEXT           "(Build 0000: Service Pack -0 unknown)",IDC_STATIC_BUILD,115,20,155,8
 END
 
 IDD_LUIGI DIALOGEX 0, 0, 192, 138
@@ -395,7 +395,7 @@ BEGIN
             VALUE "FileDescription", "multimine"
             VALUE "FileVersion", "1, 0, 0, 1"
             VALUE "InternalName", "multimine"
-            VALUE "LegalCopyright", "Copyright © 2003"
+            VALUE "LegalCopyright", "Copyright © 2003-2026"
             VALUE "OriginalFilename", "multimine.exe"
             VALUE "ProductName", "  multimine"
             VALUE "ProductVersion", "1, 0, 0, 1"
