@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { NEW_GAME, type GameInfo, type OpenGame } from "../program/transport.ts";
 import type { Down, Line, Up } from "./frames.ts";
 
 /** An open stream to one browser. */
@@ -26,12 +27,18 @@ export const LIMITS = { clients: 60, ports: 4, links: 64, waitingLines: 5000, wa
 export class Relay {
   private clients = new Map<string, Client>();
   private ports = new Map<number, Client>();
+  private described = new Map<number, GameInfo>();
 
   /** `grace`: how long a browser may be out of touch, in milliseconds. */
   constructor(private grace = 45_000, private now: () => number = Date.now) {}
 
   get count(): number {
     return this.clients.size;
+  }
+
+  games(): OpenGame[] {
+    this.sweep();
+    return [...this.ports.keys()].sort((a, b) => a - b).map((port) => ({ port, ...(this.described.get(port) ?? NEW_GAME) }));
   }
 
   /** Null when the server is full. */
@@ -82,7 +89,7 @@ export class Relay {
     const c = this.clients.get(id);
     if (!c) return;
     this.clients.delete(id);
-    for (const [port, host] of this.ports) if (host === c) this.ports.delete(port);
+    for (const [port, host] of this.ports) if (host === c) this.free(port);
     for (const link of [...c.links.keys()]) this.unlink(c, link, how);
     c.sink?.end(true);
   }
@@ -101,8 +108,13 @@ export class Relay {
         return this.tell(c, { k: "listening", port: f.port, ok });
       }
       case "unlisten":
-        if (this.ports.get(f.port) === c) this.ports.delete(f.port);
+        if (this.ports.get(f.port) === c) this.free(f.port);
         return;
+      case "describe": {
+        const { name, players, limit, playing } = f;
+        if (this.ports.get(f.port) === c) this.described.set(f.port, { name, players, limit, playing });
+        return;
+      }
       case "connect": {
         const host = this.ports.get(f.port);
         const full = !host || host === c || host.links.size >= LIMITS.links || c.links.size >= LIMITS.links;
@@ -120,6 +132,11 @@ export class Relay {
       case "bye":
         return this.unlink(c, f.id, "closed");
     }
+  }
+
+  private free(port: number): void {
+    this.ports.delete(port);
+    this.described.delete(port);
   }
 
   private unlink(c: Client, link: string, how: "closed" | "broken"): void {
@@ -144,6 +161,8 @@ export class Relay {
   }
 }
 
+const count = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 1000;
+
 function isUp(f: any): f is Up {
   const port = Number.isInteger(f?.port) && f.port > 0 && f.port < 65536;
   const id = typeof f?.id === "string" && /^[\w-]{1,40}$/.test(f.id);
@@ -151,6 +170,8 @@ function isUp(f: any): f is Up {
     case "listen":
     case "unlisten":
       return port;
+    case "describe":
+      return port && typeof f.name === "string" && f.name.length <= 31 && count(f.players) && count(f.limit) && typeof f.playing === "boolean";
     case "connect":
       return port && id;
     case "data":

@@ -2,6 +2,8 @@ import type { Player } from "../program/player.ts";
 import type { Files } from "../program/files.ts";
 import { cssColour } from "./draw.ts";
 import { VERSION } from "../program/texts.ts";
+import { DEFAULT_PORT } from "../program/texts.ts";
+import type { OpenGame, Transport } from "../program/transport.ts";
 import { Dialog, make } from "./windows.ts";
 
 /** Red-green-blue. The first is replaced by the current colour. */
@@ -78,29 +80,103 @@ export function askPassword(enter: (password: string) => Promise<void>): Promise
   });
 }
 
+const LOOK_AGAIN = 3000;
+
 export class JoinWindow {
   private d: Dialog;
   private join: HTMLButtonElement;
+  private place: HTMLInputElement;
+  private list: HTMLElement;
+  /** Undefined until the first answer, and null when there was none. */
+  private games: OpenGame[] | null | undefined;
+  /** What was put in the box for the player, who may then type something else. */
+  private offered: string;
   open = true;
 
-  constructor(private player: Player, files: Files) {
-    this.d = new Dialog({ title: "Client Settings", modal: true, onClose: () => this.close() }, 202, 74);
+  constructor(private player: Player, private files: Files, private transport: Transport) {
+    this.d = new Dialog({ title: "Client Settings", modal: true, onClose: () => this.close() }, 202, 100);
     const { d } = this;
     d.right("Location", [5, 5, 30, 8]);
-    d.frame("Lan Games", [5, 20, 190, 50]);
-    d.place(make("div", { className: "list" }), [10, 30, 180, 35]);
+    d.frame("Open Games", [5, 20, 190, 76]);
+    this.list = d.place(make("div", { className: "list games" }), [10, 28, 180, 63]);
+    this.list.setAttribute("aria-label", "Open games");
     const places = files.places();
     const list = d.dropDown("Places", [41, 5, 90, 65], places);
     list.tabIndex = -1;
-    const place = d.box("Location", [41, 5, 79, 13], 100);
-    place.value = places[0]!;
-    list.onchange = () => (place.value = places[list.selectedIndex]!);
-    const go = () => void player.join(place.value);
-    this.join = d.button("Join", [145, 5, 50, 15], go);
+    this.place = d.box("Location", [41, 5, 79, 13], 100);
+    this.place.value = this.offered = places[0]!;
+    this.place.oninput = () => this.mark();
+    list.onchange = () => this.choose(places[list.selectedIndex]!);
+    this.join = d.button("Join", [145, 5, 50, 15], () => this.go());
     this.join.classList.add("default");
-    onEnter(place, () => !this.join.disabled && go());
-    place.select();
+    onEnter(this.place, () => this.go());
+    this.place.select();
     this.refresh();
+    this.show();
+    void this.look();
+  }
+
+  /** Asks for the open games now and then, for as long as somebody can see the window. */
+  private async look(): Promise<void> {
+    while (this.open) {
+      const games = await this.transport.games().catch(() => null);
+      if (!this.open) return;
+      if (JSON.stringify(games) !== JSON.stringify(this.games)) {
+        this.games = games;
+        this.offer();
+        this.show();
+      }
+      await new Promise((done) => setTimeout(done, LOOK_AGAIN));
+      if (document.hidden) await new Promise((shown) => document.addEventListener("visibilitychange", shown, { once: true }));
+    }
+  }
+  private address({ port }: OpenGame): string {
+    return port === DEFAULT_PORT ? this.files.home : `${this.files.home}:${port}`;
+  }
+  /** Puts the first game with room in the box, unless the player has put something else there. */
+  private offer(): void {
+    if (this.place.value !== this.offered) return;
+    const addresses = this.games?.map((g) => this.address(g)) ?? [];
+    if (addresses.includes(this.offered)) return;
+    const free = this.games?.find((g) => g.players < g.limit);
+    if (!free) return;
+    this.place.value = this.offered = this.address(free);
+    if (document.activeElement === this.place) this.place.select();
+  }
+  private choose(place: string): void {
+    this.place.value = place;
+    this.mark();
+  }
+  private show(): void {
+    const { games, list } = this;
+    if (!games?.length) {
+      list.replaceChildren(games === undefined ? "Looking for games..." : games ? "No open games. Start one with Game, Create Server." : "Can't get the list of games.");
+      return;
+    }
+    const focused = [...list.children].indexOf(document.activeElement!);
+    list.replaceChildren(
+      ...games.map((g) => {
+        const row = make("button", { onclick: () => this.choose(this.address(g)), ondblclick: () => this.go() });
+        row.dataset.place = this.address(g);
+        const state = g.players >= g.limit ? "full" : g.playing ? "playing" : "waiting";
+        make("span", { textContent: g.name.trim() || `Port ${g.port}` }, row);
+        make("span", { textContent: `${g.players} of ${g.limit} players, ${state}` }, row);
+        return row;
+      }),
+    );
+    (list.children[focused] as HTMLElement | undefined)?.focus();
+    this.mark();
+  }
+  /** Shows which game is in the box. */
+  private mark(): void {
+    for (const row of this.list.querySelectorAll("button")) row.setAttribute("aria-pressed", String(row.dataset.place === this.place.value.trim().toLowerCase()));
+  }
+  private go(): void {
+    if (this.join.disabled) return;
+    const place = this.place.value;
+    // A port of today's list is no use another day.
+    const listed = this.games?.some((g) => g.port !== DEFAULT_PORT && this.address(g) === place);
+    void this.player.join(place, !listed);
   }
   refresh(): void {
     this.join.disabled = this.player.connecting;

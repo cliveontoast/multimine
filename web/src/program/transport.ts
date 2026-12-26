@@ -16,16 +16,40 @@ export interface Connection {
   start(handlers: Handlers): void;
 }
 
+/** What the list of open games says about one of them. */
+export interface GameInfo {
+  name: string;
+  players: number;
+  limit: number;
+  /** A game is on, or about to start. */
+  playing: boolean;
+}
+export interface OpenGame extends GameInfo {
+  port: number;
+}
+
 export interface Listener {
+  /** What others see in the list of open games. */
+  describe(info: GameInfo): void;
   close(): void;
 }
 
+export class PortTaken extends Error {
+  constructor() {
+    super("Failed to bind the socket to port. Try another");
+  }
+}
+
 export interface Transport {
-  /** Fails when the port is taken. */
+  /** Fails with PortTaken when the port is taken. */
   listen(port: number, accept: (connection: Connection) => void): Promise<Listener>;
   /** Fails with an Error whose message is suitable for the player. */
   connect(host: string, port: number): Promise<Connection>;
+  /** The games that can be reached, by port. */
+  games(): Promise<OpenGame[]>;
 }
+
+export const NEW_GAME: GameInfo = { name: "", players: 0, limit: 0, playing: false };
 
 /** Keeps what arrives before start() is called. */
 export class Inbox {
