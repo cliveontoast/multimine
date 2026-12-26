@@ -212,9 +212,9 @@ BOOL CALLBACK ClientProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 					int curServerSize;
 					
 					if(curServerLocation == CB_ERR){
-						curServerSize = CHAT_MAX;
+						curServerSize = SendDlgItemMessage(hWnd, IDC_COMBO_SERVER_LOCATION, WM_GETTEXTLENGTH, 0, 0);
 						server = new char[curServerSize+1];
-						SendDlgItemMessage(hWnd, IDC_COMBO_SERVER_LOCATION, WM_GETTEXT, curServerLocation, (LPARAM)server); 
+						SendDlgItemMessage(hWnd, IDC_COMBO_SERVER_LOCATION, WM_GETTEXT, curServerSize+1, (LPARAM)server); 
 					}
 					else {
 						curServerSize = SendDlgItemMessage(hWnd, IDC_COMBO_SERVER_LOCATION, CB_GETLBTEXTLEN, curServerLocation, 0);
@@ -270,9 +270,9 @@ BOOL CALLBACK ClientProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 					int curServerSize;
 					
 					if(curServerLocation == CB_ERR){
-						curServerSize = CHAT_MAX;
+						curServerSize = SendDlgItemMessage(hWnd, IDC_COMBO_SERVER_LOCATION, WM_GETTEXTLENGTH, 0, 0);
 						curServerString = new char[curServerSize+1];
-						SendDlgItemMessage(hWnd, IDC_COMBO_SERVER_LOCATION, WM_GETTEXT, curServerLocation, (LPARAM)curServerString); 
+						SendDlgItemMessage(hWnd, IDC_COMBO_SERVER_LOCATION, WM_GETTEXT, curServerSize+1, (LPARAM)curServerString); 
 					}
 					else {
 						curServerSize = SendDlgItemMessage(hWnd, IDC_COMBO_SERVER_LOCATION, CB_GETLBTEXTLEN, curServerLocation, 0);
