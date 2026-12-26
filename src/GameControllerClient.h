@@ -73,7 +73,7 @@ public:
 	*/
 	void confirmCells(Network::mmpMSG_server_broadcast_cells* msg);
 
-	/** Says in the chat who won. The winner's smilie puts its shades on.
+	/** Says in the chat who won.
 	*/
 	void announceWinner(int player, int winners);
 

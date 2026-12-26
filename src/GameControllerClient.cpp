@@ -456,11 +456,6 @@ void GameControllerClient::announceWinner(int player, int winners){
 	ss << (score == 1 ? " point" : " points");
 	string text = ss.str();
 	incommingChatMessage(0, (char*)text.c_str());
-
-	if(me){
-		s->state = Smilie::Shades;
-		gui->redrawSmilie();
-	}
 }
 
 void GameControllerClient::mouseEventSmilie(bool mouseInSmilie, GUI::Mouse_Action mouse_action, int button_state){
@@ -657,6 +652,7 @@ void GameControllerClient::closeGameBeginningDialog(){
 }
 
 void GameControllerClient::CARGameOff(){
+	bool started = !endGame; // false if it was stopped before it began
 	GameController::CARGameOff();
 	closeGameBeginningDialog();
 	SendDlgItemMessage(hWndChat, IDC_STATIC_GAME_ON, WM_SETTEXT, 0, (LPARAM)"");
@@ -665,7 +661,8 @@ void GameControllerClient::CARGameOff(){
 	unanswered.clear(); // the server did not get to these before the end
 	catchUpWithServer();
 	playing = false;
-	s->state = Smilie::Smile;
+	s->state = started ? Smilie::Shades : Smilie::Smile;
+	s->depressed = false; // it ignores the mouse while the shades are on
 	gui->redrawSmilie();
 }
 
