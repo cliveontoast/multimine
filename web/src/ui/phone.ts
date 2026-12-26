@@ -22,10 +22,17 @@ export class Phone {
   on = false;
   private mode = 0;
   private place: Place = { x: 0, y: 0, scale: 1 };
-  private bar = make("div", { className: "modes" });
+  private bar = make("div", { className: "bar" });
+  private modes = make("div", { className: "modes" }, this.bar);
+  /** Goes from the game to the server window and back. */
+  private swap = make("button", { hidden: true, onclick: () => this.look(this.shown === this.main ? this.otherWindow! : this.main) }, this.bar);
+  private otherWindow: Win | null = null;
+  /** The window that was last brought into view. */
+  shown: Win;
   private onCanvas = false;
 
   constructor(private main: Win, private note: HTMLElement, private clicks: Clicks) {
+    this.shown = main;
     const gestures = new Gestures(() => this.place, {
       down: (x, y) => {
         // A flag is placed when a button goes down, so that waits until this is surely a tap.
@@ -68,6 +75,16 @@ export class Phone {
     if (matchMedia("(pointer: coarse)").matches) this.turnOn();
   }
 
+  /** The server window, while there is one. */
+  set other(win: Win | null) {
+    this.otherWindow = win;
+    this.swap.hidden = win === null;
+    this.name();
+  }
+  private name(): void {
+    this.swap.replaceChildren(make("b", { textContent: "Show" }), make("span", { textContent: this.shown === this.main ? "server" : "game" }));
+  }
+
   /** Brings a window into view. */
   look(win: Win = this.main): void {
     if (!this.on) return;
@@ -78,17 +95,20 @@ export class Phone {
       e.style.setProperty("zoom", String(Math.min(1.5, (innerWidth - 12) / e.offsetWidth)));
       return;
     }
-    this.show(fitted({ left: e.offsetLeft, top: e.offsetTop, width: e.offsetWidth, height: e.offsetHeight }, this.screen(), win === this.main ? 1.25 : 0.7));
+    this.shown = win;
+    this.name();
+    win.raise();
+    this.show(fitted(win.area, this.screen(), win === this.main ? 1.25 : 0.7));
   }
 
   private turnOn(): void {
     if (this.on) return;
     this.on = true;
     document.body.classList.add("phone");
-    this.bar.setAttribute("role", "radiogroup");
-    this.bar.setAttribute("aria-label", "What a tap does");
+    this.modes.setAttribute("role", "radiogroup");
+    this.modes.setAttribute("aria-label", "What a tap does");
     for (const m of MODES) {
-      const b = make("button", { onclick: () => this.pick(m.button) }, this.bar);
+      const b = make("button", { onclick: () => this.pick(m.button) }, this.modes);
       b.setAttribute("role", "radio");
       make("b", { textContent: m.name }, b);
       make("span", { textContent: m.does }, b);
@@ -99,7 +119,7 @@ export class Phone {
   }
   private pick(mode: number): void {
     this.mode = mode;
-    [...this.bar.children].forEach((b, i) => b.setAttribute("aria-checked", String(i === mode)));
+    [...this.modes.children].forEach((b, i) => b.setAttribute("aria-checked", String(i === mode)));
   }
 
   private show(place: Place): void {

@@ -4,6 +4,7 @@ import { Host } from "../program/host.ts";
 import { Player } from "../program/player.ts";
 import { Action } from "../rules/game.ts";
 import { RelayTransport } from "../program/relay-transport.ts";
+import { besideOrBelow, outOfReach } from "./arrange.ts";
 import { ChatWindow } from "./chat-window.ts";
 import { JoinWindow, about, askPassword, contact, getReady, luigi, playerSettings } from "./dialogs.ts";
 import { Painter, Pictures } from "./draw.ts";
@@ -45,7 +46,7 @@ const player = new Player(transport, files, {
   message: messageBox,
   changed: refresh,
   accepted() {
-    chat ??= new ChatWindow(player, null, closeChat);
+    if (!chat) openChat(null);
     join?.close();
     join = null;
   },
@@ -76,12 +77,30 @@ function closeReady(): void {
   ready = null;
 }
 
+function openChat(host: Host | null): void {
+  chat = new ChatWindow(player, host, closeChat);
+  arrange();
+  phone.other = chat.d;
+}
+
+/** Keeps the server window clear of the board, which grows and shrinks with each game. */
+function arrange(): void {
+  if (!chat || main.element.classList.contains("minimised")) return;
+  const { d } = chat;
+  if (d.dragged && !outOfReach(d.area, main.area)) return;
+  d.dragged = false;
+  // A phone shows one of the two at a time.
+  d.moveTo(besideOrBelow(main.area, d.area.width, phone.on ? 0 : document.documentElement.clientWidth));
+}
+
 function closeChat(): void {
   host?.stop();
   player.leave();
   host = null;
   chat?.close();
   chat = null;
+  phone.other = null;
+  phone.look();
   refresh();
 }
 
@@ -129,7 +148,7 @@ const game = menu("Game");
 const joinItem = item(game, "Join Server...", () => (join = new JoinWindow(player, files)));
 const createItem = item(game, "Create Server...", () => {
   host = new Host(transport, { message: messageBox, changed: refresh });
-  chat = new ChatWindow(player, host, closeChat);
+  openChat(host);
   refresh();
 });
 item(game, "Player Settings...", () => playerSettings(player));
@@ -215,6 +234,11 @@ const phone = new Phone(main, next, {
     mouse({ type: "mouseup", button, buttons: 0, shiftKey: false, ctrlKey: false, clientX, clientY });
   },
 });
+new ResizeObserver(() => {
+  arrange();
+  if (chat && phone.shown === chat.d) phone.look(chat.d); // it may have moved
+}).observe(main.element);
+window.addEventListener("resize", arrange);
 refresh();
 if (relay && !(await relay.allowed()))
   await askPassword(async (password) => passes.writePass(await RelayTransport.enter(password)));

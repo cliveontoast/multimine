@@ -47,7 +47,9 @@ A six-player game used about 2 KB of the daily allowance per click on a test PC,
 
 ## On a phone
 
-The first touch turns this on. Tap to click, slide one finger to move the view, and use two fingers to zoom and move. Three buttons at the bottom choose what a tap does: left click (open), middle click (open around) or right click (flag). A slide or a zoom never clicks.
+The first touch turns this on. Tap to click, slide one finger to move the view, and use two fingers to zoom and move. Three buttons at the bottom choose what a tap does: left click (open), middle click (open around) or right click (flag). A slide or a zoom never clicks. In a server, a fourth button goes from the game to the server window and back.
+
+On a computer the server window sits beside the board, or below it when the screen is too narrow for both, and then the page scrolls. A window that you have dragged stays where you put it, unless the board covers it.
 
 ## Different from v27 on purpose
 
@@ -57,7 +59,8 @@ Clive decided on 24 December 2026 that this version need not match v27, so its b
 - **Trust (NEW-2)** is the host's choice in the server window. In a zero-trust game only the host's page knows where the mines are, and a cell you open shows when the host answers. Your flags show at once. Its mines come from the browser's random numbers for security, not from a seed, so nobody can work them out. In a full-trust game every page knows, and your click shows at once. If the host's answer differs, it replaces what you saw.
 - **A spread opens other players' flags (NEW-1)**, scored as if you had clicked on them.
 - **Version 29's other new rules** are here too: the winner is named (NEW-3), wrong flags are crossed out at the end (NEW-4), 3BV games pay the true 3BV (NEW-5), "Stop game" takes the wrong-flag penalties (NEW-6), and up to 5 mines are free until you open your first safe cell (NEW-7).
-- **The game ends when every safe cell is open (NEW-8).** In v27 a wrong flag on the last safe cell also ended it. So the end-of-game penalty is now only paid after "Stop game".
+- **The game ends when every safe cell is open (NEW-8).** In v27 a wrong flag on the last safe cell also ended it.
+- **It also ends when every cell is claimed (BUG-32)**, open or flagged, mines included, even if a flag is wrong. The wrong flags are crossed out and pay the end-of-game penalty, in all three game types. A closed cell without a flag keeps the game going.
 - **Cells left (NEW-9).** The number after the time, at the right end of the top row, is how many safe cells are still to be opened. The game ends at 0. A safe cell under a wrong flag still counts, and more than 999 shows as 999. A window for a board narrower than 15 columns is 47 pixels wider than v27's, to make room.
 - **A word under each number (NEW-11)** to the right of the smiley: "flagged", "timer" and "remaining". The top bar is 12 pixels taller to make room.
 - **Everyone gets sunglasses when the game ends (NEW-10)**, as in v27, also after "Stop game". For a few days only the winner did.

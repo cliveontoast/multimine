@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { besideOrBelow, outOfReach } from "../src/ui/arrange.ts";
 import { Gestures, ZOOM, fitted, kept, type Place } from "../src/ui/touch.ts";
 
 function hand(start: Place = { x: 0, y: 0, scale: 1 }) {
@@ -92,4 +93,22 @@ test("a window is fitted to the screen, and can't be lost off it", () => {
   const lost = kept({ x: 9999, y: -9999, scale: 1 }, { left: 20, top: 40, width: 200, height: 200 }, screen);
   expect(20 + lost.x).toBe(6 + 378 - 60);
   expect(240 + lost.y).toBe(40 + 60);
+});
+
+test("the server window goes beside the board, or below it on a narrow screen", () => {
+  const board = { left: 20, top: 40, width: 505, height: 370 }; // Expert
+  expect(besideOrBelow(board, 500, 1366)).toEqual({ left: 533, top: 40 });
+  expect(besideOrBelow(board, 500, 1033)).toEqual({ left: 533, top: 40 });
+  expect(besideOrBelow(board, 500, 1032)).toEqual({ left: 20, top: 418 });
+});
+
+test("a dragged window is only moved back when its title can't be reached", () => {
+  const board = { left: 20, top: 40, width: 505, height: 370 };
+  const at = (left: number, top: number, width = 400) => outOfReach({ left, top, width, height: 420 }, board);
+  expect(at(60, 60)).toBe(true); // its title is behind the board
+  expect(at(60, 415)).toBe(false);
+  expect(at(60, 20)).toBe(false);
+  expect(at(300, 60)).toBe(false); // it sticks out at the right
+  expect(at(140, 60)).toBe(true); // by 15 pixels only
+  expect(at(-390, 500)).toBe(true); // off the left of the screen
 });

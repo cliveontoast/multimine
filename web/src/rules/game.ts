@@ -77,7 +77,7 @@ export class Game {
     if (this.over || !p) return null;
     const outcome =
       action === Action.Open ? this.open(p, who) : action === Action.Chord ? this.chord(p, who) : action === Action.Flag ? this.flag(p, who) : null;
-    if (outcome && this.board.cleared) this.over = true;
+    if (outcome && (this.board.cleared || this.board.claimed)) this.over = true;
     return outcome;
   }
 
@@ -126,7 +126,7 @@ export class Game {
   }
 
   /**
-   * Ends the game, after the last safe cell or by "Stop game" (NEW-6). The wrong flags are
+   * Ends the game: after the last safe cell, when every cell is claimed (BUG-32), or by "Stop game" (NEW-6). The wrong flags are
    * paid for, and the best of `players`, who are still there, win.
    */
   end(players: number[]): Result {

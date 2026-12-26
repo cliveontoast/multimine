@@ -73,12 +73,12 @@ export const freeMine = (left: number) =>
   `That mine cost you nothing. ${left === 0 ? "The next one will." : `Free mines left until you open a safe cell: ${left}`}`;
 
 export const SCORING_TEXT = `5 pts for flagging a square
--40 for an incorrect flag, if the host stops the game
+-40 for an incorrect flag at the end of the game
 -30 if someone clicks on your flag at it turns out the cell does not contain a mine
 -20 for clicking on a mine
 +x if you reveal a cell with x neighbouring mines.
 0 pts for revealing a nothing square and any squares it reveals.
 That also opens other players' flags, as if you had clicked on them.
 Mines are free until you open your first safe square, for 5 mines at most.
-The game ends when every safe square is open. A flag on one doesn't count.
+The game ends when every safe square is open, or when every square is open or flagged, even if a flag is wrong.
 The number after the time is how many safe squares are left to open.`;

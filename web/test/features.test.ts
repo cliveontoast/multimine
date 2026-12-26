@@ -211,18 +211,20 @@ describe("flags in a zero-trust game show at once (CLICK-12)", () => {
 
   test("placing and removing, before the host has heard of it, and right and wrong look the same", async () => {
     const { t, bob } = await start();
-    for (const c of t.board().cells) bob.mouse(c.x, c.y, Flag, 0);
-    expect(new Set(look(bob))).toEqual(new Set(["flagged 2 false 0"]));
-    expect(bob.game.flagCounter).toBe(81);
+    const [corner, ...rest] = t.board().cells; // a flag on every cell would end the game (BUG-32)
+    for (const c of rest) bob.mouse(c.x, c.y, Flag, 0);
+    expect(new Set(look(bob).slice(1))).toEqual(new Set(["flagged 2 false 0"]));
+    expect(bob.game.at(corner!.x, corner!.y)!.state).toBe("closed");
+    expect(bob.game.flagCounter).toBe(80);
     expect(bob.game.totals[0]).toBe(0); // the points come from the host
     expect(t.board().cells.every((c) => c.state === "closed")).toBe(true);
     bob.mouse(3, 3, Flag, 0);
     expect(bob.game.at(3, 3)!.state).toBe("closed");
     await t.net.settle();
-    expect(bob.game.flagCounter).toBe(80);
-    expect(bob.game.totals[0]).toBe(400);
+    expect(bob.game.flagCounter).toBe(79);
+    expect(bob.game.totals[0]).toBe(395);
     expect(bob.game.at(3, 3)!.state).toBe("closed");
-    expect(t.board().cells.filter((c) => c.state === "flagged").length).toBe(80);
+    expect(t.board().cells.filter((c) => c.state === "flagged").length).toBe(79);
   });
 
   test("an opened cell still waits for the host, and shows no number before", async () => {
@@ -252,6 +254,36 @@ describe("flags in a zero-trust game show at once (CLICK-12)", () => {
     expect(bob.game.at(number.x, number.y)!.state).toBe("closed");
     expect(bob.game.flagCounter).toBe(0);
   });
+});
+
+describe("every cell is claimed, but a flag is wrong (BUG-32)", () => {
+  for (const trust of [0, 1])
+    for (const mode of [0, 1, 2])
+      test(`trust ${trust}, mode ${mode}: every screen ends with the wrong flags crossed out`, async () => {
+        const t = await table(["Ann", "Bob"]);
+        t.host.pickTrust(trust);
+        t.host.pickMode(mode);
+        await t.begin();
+        const [ann, bob] = t.players as [Player, Player];
+        const { cells } = t.board();
+        const wrong = cells.filter((c) => !c.mine && c.number > 0).slice(0, 2);
+        for (const c of wrong) ann.mouse(c.x, c.y, Flag, 0);
+        for (const c of cells) if (c.mine) bob.mouse(c.x, c.y, Flag, 0);
+        await t.net.settle();
+        for (const c of cells) {
+          if (c.state !== "closed") continue;
+          expect([ann, bob].flatMap((p) => p.game.cells).some((d) => d.wrongFlag)).toBe(false); // not a moment too soon
+          ann.mouse(c.x, c.y, Open, 0); // what spreads leaves her own flags alone
+          await t.net.settle();
+        }
+        for (const p of [ann, bob]) {
+          expect(p.game.over).toBe(true);
+          expect(p.game.cells.filter((c) => c.wrongFlag).map((c) => [c.x, c.y])).toEqual(wrong.map((c) => [c.x, c.y]));
+          expect(p.game.cellsLeft).toBe(2);
+          expect(p.history).toMatch(/\nSystem: \w+ (wins|shares first place) with/);
+        }
+        for (const p of t.people) expect(p.log.at(-1)).toBe("end");
+      });
 });
 
 describe("scoring", () => {
@@ -470,7 +502,7 @@ describe("hosting and joining", () => {
   });
 
   test("the rules shown on joining name every rule that needs explaining (UI-13)", () => {
-    for (const words of ["5 pts", "-40", "-30", "-20", "+x", "for 5 mines at most", "every safe square is open", "how many safe squares are left"]) expect(SCORING_TEXT).toContain(words);
+    for (const words of ["5 pts", "-40", "-30", "-20", "+x", "for 5 mines at most", "every safe square is open", "every square is open or flagged", "how many safe squares are left"]) expect(SCORING_TEXT).toContain(words);
   });
 });
 

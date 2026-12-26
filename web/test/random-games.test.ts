@@ -13,7 +13,7 @@ for (let part = 0; part < 6; part++)
     // They really tried everything.
     const least = {
       finished: 800, stopped: 40, clicks: 20_000, chords: 300, minesOpened: 2000, freeMines: 300, flagsHit: 1000, spreadHits: 200,
-      wrongAtEnd: 30, ties: 50, left: 20, late: 20, presets: 25, negative: 50,
+      wrongAtEnd: 30, claimed: 30, ties: 50, left: 20, late: 20, presets: 25, negative: 50,
     } satisfies Partial<ReturnType<typeof counts>>;
     for (const [what, wanted] of Object.entries(least)) expect({ what, times: seen[what as keyof typeof least] >= wanted }).toEqual({ what, times: true });
     expect(Math.min(...seen.mode)).toBeGreaterThan(300);

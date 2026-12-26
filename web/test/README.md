@@ -8,7 +8,7 @@
 | `rules.test.ts` | Scoring and the new rules one at a time, 1,500 random games against v27's own rules, and screens that must agree when messages are late |
 | `features.test.ts` | The features that the others leave out: presets, clicks and chords, every scoring table, starting, leaving, hosting, and what is drawn |
 | `program.test.ts` | Joining, a full game, odd moments, chat and files |
-| `browser.test.ts` | The real page in Edge or Chrome, without a window: menus, dialogs, two windows playing with the mouse. Skipped without a browser. `BROWSER` names another one. |
+| `browser.test.ts` | The real page in Edge or Chrome, without a window: menus, dialogs, two windows playing with the mouse, and where the server window goes. Skipped without a browser. `BROWSER` names another one. |
 | `screens.test.ts`, `touch.test.ts` | Layout, digits, mouse buttons, the smiley, pictures, Luigi, and fingers on a phone |
 | `relay.test.ts`, `broadcast.test.ts` | Games through the online server, its password, lost messages, and games between tabs |
 | `vectors.test.ts` | 34 boards and 70 games recorded from v27 |

@@ -78,6 +78,7 @@ export class Referee {
     if (this.over) return false;
     const done = action === "flag" ? this.flag(who, i) : action === "open" ? this.open(who, i) : this.chord(who, i);
     if (this.left === 0) this.over = true; // END-1, NEW-8
+    if (!this.state.includes("closed")) this.over = true; // BUG-32
     return done;
   }
 
