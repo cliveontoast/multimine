@@ -149,7 +149,7 @@ function item(parent: HTMLElement, text: string, run?: () => void): HTMLButtonEl
   );
 }
 const game = menu("Game");
-const joinItem = item(game, "Join Server...", () => (join = new JoinWindow(player, files)));
+const joinItem = item(game, "Join Server...", () => (join = new JoinWindow(player, files, transport)));
 const createItem = item(game, "Create Server...", () => {
   host = new Host(transport, { message: messageBox, changed: refresh });
   openChat(host);

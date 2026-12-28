@@ -1,3 +1,5 @@
+import type { OpenGame } from "../program/transport.ts";
+
 /**
  * What browsers and the go-between server say to each other. The server only passes game
  * messages along. The host's browser still decides everything.
@@ -5,6 +7,8 @@
 export type Up =
   | { k: "listen"; port: number }
   | { k: "unlisten"; port: number }
+  /** What the list of open games says about it. */
+  | ({ k: "describe" } & OpenGame)
   | { k: "connect"; port: number; id: string }
   | { k: "data"; id: string; m: object }
   | { k: "bye"; id: string };

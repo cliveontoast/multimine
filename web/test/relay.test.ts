@@ -128,13 +128,27 @@ describe("playing through the go-between", () => {
     expect(all[2]!.log.at(-1)).toContain("|");
   });
 
-  test("one host for each port", async () => {
+  test("several games at once, each on a port of its own, and all in the list", async () => {
     const base = await start();
-    expect(await makeHost(await tab(base), realClock).host.start()).toBe(true);
-    const second = makeHost(await tab(base), realClock);
-    expect(await second.host.start()).toBe(false);
-    second.host.port = "15000";
-    expect(await second.host.start()).toBe(true);
+    const looking = await tab(base);
+    expect(await looking.games()).toEqual([]);
+    const hosts = await Promise.all(["One", "Two", "Three"].map(async (name) => Object.assign(makeHost(await tab(base), realClock).host, { name })));
+    expect(await Promise.all(hosts.map((h) => h.start()))).toEqual([true, true, true]); // all at the same moment
+    expect(hosts.map((h) => h.port).sort()).toEqual(["14988", "14989", "14990"]);
+    const names = async () => (await looking.games()).map((g) => `${g.port} ${g.name} ${g.players}/${g.limit}`);
+    const wanted = hosts.map((h) => `${h.port} ${h.name} 0/4`).sort();
+    for (let i = 0; i < 100 && String(await names()) !== String(wanted); i++) await Bun.sleep(10);
+    expect(await names()).toEqual(wanted);
+
+    // Joining one of them leaves the others alone.
+    const bob = makePlayer(await tab(base), realClock, "Bob");
+    expect(await bob.player.join("localhost:14989")).toBe(true);
+    await until(() => bob.player.joined);
+    expect(hosts.map((h) => [h.port, h.players.length]).sort()).toEqual([["14988", 0], ["14989", 1], ["14990", 0]]);
+    for (const h of hosts) h.stop();
+    for (let i = 0; i < 100 && (await names()).length; i++) await Bun.sleep(10);
+    expect(await names()).toEqual([]);
+    expect((looking as any).line).toBeNull(); // looking takes no place on the server
   });
 
   test("joining when nobody is hosting", async () => {
@@ -163,6 +177,9 @@ describe("playing through the go-between", () => {
     await listen(makeServer({ password: PASSWORD, folder }), Number(new URL(base).port));
     await until(() => !bob.joined, 6000);
     expect(ann.joined).toBe(true); // the host's own player is in the host's browser
+    const looking = await tab(base);
+    for (let i = 0; i < 100 && !(await looking.games())[0]?.name; i++) await Bun.sleep(50);
+    expect(await looking.games()).toMatchObject([{ port: 14988, name: "A nameless server", limit: 4, playing: true }]);
     for (let i = 0; i < 40 && !bob.joined; i++) {
       await bob.join("localhost");
       await Bun.sleep(100);
@@ -187,7 +204,7 @@ describe("the door", () => {
     expect(RelayTransport.enter("abcdefghijkm", base)).rejects.toThrow(WrongPassword);
     expect(RelayTransport.enter("", base)).rejects.toThrow(WrongPassword);
     expect(await RelayTransport.enter(" ABCD efgh-ijkl ", base)).toBeString();
-    for (const path of ["hello", "send", "leave", "stream?client=x&got=0", "allowed"])
+    for (const path of ["hello", "send", "leave", "games", "stream?client=x&got=0", "allowed"])
       for (const headers of [{}, { "x-multimine": "wrong" }])
         expect((await fetch(`${base}/api/${path}`, { method: path.includes("stream") ? "GET" : "POST", headers: headers as any })).status).toBe(403);
   });
@@ -227,6 +244,24 @@ describe("the door", () => {
     expect((await post("send", JSON.stringify({ client: "nobody", batch: 1, got: 0, frames: [] }))).status).toBe(410);
     expect((await fetch(`${base}/api/info`)).status).toBe(200);
   });
+});
+
+test("the list of games holds only what a host says about its own port", () => {
+  const relay = new Relay();
+  const [host, other] = [relay.hello()!, relay.hello()!];
+  const info = { name: "Ours", players: 1, limit: 4, playing: false };
+  relay.batch(host, 1, 0, [{ k: "listen", port: 5 }]);
+  expect(relay.games()).toEqual([{ port: 5, name: "", players: 0, limit: 0, playing: false }]); // a page from before the list
+  relay.batch(host, 2, 0, [{ k: "describe", port: 5, ...info, extra: "x" }]);
+  expect(relay.batch(other, 1, 0, [{ k: "describe", port: 5, ...info, name: "Mine" }, { k: "describe", port: 6, ...info }])).toBe("ok");
+  expect(relay.games()).toEqual([{ port: 5, ...info }]);
+  for (const wrong of [{ name: "x".repeat(32) }, { name: 5 }, { players: -1 }, { limit: 1.5 }, { playing: "yes" }]) {
+    const c = relay.hello()!;
+    expect(relay.batch(c, 1, 0, [{ k: "describe", port: 5, ...info, ...wrong }])).toBe("bad");
+    relay.leave(c);
+  }
+  relay.leave(host);
+  expect(relay.games()).toEqual([]);
 });
 
 test("a browser that never collects its messages is dropped", () => {

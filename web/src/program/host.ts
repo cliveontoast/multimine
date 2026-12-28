@@ -7,7 +7,7 @@ import {
   type Box, type Boxes, type Identity, type ToPlayer, type ToServer,
 } from "./messages.ts";
 import { JOIN_VERSION, MESSAGES, PRESETS, START_DELAY, TRUSTS, Trust, freeMine } from "./texts.ts";
-import type { Connection, Listener, Transport } from "./transport.ts";
+import { PortTaken, type Connection, type Listener, type Transport } from "./transport.ts";
 
 export interface HostHooks {
   message(title: string, text: string): void;
@@ -31,6 +31,9 @@ const START_BOXES: Boxes = {
   multiplier: "1",
 };
 
+/** How many ports to try when others are hosting too. */
+const PORTS = 100;
+
 /** The server half of the host's program (spec-program sections 4 to 7). */
 export class Host {
   /** What is typed before the server starts. */
@@ -45,6 +48,8 @@ export class Host {
   scoresLocked = true;
 
   private listener: Listener | null = null;
+  /** What the list of open games was last told. */
+  private described = "";
   private starting = false;
   private serverNumber = 0;
   private limit = 0;
@@ -94,7 +99,7 @@ export class Host {
     }
     this.starting = true;
     try {
-      this.listener = await this.transport.listen(port, (c) => this.connected(c));
+      this.listener = await this.listen(port);
     } catch {
       this.hooks.message(...MESSAGES.failedListen);
       return false;
@@ -110,8 +115,29 @@ export class Host {
     this.trust = Trust.Zero;
     this.boxes = { ...START_BOXES };
     this.scoresLocked = false;
-    this.hooks.changed();
+    this.changed();
     return true;
+  }
+
+  /** Takes the next free port when somebody else is hosting on this one. */
+  private async listen(first: number): Promise<Listener> {
+    for (let port = first; ; port++) {
+      try {
+        const listener = await this.transport.listen(port, (c) => this.connected(c));
+        this.port = String(port);
+        return listener;
+      } catch (e) {
+        if (!(e instanceof PortTaken) || port + 1 >= Math.min(65536, first + PORTS)) throw e;
+      }
+    }
+  }
+
+  private changed(): void {
+    const info = { name: this.name, players: this.seats.size, limit: this.limit, playing: this.cancelStart !== null || this.gameOn };
+    const text = JSON.stringify(info);
+    if (this.listener && text !== this.described) this.listener.describe(info);
+    this.described = this.listener ? text : "";
+    this.hooks.changed();
   }
 
   stop(): void {
@@ -124,7 +150,7 @@ export class Host {
     for (const s of this.seats.values()) s.connection.close();
     this.seats.clear();
     this.scoresLocked = true;
-    this.hooks.changed();
+    this.changed();
   }
 
   // Settings -----------------------------------------------------------------------------
@@ -144,14 +170,14 @@ export class Host {
     this.mode = mode;
     this.scoresLocked = mode === 0;
     this.tellSetting(Control.mode, mode);
-    this.hooks.changed();
+    this.changed();
   }
 
   pickTrust(trust: number): void {
     if (this.settingsLocked || !TRUSTS[trust]) return;
     this.trust = trust;
     this.tellSetting(Control.trust, trust);
-    this.hooks.changed();
+    this.changed();
   }
 
   setBox(box: Box, text: string): void {
@@ -161,7 +187,7 @@ export class Host {
     this.boxes[box] = text;
     // v27 sent the multiplier as a number where players expect text (BUG-12, BUG-21).
     if (text !== "") this.tellSetting(Control[box], box === "multiplier" ? text : number(text));
-    this.hooks.changed();
+    this.changed();
   }
 
   private tellSetting(control: number, value: number | string): void {
@@ -196,7 +222,7 @@ export class Host {
     this.boardShared = this.trust === Trust.Full;
     this.cancelStart = this.clock.after(START_DELAY, () => this.beginGame());
     for (const n of this.players) this.getReady(n);
-    this.hooks.changed();
+    this.changed();
   }
 
   private getReady(n: number): void {
@@ -209,7 +235,7 @@ export class Host {
     this.gameOn = true;
     for (const s of this.seats.values()) s.playing = true;
     this.tellAll({ type: 14 });
-    this.hooks.changed();
+    this.changed();
   }
 
   /** After the last safe cell, or by the host's button (NEW-6). In the wait nothing is scored (BUG-10). */
@@ -228,7 +254,7 @@ export class Host {
       this.tell(n, { type: 15, wrongFlags: seat.playing && result ? result.wrongFlags.map((c) => c.index) : [], totals, winners });
     for (const s of this.seats.values()) s.playing = false;
     this.scoresLocked = false; // whatever the mode (NET-9)
-    this.hooks.changed();
+    this.changed();
   }
 
   // Connections --------------------------------------------------------------------------
@@ -286,7 +312,7 @@ export class Host {
       }
     if (this.cancelStart !== null) this.getReady(n); // in time for this game
     else if (this.gameOn) this.tell(n, { type: 12, answered: 0, ...onlyTotals(this.players.map((p) => [p, this.game!.totals[p]!])) });
-    this.hooks.changed();
+    this.changed();
     return n;
   }
 
@@ -341,7 +367,7 @@ export class Host {
     if (!this.seats.delete(n)) return;
     this.game?.playerLeft(n);
     this.tellAll({ type: 18, player: n });
-    this.hooks.changed();
+    this.changed();
   }
 
   private tell(n: number, m: ToPlayer): void {

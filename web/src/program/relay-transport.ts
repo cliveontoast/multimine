@@ -1,6 +1,9 @@
 import type { Down, Line, Up } from "../relay/frames.ts";
 import { pair } from "./memory-transport.ts";
-import { Inbox, isThisComputer, type Connection, type Handlers, type Listener, type Transport } from "./transport.ts";
+import {
+  Inbox, PortTaken, isThisComputer,
+  type Connection, type GameInfo, type Handlers, type Listener, type OpenGame, type Transport,
+} from "./transport.ts";
 
 export class WrongPassword extends Error {}
 
@@ -16,6 +19,7 @@ const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 export class RelayTransport implements Transport {
   private line: LineToServer | null = null;
   private hosting = new Map<number, (c: Connection) => void>();
+  private described = new Map<number, GameInfo>();
 
   constructor(
     private token: () => string,
@@ -52,12 +56,18 @@ export class RelayTransport implements Transport {
   }
 
   async listen(port: number, accept: (c: Connection) => void): Promise<Listener> {
-    if (!(await this.claim(port, accept))) throw new Error("Failed to bind the socket to port. Try another");
+    if (!(await this.claim(port, accept))) throw new PortTaken();
     this.hosting.set(port, accept);
     return {
+      describe: (info) => {
+        if (this.hosting.get(port) !== accept) return;
+        this.described.set(port, info);
+        this.line?.send({ k: "describe", port, ...info });
+      },
       close: () => {
         if (this.hosting.get(port) !== accept) return;
         this.hosting.delete(port);
+        this.described.delete(port);
         this.line?.accept.delete(port);
         this.line?.send({ k: "unlisten", port });
         this.line?.restIfIdle();
@@ -75,11 +85,26 @@ export class RelayTransport implements Transport {
   private async reopen(): Promise<void> {
     for (const [port, accept] of [...this.hosting]) {
       while (this.hosting.get(port) === accept) {
-        if (await this.claim(port, accept).catch(() => false)) break;
+        if (await this.claim(port, accept).catch(() => false)) {
+          const info = this.described.get(port);
+          if (info) this.line?.send({ k: "describe", port, ...info });
+          break;
+        }
         await wait(this.patience.again);
       }
       if (this.hosting.get(port) !== accept) this.line?.accept.delete(port);
     }
+  }
+
+  /** Asks without a line of its own, so that looking takes up no place on the server. */
+  async games(): Promise<OpenGame[]> {
+    const answer = await fetch(`${this.base}/api/games`, {
+      method: "POST",
+      headers: { "x-multimine": this.token() },
+      signal: AbortSignal.timeout(this.patience.answer),
+    }).catch(() => null);
+    if (!answer?.ok) throw new Error("The server is not answering");
+    return (await answer.json()).games;
   }
 
   async connect(host: string, port: number): Promise<Connection> {
@@ -111,6 +136,7 @@ export class RelayTransport implements Transport {
   /** For when the page closes: there is no time to wait for anything. */
   leave(): void {
     this.hosting.clear();
+    this.described.clear();
     this.line?.leave();
   }
 

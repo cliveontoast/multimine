@@ -1,14 +1,28 @@
-import { Inbox, isThisComputer, type Connection, type Handlers, type Listener, type Transport } from "./transport.ts";
+import {
+  Inbox, NEW_GAME, PortTaken, isThisComputer,
+  type Connection, type GameInfo, type Handlers, type Listener, type OpenGame, type Transport,
+} from "./transport.ts";
 
 /** A network inside one program, for tests. Nothing moves until `settle` is called. */
 export class MemoryNetwork implements Transport {
   private listeners = new Map<number, (c: Connection) => void>();
+  private described = new Map<number, GameInfo>();
   private pending: (() => void)[] = [];
 
   async listen(port: number, accept: (c: Connection) => void): Promise<Listener> {
-    if (this.listeners.has(port)) throw new Error("Failed to bind the socket to port. Try another");
+    if (this.listeners.has(port)) throw new PortTaken();
     this.listeners.set(port, accept);
-    return { close: () => void this.listeners.delete(port) };
+    this.described.set(port, NEW_GAME);
+    return {
+      describe: (info) => void this.described.set(port, info),
+      close: () => {
+        this.listeners.delete(port);
+        this.described.delete(port);
+      },
+    };
+  }
+  async games(): Promise<OpenGame[]> {
+    return [...this.described].map(([port, info]) => ({ port, ...info })).sort((a, b) => a.port - b.port);
   }
 
   async connect(host: string, port: number): Promise<Connection> {
