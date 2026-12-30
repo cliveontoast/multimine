@@ -37,7 +37,7 @@ public:
 	/** Adds a player to the top bar, finds where to put it, and changes its size if required.
 	*	@param player The player number of the new player. 
 	*/
-	addPlayer(Player* player);
+	void addPlayer(Player* player);
 
 
 	/** Deletes a player from the top bar.
@@ -60,13 +60,13 @@ public:
 	/** Once the size has been agreed apon, this is called to set the locations
 	*	of all the top bar's children, the timer, smilie etc...
 	*/
-	setDisplayCoordinates();
+	void setDisplayCoordinates();
 
-	drawBorder();
+	void drawBorder();
 
-	deleteAllPlayers();
+	void deleteAllPlayers();
 
-	requestRedraw();
+	void requestRedraw();
 
 private:
 

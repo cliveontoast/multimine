@@ -79,7 +79,7 @@ public:
 	*	Feel free to implement it for me. This would change the number of digits displayed.
 	*	I dont want to do it because it may just screw up the entire screen if it overlaps stuff.
 	**/
-	setDigitsDisplayed(int i);
+	void setDigitsDisplayed(int i);
 
 private:
 	

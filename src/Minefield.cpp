@@ -34,7 +34,7 @@ bool Minefield::resize(int x, int y){
 	if(size->X == x && size->Y == y){
 		for(int i=0;i<(x+2)*(y+2);i++){
 			field[i].clear();
-		}
+		}  
 	}
 	else {
 		delete [] field;
@@ -143,7 +143,7 @@ bool Minefield::flag(Point* cell, int player, Score::scoreSheet* score){
 
 bool Minefield::isEndOfGame(){
 	for(int i=0;i<(size->X+2)*(size->Y+2);i++){
-		if(field[i].cState == Cell::untouched){
+		if(field[i].cState == Cell::untouched && !field[i].isBomb){
 			return false;
 		}
 	}
@@ -184,7 +184,7 @@ Cell* Minefield::cells(int i, int j){
 	return &r[(i+1)*(size->Y+2)+(j+1)];
 }
 
-Minefield::removePlayer(int player){
+void Minefield::removePlayer(int player){
 //	if(this != NULL){
 		for(int i=0;i<(size->X+2)*(size->Y+2);i++){
 			if(field[i].player == player)
