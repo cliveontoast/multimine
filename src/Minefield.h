@@ -141,6 +141,11 @@ public:
 	bool isEndOfGame();
 	void getEndScoreForPlayer(Score::scoreSheet* score);
 	
+	/** New for 3BV
+	*/
+	void changeScoreAvailability(Point* p);
+	void setScoreToUnavailableToNeighbours(int x, int y);
+
 	void removePlayer(int player);
 
 	/** depresses or undepresses a set of points sourounding point p

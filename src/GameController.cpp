@@ -1,10 +1,11 @@
 #include "multimine.h"
 #include "GameController.h"
 
-int GameController::gameTypes_count = 2;
+int GameController::gameTypes_count = 3;
 
 char* GameController::gameTypes[] = {	"Death match"
 										,"Tournament" 
+										,"3BV"
 										/*,"Capture the flag"
 										*/};
 										

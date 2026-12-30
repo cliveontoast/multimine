@@ -15,6 +15,7 @@
 #define DEATHMATCH 0
 #define CAPTURE_THE_FLAG 99
 #define TOURNAMENT 1
+#define THREE_BEE_VEE 2
 
 #define BEGINNER 0 
 #define INTERMEDIATE 1
@@ -40,8 +41,8 @@
 // hopefully this version number doesnt go over.. 5 characters wide.
 // the about box proc has this limit on the text
 
-#define MULTI_MINE_VERSION 25
-#define MULTI_MINE_VERSION_MINIMUM_COMPATIBILITY 25
+#define MULTI_MINE_VERSION 26
+#define MULTI_MINE_VERSION_MINIMUM_COMPATIBILITY 26
 
 #define DEFAULT_PORT 14988
 // must be before windows.h

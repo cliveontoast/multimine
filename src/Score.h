@@ -24,6 +24,7 @@ public:
 	static double PointsForNeighboursMultiplier;
 	static int FlaggedCell;
 	static int EndGameIncorrectlyFlaggedCell;
+	static int ThreeBeeVee; 
 
 };
 

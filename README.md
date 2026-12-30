@@ -13,8 +13,9 @@ where it is named `multimine.icms.version26.debug.vc98.lib.ws2_32.lib.exe`.
 [`multimine.zip`](archives/website-2006/multimine.zip) is the stand-in made in 2026
 for the rebuilt website, and holds only this exe. No text files survive with it.
 
-**`src/` is the reconstruction of version 25, not version 26.** See
-[`history/version-25.md`](history/version-25.md).
+**`src/` is a reconstruction of version 26**, worked out in 2026 from the program
+and from the source of version 27. See
+[`history/version-26.md`](history/version-26.md) for what changed and how sure it is.
 
 New in version 26: the 3BV game type, and scoring boxes that lock when the server picks Death match.
 

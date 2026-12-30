@@ -121,6 +121,35 @@ void GameControllerServer::postloadSettings(HWND hWndMain){
 	GameController::comboSizeChange(BEGINNER);
 }
 	
+void GameControllerServer::comboGameTypeChange(int selectedGameType)
+{
+	bool disableScoringTextboxes = isClient();
+	switch(selectedGameType)
+	{
+		case DEATHMATCH:
+		{
+			disableScoringTextboxes = true;
+			break;
+		}
+		case TOURNAMENT:
+		{
+			SetDlgItemText(hWndChat, IDC_LABEL_MULTIPLIER_OR_3B, "Multiplier For Neighbouring Mines");
+			break;
+		}
+		case THREE_BEE_VEE:
+		{
+			SetDlgItemText(hWndChat, IDC_LABEL_MULTIPLIER_OR_3B, "Score for each 3BV");
+			break;
+		}
+	}
+
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_END_GAME_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)disableScoringTextboxes , 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_FLAGGED_CELL, EM_SETREADONLY, (WPARAM)disableScoringTextboxes , 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY, EM_SETREADONLY, (WPARAM)disableScoringTextboxes , 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_REVEAL_MINE, EM_SETREADONLY, (WPARAM)disableScoringTextboxes , 0);
+	SendDlgItemMessage(hWndChat, IDC_EDIT_SCORE_MULTIPLIER, EM_SETREADONLY, (WPARAM)disableScoringTextboxes , 0);
+
+}
 		
 void GameControllerServer::mouseEventMinefield(int player, Point* p,  GUI::Mouse_Action mouse_action, int button_state){
 	
@@ -315,6 +344,7 @@ void GameControllerServer::beginNewGame(){
 	{
 		int returnValue =									GetDlgItemText(	hWnd, IDC_EDIT_SCORE_MULTIPLIER,	multiplierText, 5);
 		Score::PointsForNeighboursMultiplier = atof(multiplierText);
+		Score::ThreeBeeVee = (int)Score::PointsForNeighboursMultiplier;
 		delete[] multiplierText;
 	}
 	catch (Exception ex)

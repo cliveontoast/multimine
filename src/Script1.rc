@@ -127,7 +127,7 @@ BEGIN
     EDITTEXT        IDC_EDIT_SCORE_PREVIOUS_PLAYER_INCORRECT_FLAG_PENALTY,
                     171,175,20,12,ES_AUTOHSCROLL | ES_READONLY | ES_NUMBER
     RTEXT           "Multiplier For Neighbouring Mines",
-                    IDC_STATIC,7,202,156,8
+                    IDC_LABEL_MULTIPLIER_OR_3B,7,202,156,8
     EDITTEXT        IDC_EDIT_SCORE_MULTIPLIER,171,200,20,12,ES_AUTOHSCROLL | 
                     ES_READONLY
     RTEXT           "Flagged Cell",IDC_STATIC,7,215,156,8

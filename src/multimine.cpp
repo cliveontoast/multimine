@@ -604,6 +604,9 @@ BOOL CALLBACK ServerProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 						case IDC_COMBO_SIZE:
 							gcs->comboSizeChange(selected);
 							break;
+						case IDC_COMBO_GAME_TYPE:
+							gcs->comboGameTypeChange(selected);
+							break;
 					}
 
 					gcs->variableChange(LOWORD(wParam), selected);

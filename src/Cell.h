@@ -36,6 +36,7 @@ public:
 
 	STATE pState; /**< The previous state of the cell. */
 
+	int scoreAvailable; 
 
 	/**	Creates a new empty Cell.
 	*

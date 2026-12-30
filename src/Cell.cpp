@@ -13,6 +13,7 @@ void Cell::clear(){
 	player = 0;
 	cState = untouched;
 	pState = untouched;
+	scoreAvailable = true;
 } 
 
 Cell::~Cell(){

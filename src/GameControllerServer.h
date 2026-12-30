@@ -58,6 +58,7 @@ public:
 
 	void CARGameOff();
 
+	void comboGameTypeChange(int selectedGameType);
 
 	void oneSecondHasPassed();
 

@@ -133,6 +133,43 @@ bool Minefield::reveal(Point* cell, int player, bool revealing_surroundings, Sco
 	return r;
 }
 
+// go through all the neighboring cells, if the cell is empty, then set all cells
+// connected to that empty cell to not scoreAvailable
+void Minefield::changeScoreAvailability(Point* p)
+{
+	if (!gc->isClient())
+		bool hey = true;
+
+	for(int x=MAX(0,p->X-1);x<=MIN(size->X-1,p->X+1);x++)
+	{
+		for(int y=MAX(0,p->Y-1);y<=MIN(size->Y-1,p->Y+1);y++)
+		{
+			if (cells(x,y)->neighbourBombs == 0 && cells(x,y)->scoreAvailable)
+			{
+				setScoreToUnavailableToNeighbours(x, y);
+			}
+		}
+	}
+}
+
+void Minefield::setScoreToUnavailableToNeighbours(int x, int y)
+{
+	cells(x, y)->scoreAvailable = false;
+	for(int i=MAX(0,x-1);i<=MIN(size->X-1,x+1);i++)
+	{
+		for(int j=MAX(0,y-1);j<=MIN(size->Y-1,y+1);j++)
+		{
+			if (cells(i,j)->neighbourBombs == 0 && cells(i, j)->scoreAvailable)
+			{
+				setScoreToUnavailableToNeighbours(i, j);
+			}
+			cells(i, j)->scoreAvailable = false;
+		}
+	}
+}
+
+
+
 bool Minefield::flag(Point* cell, int player, Score::scoreSheet* score){
 	bool flagged ;
 	bool ret = cells(cell)->flag(player, gc->players[0].playerNo, &flagged);
